@@ -29,22 +29,39 @@ Statistics and limits
 * Power. With few samples per group a non-significant result is not evidence of no effect; mde_80 = (z(1 -
   alpha/2) + z(0.8)) x SE is the effect a single unadjusted two-sided test detects with 80 % power, on each
   method's own scale (optimistic: the multiple-testing adjustment raises the bar).
+* Units. Every method's p-value treats the replicates of one unit (e.g. plant, --unit) as independent. With
+  --unit, unit_level.tsv summarizes each feature per unit: the replicates of a unit and condition are averaged
+  (log10(CPM + 1), CPM over the sample total of the table), the unit effect is the within-unit difference (paired:
+  every unit has both conditions) or the difference of the condition means of the unit means (unpaired: every
+  unit has one condition), and an exact two-sided sign-flip (paired) or label-permutation (unpaired) test over the
+  units gives unit_exact_p with its minimum attainable value (3 paired units: 2/2^3 = 0.25). A t test on the unit
+  means is a descriptive extra. None of this enters the conclusion rule (a recorded user decision).
+* Shares and depth. share = count / sample total of the table (after --feature-subset, so the subset total is the
+  denominator). When one condition carries far more reads of the table per sample (more bacteria per host read),
+  compositional methods with pseudo-counts can call features "up" whose share fell; share_check.tsv compares the
+  sign of each method's primary effect with the share change. --rarefy-depth N refits the primary analysis on
+  tables rarefied without replacement to N reads (of the tested features; counts rounded first) per sample, once
+  per seed (--rarefy-seeds), samples below N left out; rarefied_stability.tsv gives the share of seeds significant
+  and the direction stability. Rarefied fits are resamples of the same samples, not replicates.
 """
 from __future__ import annotations
 
+import itertools
 import logging
+import math
 import os
 import platform
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from . import da, manifest
+from . import da, em, manifest
 from .runner import StepError
 
 log = logging.getLogger("unclassified_meta")
@@ -85,6 +102,16 @@ CONCLUSION_RULE = (
     f"stability >= {DIRECTION_MIN} and significance stability >= {SIGNIFICANCE_MIN} (not assessed = not met); "
     "(3) assignment_confidence is not low; (4) abundance_stability is not unstable; (5) replicate_consistency is "
     "true. not_significant: q >= alpha in every method at the primary analysis. Otherwise exploratory.")
+UNIT_PSEUDO_CPM = 1.0             # log10(CPM + 1) for the unit-level means
+SHARE_SMALL_FOLD = 1.5            # share_change_lt_1.5x
+EXACT_ENUM_MAX = 1 << 16          # sign patterns / labelings enumerated exactly; beyond: Monte Carlo
+EXACT_MC_DRAWS = 20000
+UNIT_NOTE = ("replicate-level p-values (every method) treat the replicates of one unit as independent "
+             "observations; with few units they are descriptive. The unit-level exact test permutes whole units, "
+             "so its p-value cannot go below the minimum attainable p printed with it")
+SHARE_NOTE = ("share = feature count / sample total of the table (after --feature-subset: of the subset). A method "
+              "effect whose sign differs from the share change is likely driven by total load or depth (one "
+              "condition carries more reads of the table per sample), not by a change in the feature's share")
 
 
 def preferred_wording(n_methods: int = 3) -> str:
@@ -187,12 +214,13 @@ class Inputs:
     boot_abundance: str | None = None
     normalized: str | None = None
     resolution: str | None = None
+    subset: str | None = None                           # --feature-subset: one feature_id per line
     expected: dict = field(default_factory=dict)        # path -> sha256 vouched for by a manifest (None: unsealed)
     em_record: dict = field(default_factory=dict)
 
     def paths(self) -> list[str]:
         return [p for p in (self.primary, self.features, self.metadata, self.unique, self.support,
-                            self.boot_abundance, self.normalized, self.resolution, *self.bootstraps,
+                            self.boot_abundance, self.normalized, self.resolution, self.subset, *self.bootstraps,
                             *self.realizations) if p]
 
 
@@ -271,7 +299,21 @@ def collect_inputs(args) -> Inputs:
     if getattr(args, "resolution_table", None):
         inp.resolution = str(args.resolution_table)
         inp.expected[inp.resolution] = _sealed_sha(inp.resolution, True, "resolution tables")
+    if getattr(args, "feature_subset", None):
+        inp.subset = str(args.feature_subset)
+        inp.expected[inp.subset] = None                  # a hand-made list, like the metadata; checksum recorded
     return inp
+
+
+def read_feature_subset(path) -> list[str]:
+    """--feature-subset: one feature_id per line (first tab-separated field); blank and '#' lines are skipped."""
+    ids = []
+    with open(path) as fh:
+        for line in fh:
+            s = line.rstrip("\n").split("\t")[0].strip()
+            if s and not s.startswith("#"):
+                ids.append(s)
+    return list(dict.fromkeys(ids))
 
 
 # ------------------------------------------------------------------------------------------------ design
@@ -576,6 +618,271 @@ def conclude(sig_signs: dict, stability: dict, assignment: str, abundance: str,
     return ("high_confidence" if not why else "exploratory"), why
 
 
+# ------------------------------------------------------------------------------------------------ unit level, shares
+
+@lru_cache(maxsize=32)
+def _sign_patterns(n: int) -> np.ndarray:
+    """All 2^n sign vectors (rows) of length n."""
+    bits = (np.arange(1 << n)[:, None] >> np.arange(n)) & 1
+    return (1 - 2 * bits).astype(float)
+
+
+@lru_cache(maxsize=32)
+def _labelings(n: int, n1: int) -> np.ndarray:
+    """Every choice of n1 of n units as the second condition (rows of indices)."""
+    return np.array(list(itertools.combinations(range(n), n1)), dtype=int).reshape(-1, n1)
+
+
+def unit_exact_test(values, paired: bool, labels=None, seed: int = 1) -> tuple[float, float]:
+    """Two-sided exact test over units. Returns (p, minimum attainable p).
+
+    paired: values = per-unit differences (condition - reference); statistic |mean|; every one of the 2^n sign
+    flips is equally likely under H0 (no effect within units); minimum p = 2 / 2^n (the all-flipped pattern is as
+    extreme as the observed one). Unpaired: values = unit means, labels 1 = condition, 0 = reference; statistic
+    |mean(1) - mean(0)| over all C(n, n1) relabelings; minimum p = 2 / C(n, n1) for equal groups (the mirror
+    labeling ties), else 1 / C(n, n1). Beyond EXACT_ENUM_MAX patterns: Monte Carlo, p = (1 + k) / (1 + draws)."""
+    v = np.asarray(values, dtype=float)
+    n = len(v)
+    if n == 0 or not np.isfinite(v).all():
+        return float("nan"), float("nan")
+    tol = 1e-9 * max(1.0, float(np.abs(v).max()))
+    rng = np.random.default_rng([seed, 23, n])
+    if paired:
+        total = 2.0 ** n
+        obs = abs(v.mean())
+        if total <= EXACT_ENUM_MAX:
+            p = float(np.mean(np.abs(_sign_patterns(n) @ v) / n >= obs - tol))
+        else:
+            s = rng.choice((1.0, -1.0), size=(EXACT_MC_DRAWS, n))
+            p = (1 + int(np.sum(np.abs(s @ v) / n >= obs - tol))) / (1 + EXACT_MC_DRAWS)
+        return p, min(1.0, 2.0 / total)
+    lab = np.asarray(labels).astype(bool)
+    n1 = int(lab.sum())
+    n0 = n - n1
+    if n1 == 0 or n0 == 0:
+        return float("nan"), float("nan")
+    obs = abs(v[lab].mean() - v[~lab].mean())
+    total = math.comb(n, n1)
+    tot = v.sum()
+    if total <= EXACT_ENUM_MAX:
+        s1 = v[_labelings(n, n1)].sum(axis=1)
+        p = float(np.mean(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol))
+    else:
+        idx = np.argsort(rng.random((EXACT_MC_DRAWS, n)), axis=1)[:, :n1]
+        s1 = v[idx].sum(axis=1)
+        p = (1 + int(np.sum(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol))) / (1 + EXACT_MC_DRAWS)
+    return p, min(1.0, (2.0 if n1 == n0 else 1.0) / total)
+
+
+def _blank(x) -> bool:
+    return str(x).strip() in ("", "NA", "nan")
+
+
+def group_levels(meta: pd.DataFrame, group: str, reference_level: str | None) -> tuple[str | None, list]:
+    """(reference level, other levels) as the R scripts order them: sorted, the reference first when given."""
+    levels = sorted({str(x) for x in meta[group] if not _blank(x)})
+    if not levels:
+        return None, []
+    ref = reference_level if reference_level in levels else levels[0]
+    return ref, [lv for lv in levels if lv != ref]
+
+
+def unit_design(meta: pd.DataFrame, group: str, unit: str, ref: str, level: str) -> str:
+    """paired (every unit has samples of both conditions), unpaired (every unit has one condition, both conditions
+    present) or mixed / none (no unit-level test)."""
+    sub = meta[meta[group].isin([ref, level]) & ~meta[unit].map(_blank)]
+    if sub.empty:
+        return "none"
+    has = sub.groupby(unit)[group].agg(lambda x: frozenset(x))
+    both = sum(1 for s in has if len(s) == 2)
+    if both == len(has):
+        return "paired"
+    if both == 0 and len({next(iter(s)) for s in has}) == 2:
+        return "unpaired"
+    return "mixed"
+
+
+def sample_shares(counts: pd.DataFrame) -> pd.DataFrame:
+    """feature x sample: count / sample total of the table (NaN for a sample without reads)."""
+    tot = counts.sum(axis=0)
+    return counts / tot.where(tot > 0)
+
+
+def _log2_ratio(a, b):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.log2(np.asarray(a, dtype=float) / np.asarray(b, dtype=float))
+
+
+def _welch(x: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
+    """Welch t of mean(y) - mean(x), its df and two-sided p (NaN with < 2 per side or no spread)."""
+    if len(x) < 2 or len(y) < 2:
+        return (float("nan"),) * 3
+    vx, vy = x.var(ddof=1) / len(x), y.var(ddof=1) / len(y)
+    if vx + vy <= 0:
+        return (float("nan"),) * 3
+    t = (y.mean() - x.mean()) / math.sqrt(vx + vy)
+    df = (vx + vy) ** 2 / (vx ** 2 / (len(x) - 1) + vy ** 2 / (len(y) - 1))
+    return t, df, em.two_sided_p(t, df)
+
+
+def unit_level(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: str, unit: str, ref: str,
+               levels: list, labels: dict, seed: int = 1) -> tuple[pd.DataFrame, dict]:
+    """unit_level.tsv rows (per feature x term x unit, plus one SUMMARY row) and per-term info (design, n_units,
+    minimum attainable p, share change per feature for share_check). counts: the whole table (after
+    --feature-subset) on the analysed samples; CPM and shares use its sample totals."""
+    share_all = sample_shares(counts)
+    share = share_all.loc[selected]
+    lcpm = np.log10(share * 1e6 + UNIT_PSEUDO_CPM)
+    parts, info = [], {}
+    nan_s = pd.Series(np.nan, index=share.index)
+    mean_of = lambda df, ss: df[ss].mean(axis=1) if ss else nan_s
+    for lv in levels:
+        term = f"{group}{lv}"
+        design = unit_design(meta, group, unit, ref, lv)
+        if design not in ("paired", "unpaired"):
+            info[term] = {"design": design}
+            log.warning("da-robustness: unit-level summary for %s not computed: the design by %s is %s", term, unit,
+                        design)
+            continue
+        sub = meta[meta[group].isin([ref, lv]) & ~meta[unit].map(_blank)]
+        units = list(dict.fromkeys(sub[unit]))
+        per = {u: (list(sub["sample"][(sub[unit] == u) & (sub[group] == ref)]),
+                   list(sub["sample"][(sub[unit] == u) & (sub[group] == lv)])) for u in units}
+        Lr = pd.DataFrame({u: mean_of(lcpm, r) for u, (r, _) in per.items()})
+        Ll = pd.DataFrame({u: mean_of(lcpm, l) for u, (_, l) in per.items()})
+        Sr = pd.DataFrame({u: mean_of(share, r) for u, (r, _) in per.items()})
+        Sl = pd.DataFrame({u: mean_of(share, l) for u, (_, l) in per.items()})
+        n = len(units)
+        summ = pd.DataFrame(index=share.index)
+        if design == "paired":
+            D = Ll - Lr
+            SF = pd.DataFrame(_log2_ratio(Sl, Sr), index=share.index, columns=units)
+            eff_mean = D.mean(axis=1)
+            summ["unit_effect_median"] = D.median(axis=1)
+            sign0 = np.sign(eff_mean)
+            same = np.sign(D).eq(sign0, axis=0).sum(axis=1).where(sign0 != 0, 0)
+            tests = [unit_exact_test(D.loc[f].to_numpy(), True, seed=seed) for f in share.index]
+            sd = D.std(axis=1, ddof=1) if n > 1 else nan_s
+            t = (eff_mean / (sd / math.sqrt(n))).where(sd > 0)
+            summ["unit_t"], summ["unit_t_df"] = t, float(n - 1) if n > 1 else np.nan
+            summ["unit_t_p"] = [em.two_sided_p(x, n - 1) if np.isfinite(x) else np.nan for x in t]
+            test_name = "sign-flip over units (paired)"
+            share_lfc = SF.median(axis=1)
+            share_basis = f"median over {unit} of the per-{unit} log2 share change (paired)"
+            unit_share = {f: ";".join(f"{u}={_fmt(SF.loc[f, u], 3)}" for u in units) for f in share.index}
+            unit_effect, unit_slfc = D, SF
+        else:
+            ru = [u for u, (r, _) in per.items() if r]
+            lu = [u for u, (_, l) in per.items() if l]
+            mr, ml = Lr[ru].mean(axis=1), Ll[lu].mean(axis=1)
+            eff_mean = ml - mr
+            summ["unit_effect_median"] = eff_mean
+            sign0 = np.sign(eff_mean)
+            up_l = np.sign(Ll[lu].sub(mr, axis=0)).eq(sign0, axis=0).sum(axis=1)
+            up_r = np.sign(-Lr[ru].sub(ml, axis=0)).eq(sign0, axis=0).sum(axis=1)
+            same = (up_l + up_r).where(sign0 != 0, 0)
+            lab = np.array([0] * len(ru) + [1] * len(lu))
+            tests = [unit_exact_test(np.r_[Lr.loc[f, ru].to_numpy(), Ll.loc[f, lu].to_numpy()], False, lab, seed)
+                     for f in share.index]
+            w = [_welch(Lr.loc[f, ru].to_numpy(), Ll.loc[f, lu].to_numpy()) for f in share.index]
+            summ["unit_t"], summ["unit_t_df"], summ["unit_t_p"] = ([x[i] for x in w] for i in range(3))
+            test_name = "label permutation over units (unpaired)"
+            share_lfc = pd.Series(_log2_ratio(Sl[lu].mean(axis=1), Sr[ru].mean(axis=1)), index=share.index)
+            share_basis = f"condition means of the {unit} mean shares (unpaired)"
+            unit_share = {f: "" for f in share.index}
+            unit_effect = pd.DataFrame(np.nan, index=share.index, columns=units)
+            unit_slfc = unit_effect
+        summ["unit_effect_mean"] = eff_mean
+        summ["n_units_same_direction"] = same.astype(int)
+        summ["n_units"] = n
+        summ["units_same_direction"] = [f"{k}/{n}" for k in summ["n_units_same_direction"]]
+        summ["unit_exact_p"] = [p for p, _ in tests]
+        summ["unit_exact_p_min"] = [m for _, m in tests]
+        summ["exact_test"] = test_name
+        base = lambda u: {"feature_id": list(share.index), "label": [labels.get(f, f) for f in share.index],
+                          "term": term, "design": design, "unit": u}
+        for u, (r, l) in per.items():
+            parts.append(pd.DataFrame({**base(u), "n_ref": len(r), "n_level": len(l),
+                                       "log10cpm_ref": Lr[u].to_numpy(), "log10cpm_level": Ll[u].to_numpy(),
+                                       "share_ref": Sr[u].to_numpy(), "share_level": Sl[u].to_numpy(),
+                                       "unit_effect": unit_effect[u].to_numpy(),
+                                       "share_log2fc": unit_slfc[u].to_numpy()}))
+        parts.append(pd.DataFrame({**base("SUMMARY"), "n_ref": sum(len(r) for r, _ in per.values()),
+                                   "n_level": sum(len(l) for _, l in per.values()),
+                                   "share_log2fc": share_lfc.to_numpy(),
+                                   **{c: summ[c].to_numpy() for c in summ.columns}}))
+        info[term] = {"design": design, "n_units": n, "p_min": float(np.nanmin(summ["unit_exact_p_min"]))
+                      if len(summ) else float("nan"), "test": test_name, "share_log2fc": share_lfc,
+                      "share_basis": share_basis, "unit_share": unit_share}
+    if not parts:
+        return pd.DataFrame(), info
+    out = pd.concat(parts, ignore_index=True)
+    order = {f: i for i, f in enumerate(selected)}
+    out["_o"] = out["feature_id"].map(order)
+    out = out.sort_values(["term", "_o"], kind="stable").drop(columns="_o").reset_index(drop=True)
+    return out, info
+
+
+def _agrees(effect, direction):
+    if not (np.isfinite(effect) and np.isfinite(direction)) or effect == 0 or direction == 0:
+        return None
+    return bool(np.sign(effect) == direction)
+
+
+def share_check(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: str, ref: str, levels: list,
+                unit_info: dict, prim: dict, methods: list, alpha: float, labels: dict) -> pd.DataFrame:
+    """share_check.tsv: per feature x term the share change between the conditions and whether each method's
+    primary effect has its sign. The share change is the per-unit median (paired units), the change of the
+    condition means of unit means (unpaired units), else of the sample means."""
+    share = sample_shares(counts).loc[selected]
+    g = meta.set_index("sample")[group].astype(str)
+    small = math.log2(SHARE_SMALL_FOLD)
+    pidx = {m: _index(prim[m]) for m in methods if m in prim}
+    rows = []
+    for lv in levels:
+        term = f"{group}{lv}"
+        m_ref = share[[s for s in share.columns if g.get(s) == ref]].mean(axis=1)
+        m_lv = share[[s for s in share.columns if g.get(s) == lv]].mean(axis=1)
+        ui = unit_info.get(term, {})
+        if "share_log2fc" in ui:
+            lfc, basis, per_unit = ui["share_log2fc"], ui["share_basis"], ui["unit_share"]
+        else:
+            lfc = pd.Series(_log2_ratio(m_lv, m_ref), index=share.index)
+            basis, per_unit = "condition means of the sample shares", {}
+        for f in selected:
+            x = float(lfc[f])
+            direction = float(np.sign(x)) if not np.isnan(x) else np.nan
+            row = {"feature_id": f, "label": labels.get(f, f), "term": term, "share_basis": basis,
+                   "mean_share_ref": m_ref[f], "mean_share_level": m_lv[f], "share_log2fc": x,
+                   "share_fold_change": 2.0 ** x if np.isfinite(x) else (np.inf if x > 0 else
+                                                                         (0.0 if x < 0 else np.nan)),
+                   "unit_share_log2fc": per_unit.get(f, ""), "share_direction": direction,
+                   "share_change_lt_1.5x": (bool(abs(x) < small) if not np.isnan(x) else None)}
+            sig, agree = [], {}
+            for m in methods:
+                k = (f, term)
+                eff = float(pidx[m].loc[k, "effect"]) if m in pidx and k in pidx[m].index else np.nan
+                q = float(pidx[m].loc[k, "q"]) if m in pidx and k in pidx[m].index else np.nan
+                row[f"effect_{m}"], row[f"q_{m}"] = eff, q
+                row[f"share_direction_agrees_{m}"] = agree[m] = _agrees(eff, direction)
+                if np.isfinite(q) and q < alpha and np.isfinite(eff):
+                    sig.append(m)
+            considered = [agree[m] for m in (sig or methods) if agree[m] is not None]
+            row["methods_significant"] = ",".join(sig)
+            row["share_direction_agrees"] = all(considered) if considered else None
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def rarefy(table: pd.DataFrame, depth: int, rng: np.random.Generator) -> pd.DataFrame:
+    """Every column (sample) drawn without replacement down to `depth` reads (integer counts, total >= depth)."""
+    out = {}
+    for s in table.columns:
+        c = table[s].to_numpy().astype(np.int64)
+        out[s] = rng.multivariate_hypergeometric(c, depth) if c.sum() > depth else c
+    return pd.DataFrame(out, index=table.index).astype(float)
+
+
 def _fmt(x, nd=3) -> str:
     try:
         x = float(x)
@@ -609,6 +916,13 @@ def add_arguments_robustness(p) -> None:
     p.add_argument("--bootstrap-fits", type=int, default=20, help="bootstrap tables refitted (<= available)")
     p.add_argument("--realization-fits", type=int, default=10, help="posterior realizations refitted (<= available)")
     p.add_argument("--resolution-table", help="multi_resolution_robustness.tsv from da-resolutions")
+    p.add_argument("--feature-subset", metavar="FILE",
+                   help="one feature_id per line: restrict the table to these features before everything else "
+                        "(e.g. bacteria only), so shares and rarefaction use the subset total")
+    p.add_argument("--rarefy-depth", type=int, default=0, metavar="N",
+                   help="also refit the primary analysis on tables rarefied without replacement to N reads of the "
+                        "tested features per sample (counts rounded; samples below N left out); 0 = off (default)")
+    p.add_argument("--rarefy-seeds", type=int, default=20, help="rarefied tables (one per seed) with --rarefy-depth")
     p.add_argument("--alpha", type=float, default=0.05)
     p.add_argument("--p-adjust", default="BH", help="multiple-testing adjustment of every method (per term; default BH, as `da`)")
     p.add_argument("--mc-samples", type=int, default=128, help="ALDEx2 Monte-Carlo Dirichlet instances")
@@ -660,7 +974,7 @@ def main_robustness(args) -> int:
     """`da-robustness`: checks the output folder against the inputs, locks it, runs everything, seals it."""
     outdir = Path(args.outdir)
     ins = [x for x in (args.em_uncertainty, args.counts, args.features, args.metadata,
-                       getattr(args, "resolution_table", None)) if x]
+                       getattr(args, "resolution_table", None), getattr(args, "feature_subset", None)) if x]
     with _guard(outdir, ins, "da-robustness"):
         run_robustness(args)
     return 0
@@ -684,6 +998,9 @@ def run_robustness(args) -> Path:
         raise StepError("--prv-cut must be a share between 0 and 1")
     if args.threads < 1 or args.mc_samples < 1 or args.bootstrap_fits < 0 or args.realization_fits < 0:
         raise StepError("--threads and --mc-samples must be >= 1; --bootstrap-fits / --realization-fits >= 0")
+    if getattr(args, "rarefy_depth", 0) < 0 or (getattr(args, "rarefy_depth", 0) > 0
+                                                and getattr(args, "rarefy_seeds", 20) < 1):
+        raise StepError("--rarefy-depth must be >= 0 (0 = off) and --rarefy-seeds >= 1")
     inp = collect_inputs(args)
     rscript = da.find_rscript(args.rscript)
     missing = missing_r_packages(rscript, methods)
@@ -708,6 +1025,19 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     work = stage / "work"
     work.mkdir()
     primary = read_counts(cp[inp.primary])
+    n_subset = None
+    if inp.subset:                     # before everything: prevalence, shares and rarefaction see the subset only
+        ids = read_feature_subset(cp[inp.subset])
+        keep = [f for f in primary.index if f in set(ids)]
+        absent = [f for f in ids if f not in set(primary.index)]
+        if absent:
+            log.warning("da-robustness: %d --feature-subset id(s) not in the primary table: %s", len(absent),
+                        ", ".join(absent[:5]))
+        if len(keep) < 2:
+            raise StepError(f"--feature-subset keeps {len(keep)} feature(s) of the primary table; nothing to test")
+        primary = primary.loc[keep]
+        n_subset = len(keep)
+        log.info("da-robustness: --feature-subset keeps %d of %d listed feature(s)", len(keep), len(ids))
     feats = _read_tsv(cp[inp.features], ("feature_id", "label", "parent_feature"))
     if "feature_id" not in feats.columns:
         raise StepError(f"{inp.features} has no feature_id column")
@@ -790,6 +1120,29 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         f = work / f"prv_{c:g}.tsv"
         t.reset_index().to_csv(f, sep="\t", index=False, float_format="%.6f")
         analyses.append(Analysis(f"prv_{c:g}", "prv", f, meta_path, "", len(t)))
+    rare_record = None
+    depth = int(getattr(args, "rarefy_depth", 0) or 0)
+    if depth > 0:                      # depth-robust check: the primary fit on rarefied tables, one per seed
+        base = primary.loc[selected, samples].round()
+        tot = base.sum(axis=0)
+        dropped = [s for s in samples if tot[s] < depth]
+        if dropped:
+            log.warning("da-robustness: --rarefy-depth %d leaves out %d sample(s) with fewer reads of the tested "
+                        "features: %s", depth, len(dropped), ", ".join(dropped))
+        rkeep = meta[~meta["sample"].isin(dropped)]
+        rsizes = group_sizes(rkeep, args.group)
+        if len(rkeep) < 4 or len(rsizes) < 2 or min(rsizes.values()) < 2:
+            raise StepError(f"--rarefy-depth {depth} leaves {len(rkeep)} sample(s) ({rsizes}); lower the depth")
+        rmeta = work / "rare.metadata.tsv"
+        rkeep.to_csv(rmeta, sep="\t", index=False)
+        n_seeds = int(args.rarefy_seeds)
+        for k in range(1, n_seeds + 1):
+            rng = np.random.default_rng([int(args.seed), 17, k])
+            add(f"rare_{k:03d}", "rare", rarefy(base[list(rkeep["sample"])], depth, rng), rmeta,
+                list(rkeep["sample"]))
+        rare_record = {"depth": depth, "seeds": n_seeds, "dropped_samples": dropped,
+                       "seed_rule": "numpy.random.default_rng([seed, 17, k]) for rarefied table k",
+                       "samples_per_group": rsizes}
 
     # ---- fits
     jobs = [Job(m, a, stage / "fits" / f"{m}__{a.name}") for m in methods for a in analyses]
@@ -811,7 +1164,7 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         raise StepError("every method failed on the primary table; see the warnings above")
 
     # ---- per-method stability
-    stab_rows = []
+    stab_rows, rare_rows = [], []
     stability_lookup = {}
     for m in methods:
         if m not in prim:
@@ -845,7 +1198,21 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         stab_rows.append(df)
         for _, r in df.iterrows():
             stability_lookup[(m, r["feature_id"], r["term"])] = r
+        if rare_record:
+            ra = resample_stability(p, ok("rare"), alpha)
+            rare_rows.append(pd.DataFrame({
+                "method": m, "feature_id": p.index.get_level_values(0),
+                "label": [labels.get(f, f) for f in p.index.get_level_values(0)],
+                "term": p.index.get_level_values(1), "primary_effect": p["effect"].to_numpy(),
+                "primary_q": p["q"].to_numpy(), "primary_significant": (p["q"] < alpha).to_numpy(),
+                "rare_n": ra["n"].to_numpy(), "rare_effect_median": ra["effect_median"].to_numpy(),
+                "rare_effect_p2_5": ra["effect_p2_5"].to_numpy(), "rare_effect_p97_5": ra["effect_p97_5"].to_numpy(),
+                "rare_direction_stability": ra["direction_stability"].to_numpy(),
+                "rare_significance_stability": ra["significance_stability"].to_numpy()}))
     stability = pd.concat(stab_rows, ignore_index=True)
+    rarefied = pd.concat(rare_rows, ignore_index=True) if rare_rows else None
+    rare_lookup = ({(r["method"], r["feature_id"], r["term"]): r for _, r in rarefied.iterrows()}
+                   if rarefied is not None else {})
 
     concord, rho = concordance_table(prim, methods, alpha, labels)
 
@@ -866,6 +1233,18 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     replicate["max_single_sample_share"] = np.where(replicate["left_out"] == "SUMMARY",
                                                     replicate["feature_id"].map(share), np.nan)
     summ_rep = replicate[replicate["left_out"] == "SUMMARY"].set_index(["method", "feature_id", "term"])
+
+    # ---- unit-level evidence and the share (load / depth) check; neither enters the conclusion rule
+    ref, other_levels = group_levels(meta, args.group, args.reference_level)
+    table = primary[samples]
+    unit_long, unit_info = (unit_level(table, selected, meta, args.group, args.unit, ref, other_levels, labels,
+                                       int(args.seed)) if args.unit and ref is not None else (pd.DataFrame(), {}))
+    unit_summary = ({(r["feature_id"], r["term"]): r for _, r in unit_long[unit_long["unit"] == "SUMMARY"].iterrows()}
+                    if len(unit_long) else {})
+    shares = sample_shares(table)
+    share_tab = share_check(table, selected, meta, args.group, ref, other_levels, unit_info, prim, methods, alpha,
+                            labels) if ref is not None else pd.DataFrame()
+    share_lookup = ({(r["feature_id"], r["term"]): r for _, r in share_tab.iterrows()} if len(share_tab) else {})
 
     # ---- the separate dimensions and the rule
     conf = {}
@@ -916,12 +1295,30 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
             basis.append("biological replicate consistency")
         support = "; ".join(f"{m}: effect={_fmt(c[f'effect_{m}'])} ({SCALE[m]}) q={_fmt(c[f'q_{m}'], 2)}"
                             for m in sig) or "none"
+        u = unit_summary.get((f, t))
+        sc = share_lookup.get((f, t))
+        if rare_record:
+            share2 = lambda x: f"{x:.2f}" if np.isfinite(x) else "NA"
+            rare_support = "; ".join(
+                f"{m}: sig {share2(rare_lookup[(m, f, t)]['rare_significance_stability'])}, "
+                f"dir {share2(rare_lookup[(m, f, t)]['rare_direction_stability'])}"
+                for m in (sig or stab) if (m, f, t) in rare_lookup) or "not_tested"
+        else:
+            rare_support = "not_assessed"
+        unit_cols = {"unit_effect_median": u["unit_effect_median"] if u is not None else np.nan,
+                     "units_same_direction": u["units_same_direction"] if u is not None else "",
+                     "unit_exact_p": u["unit_exact_p"] if u is not None else np.nan,
+                     "unit_exact_p_min": u["unit_exact_p_min"] if u is not None else np.nan,
+                     "share_direction_agrees": sc["share_direction_agrees"] if sc is not None else None,
+                     "share_change_lt_1.5x": sc["share_change_lt_1.5x"] if sc is not None else None,
+                     "rarefied_support": rare_support}
         summary_rows.append({"feature_id": f, "label": c["label"], "term": t, "assignment_confidence": assign,
                              "abundance_stability": ab, "abundance_boot_cv_median": med_cv, "da_support": support,
                              "n_methods_significant": len(sig), "cross_method_agreement": c["concordance"],
                              "replicate_consistency": rep_ok, "resolution_stability": rs,
                              "robustness_basis": ";".join(basis), "conclusion": conclusion,
-                             "unmet_conditions": "; ".join(why) if conclusion == "exploratory" else ""})
+                             "unmet_conditions": "; ".join(why) if conclusion == "exploratory" else "",
+                             **unit_cols})
     summary = pd.DataFrame(summary_rows)
 
     # ---- write
@@ -953,7 +1350,44 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         f"replicate_consistency: no method single_sample_driven and leave-one-out direction stability >= "
         f"{LOO_DIRECTION_MIN} in the significant methods (all tested methods when none is significant)",
         f"abundance_stability: median bootstrap CV over samples <= {CV_STABLE} stable, <= {CV_MODERATE} moderate, "
-        "else unstable", AGREEMENT_NOTE])
+        "else unstable", AGREEMENT_NOTE,
+        "unit_effect_median, units_same_direction, unit_exact_p, unit_exact_p_min: unit_level.tsv (with --unit; "
+        "NA without). " + UNIT_NOTE + "; they do not enter the conclusion rule",
+        "share_direction_agrees: the primary effect sign of the significant methods (all tested methods when none "
+        f"is significant) equals the sign of the share change (share_check.tsv); share_change_lt_1.5x: the share "
+        f"changed by less than {SHARE_SMALL_FOLD}-fold. " + SHARE_NOTE,
+        "rarefied_support: per significant method (all tested when none), share of rarefied fits with q < alpha "
+        "(sig) and with the primary direction (dir); not_assessed without --rarefy-depth"])
+    made_extra = ["share_check.tsv", "sample_shares.tsv"]
+    write_tsv(stage / "share_check.tsv", share_tab, [
+        "one row per feature x term; " + SHARE_NOTE,
+        f"share_log2fc = log2 share change, condition vs reference ({ref}); basis in share_basis; "
+        f"share_change_lt_1.5x = |share change| < {SHARE_SMALL_FOLD}-fold",
+        "share_direction_agrees_<method> = sign of that method's primary effect equals the share direction (NA when "
+        "either is missing or zero); share_direction_agrees uses the significant methods (all tested when none)"])
+    write_tsv(stage / "sample_shares.tsv", shares.reset_index(), [
+        "feature x sample: count / sample total of the table" + (" (the --feature-subset)" if n_subset else "")])
+    if len(unit_long):
+        write_tsv(stage / "unit_level.tsv", unit_long, [
+            f"per feature x term x unit ({args.unit}): replicates averaged as log10(CPM + {UNIT_PSEUDO_CPM:g}) and as "
+            "share (CPM over the sample total of the table); unit_effect = condition - reference within the unit "
+            "(paired); SUMMARY rows: unit_effect_median (paired: median of the unit effects; unpaired: difference of "
+            "the condition means of the unit means), units_same_direction = units on the side of the mean unit "
+            "effect / units", "unit_exact_p: exact two-sided sign-flip (paired) or label-permutation (unpaired) test "
+            "over units; unit_exact_p_min = the smallest p the test can reach with these units; unit_t / unit_t_p: "
+            "paired t (paired) or Welch t (unpaired) on the unit means, descriptive", UNIT_NOTE])
+        made_extra.append("unit_level.tsv")
+    if rarefied is not None:
+        write_tsv(stage / "rarefied_stability.tsv", rarefied, [
+            f"primary analysis refitted on {rare_record['seeds']} tables rarefied without replacement to "
+            f"{rare_record['depth']} reads of the tested features per sample (counts rounded first; "
+            f"{rare_record['seed_rule']})",
+            "left-out samples (fewer reads than the depth): " + (", ".join(rare_record["dropped_samples"]) or "none"),
+            f"rare_significance_stability = share of rarefied fits with q < {alpha}; rare_direction_stability = share "
+            f"with the primary's sign; {NOT_TESTED_NOTE}",
+            "rarefied tables subsample the same samples: they show whether a call survives equal depth, they are "
+            "not replicates and their p-values are not pooled"])
+        made_extra.append("rarefied_stability.tsv")
     figs = make_figures(stage / "figures", stability, concord, summary, results, by_kind, methods, abund, groups,
                         alpha)
     versions = software_versions(stage, methods)
@@ -964,13 +1398,17 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
               "em_uncertainty": ({k: inp.em_record.get(k) for k in ("bootstraps", "realizations", "seed")}
                                  if inp.em_record else None),
               "versions": versions, "features_tested": len(selected), "samples": len(samples),
-              "fits": status[["method", "analysis", "status"]].to_dict("records")}
+              "fits": status[["method", "analysis", "status"]].to_dict("records"),
+              "feature_subset": n_subset, "rarefaction": rare_record,
+              "unit_level": {t: {k: v for k, v in i.items() if k in ("design", "n_units", "p_min", "test")}
+                             for t, i in unit_info.items()}}
+    extra = {"unit_info": unit_info, "unit_long": unit_long, "share": share_tab, "rare": rare_record, "ref": ref}
     (stage / "robustness_report.md").write_text(
         render_report(args, methods, sizes, selected, primary, analyses, status, stability, concord, summary,
-                      replicate, rho, versions, record, cuts))
+                      replicate, rho, versions, record, cuts, extra))
     made = ["features.used.tsv", "metadata.used.tsv", "fit_status.tsv", "differential_abundance_stability.tsv",
             "cross_method_concordance.tsv", "replicate_sensitivity.tsv", "robustness_summary.tsv",
-            "robustness_report.md", *figs]
+            "robustness_report.md", *made_extra, *figs]
     for j, (s, r) in zip(jobs, done):
         rel = Path("fits") / j.outdir.name
         for name in ("results.tsv", "warnings.txt") + (("session_info.txt",) if j.analysis.kind == "primary" else ()):
@@ -1135,8 +1573,75 @@ def _md_table(df: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _unit_section(args, summary, extra) -> list:
+    out = ["## Unit-level evidence", ""]
+    if not args.unit:
+        return out + ["No --unit given: no unit-level summary. Every method's p-value treats each sample as an "
+                      "independent unit; if several samples come from one plant (or another unit), give --unit, "
+                      "otherwise the replicate-level p-values are descriptive.", ""]
+    info, ul = extra["unit_info"], extra["unit_long"]
+    out += [f"Unit: {args.unit}. " + UNIT_NOTE[0].upper() + UNIT_NOTE[1:] + ".", ""]
+    for term, i in info.items():
+        if i.get("design") not in ("paired", "unpaired"):
+            out.append(f"- {term}: not computed (design by {args.unit} is {i.get('design')}: an exact unit-level "
+                       "test needs every unit to carry both conditions, or every unit one condition)")
+            continue
+        out.append(f"- {term}: {i['design']} design, {i['n_units']} units, {i['test']}; "
+                   f"minimum attainable exact p = {_fmt(i['p_min'])}. With {i['n_units']} units no unit-level test "
+                   f"can give a smaller p, whatever the replicate-level q values say.")
+    out.append("")
+    if len(ul):
+        tp = {(r["feature_id"], r["term"]): r["unit_t_p"] for _, r in ul[ul["unit"] == "SUMMARY"].iterrows()}
+        sig = summary[summary["n_methods_significant"] > 0]
+        tab = pd.DataFrame([{"feature": s["label"], "term": s["term"], "methods significant": s["n_methods_significant"],
+                             "units same direction": s["units_same_direction"],
+                             "unit effect (log10 CPM)": _fmt(s["unit_effect_median"]),
+                             "unit exact p": _fmt(s["unit_exact_p"]),
+                             "unit t p (descriptive)": _fmt(tp.get((s["feature_id"], s["term"])))}
+                            for _, s in sig.iterrows()])
+        out += ["Features significant in at least one method (replicate level), at the unit level:", "",
+                _md_table(tab)]
+    return out
+
+
+def _share_section(args, summary, extra) -> list:
+    out = ["## Share direction check", "", SHARE_NOTE + ".", ""]
+    sh = extra["share"]
+    if not len(sh):
+        return out + ["_not computed_", ""]
+    out.append(f"Share change basis: {'; '.join(dict.fromkeys(sh['share_basis']))}"
+               + (" (shares of the --feature-subset)" if getattr(args, "feature_subset", None) else "") + ".")
+    out.append("")
+    sig = sh[sh["methods_significant"].astype(str) != ""]
+    rec = lambda s: {"feature": s["label"], "term": s["term"], "methods significant": s["methods_significant"],
+                     "share change (fold)": _fmt(s["share_fold_change"]), "share basis": s["share_basis"]}
+    bad = sig[sig["share_direction_agrees"].map(lambda x: x is False or str(x) == "False")]
+    out += [f"{len(bad)} significant feature x term whose DA direction disagrees with the share direction "
+            "(call likely driven by total load / depth):", "", _md_table(pd.DataFrame([rec(s) for _, s in bad.iterrows()]))]
+    small = sig[sig["share_change_lt_1.5x"].map(lambda x: x is True or str(x) == "True")]
+    out += [f"{len(small)} significant feature x term whose share changed by less than {SHARE_SMALL_FOLD}-fold:", "",
+            _md_table(pd.DataFrame([rec(s) for _, s in small.iterrows()]))]
+    return out
+
+
+def _rare_section(args, summary, extra) -> list:
+    r = extra["rare"]
+    if not r:
+        return []
+    sig = summary[summary["n_methods_significant"] > 0]
+    tab = pd.DataFrame([{"feature": s["label"], "term": s["term"], "rarefied support": s["rarefied_support"]}
+                        for _, s in sig.iterrows()])
+    return ["## Rarefied (equal-depth) fits", "",
+            f"The primary analysis was refitted on {r['seeds']} tables rarefied without replacement to {r['depth']} "
+            "reads of the tested features per sample (counts rounded first). Left-out samples: "
+            f"{', '.join(r['dropped_samples']) or 'none'}. Rarefied tables subsample the same samples; they are not "
+            "replicates. sig = share of rarefied fits with q < alpha, dir = share with the primary direction.", "",
+            _md_table(tab)]
+
+
 def render_report(args, methods, sizes, selected, primary, analyses, status, stability, concord, summary,
-                  replicate, rho, versions, record, cuts) -> str:
+                  replicate, rho, versions, record, cuts, extra=None) -> str:
+    extra = extra or {"unit_info": {}, "unit_long": pd.DataFrame(), "share": pd.DataFrame(), "rare": None}
     alpha = float(args.alpha)
     nm = len(methods)
     low = {g: n for g, n in sizes.items() if n <= 4}
@@ -1154,7 +1659,7 @@ def render_report(args, methods, sizes, selected, primary, analyses, status, sta
             f"- features tested: {len(selected)} of {len(primary)} (one shared prevalence filter, count > 0 in >= "
             f"{args.prv_cut} of the samples; the methods' own filters off)",
             "- analyses: " + ", ".join(f"{k} {sum(1 for a in analyses if a.kind == k)}"
-                                       for k in ("primary", "unique", "boot", "real", "loo", "prv")
+                                       for k in ("primary", "unique", "boot", "real", "loo", "prv", "rare")
                                        if any(a.kind == k for a in analyses)),
             f"- fits: {len(ok)} of {len(status)} succeeded", ""]
     if low:
@@ -1208,6 +1713,8 @@ def render_report(args, methods, sizes, selected, primary, analyses, status, sta
             _md_table(ex),
             f"{int((summary['conclusion'] == 'not_significant').sum())} feature x term were not significant in any "
             "method.", ""]
+    out += _unit_section(args, summary, extra) + _share_section(args, summary, extra) + \
+        _rare_section(args, summary, extra)
     out += ["## What each robustness claim refers to", "",
             "- **method agreement**: q < alpha in at least two methods, same direction, on the same data; not "
             "independent validation.",
@@ -1228,7 +1735,8 @@ def render_report(args, methods, sizes, selected, primary, analyses, status, sta
     p = record["parameters"]
     out += ["## Parameters and seeds", "",
             *[f"- {k}: {p[k]}" for k in ("alpha", "p_adjust", "prv_cut", "prv_cuts", "bootstrap_fits",
-                                         "realization_fits", "mc_samples", "seed") if k in p],
+                                         "realization_fits", "mc_samples", "seed", "feature_subset", "rarefy_depth",
+                                         "rarefy_seeds") if k in p],
             "- ANCOM-BC2 seed: fixed in r/ancombc2.R (set.seed(11))",
             f"- em-uncertainty: {record['em_uncertainty'] or 'not used (--counts)'}", ""]
     text = "\n".join(out)
