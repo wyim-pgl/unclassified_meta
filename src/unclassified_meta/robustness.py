@@ -489,34 +489,46 @@ def max_single_sample_share(abund: pd.DataFrame, groups: pd.Series) -> pd.Series
 
 def replicate_rows(method: str, primary: pd.DataFrame, loo: list, alpha: float, labels: dict) -> pd.DataFrame:
     """Long leave-one-out rows plus one SUMMARY row per (feature, term). loo: [(left_out, standard table)] of the
-    successful leave-one-out fits."""
+    successful leave-one-out fits. A leave-one-out fit that returns no effect for a feature (e.g. ANCOM-BC2 when
+    leaving a unit out makes one group all zero) is untestable for that feature: it is listed in loo_untestable and
+    left out of both stabilities and of drivers, instead of being counted as a reversal or a lost call."""
     p = _index(primary)
     s0 = np.sign(p["effect"])
     psig = p["q"].lt(alpha)
-    long, same_cols, sig_cols = [], [], []
+    long, same_cols, sig_cols, test_cols = [], [], [], []
     for left, res in loo:
         r = _index(res).reindex(p.index)
-        same = (np.sign(r["effect"]) == s0) & r["effect"].notna() & (s0 != 0)
-        sig = r["q"].lt(alpha) & r["q"].notna()
+        testable = r["effect"].notna()
+        same = (np.sign(r["effect"]) == s0) & testable & (s0 != 0)
+        sig = r["q"].lt(alpha) & r["q"].notna() & testable
         same_cols.append(same.rename(left))
         sig_cols.append(sig.rename(left))
+        test_cols.append(testable.rename(left))
         long.append(pd.DataFrame({"method": method, "feature_id": p.index.get_level_values(0),
                                   "term": p.index.get_level_values(1), "left_out": left,
                                   "effect": r["effect"].to_numpy(), "q": r["q"].to_numpy(),
-                                  "significant": sig.to_numpy(), "same_direction": same.to_numpy()}))
+                                  "significant": sig.to_numpy(),
+                                  "same_direction": same.astype(float).where(testable).to_numpy()}))
     n = len(loo)
     summ = pd.DataFrame({"method": method, "feature_id": p.index.get_level_values(0),
                          "term": p.index.get_level_values(1), "left_out": "SUMMARY",
                          "effect": p["effect"].to_numpy(), "q": p["q"].to_numpy(), "significant": psig.to_numpy(),
                          "same_direction": np.nan, "loo_n": n})
     if n:
-        same_m, sig_m = pd.concat(same_cols, axis=1), pd.concat(sig_cols, axis=1)
-        summ["loo_direction_stability"] = (same_m.sum(axis=1) / n).where(p["effect"].notna()).to_numpy()
-        summ["loo_significance_stability"] = (sig_m.sum(axis=1) / n).to_numpy()
-        drivers = [",".join(c for c in sig_m.columns if not sig_m.loc[k, c]) if psig[k] else "" for k in p.index]
+        same_m, sig_m, test_m = (pd.concat(c, axis=1) for c in (same_cols, sig_cols, test_cols))
+        n_test = test_m.sum(axis=1)
+        denom = n_test.where(n_test > 0)
+        summ["loo_n_untestable"] = (n - n_test).to_numpy()
+        summ["loo_untestable"] = [",".join(c for c in test_m.columns if not test_m.loc[k, c]) for k in p.index]
+        summ["loo_direction_stability"] = (same_m.sum(axis=1) / denom).where(p["effect"].notna()).to_numpy()
+        summ["loo_significance_stability"] = (sig_m.sum(axis=1) / denom).to_numpy()
+        drivers = [",".join(c for c in sig_m.columns if test_m.loc[k, c] and not sig_m.loc[k, c]) if psig[k] else ""
+                   for k in p.index]
         summ["single_sample_driven"] = [bool(psig[k]) and bool(d) for k, d in zip(p.index, drivers)]
         summ["drivers"] = drivers
     else:
+        summ["loo_n_untestable"] = 0
+        summ["loo_untestable"] = ""
         summ["loo_direction_stability"] = np.nan
         summ["loo_significance_stability"] = np.nan
         summ["single_sample_driven"] = False
@@ -929,6 +941,9 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         f"left-out {'unit (' + args.unit + ')' if args.unit else 'sample'} per row; SUMMARY rows: leave-one-out "
         "direction / significance stability over the successful fits, single_sample_driven = significant at the "
         "primary analysis but not after leaving out some single sample/unit (listed in drivers)",
+        "loo_untestable = left-out samples/units whose fit returned no effect for the feature (e.g. one group all "
+        "zero); they are excluded from both leave-one-out stabilities and from drivers (not assessed, not a "
+        "reversal); with no testable fit the stabilities are NaN and replicate_consistency is false",
         "max_single_sample_share = largest share of one group's normalized abundance contributed by one sample; "
         f"mde_80 = (z(1 - alpha/2) + z(0.80)) x primary SE = {z_mde80(alpha):.3f} x SE: the effect a single "
         f"two-sided test at UNADJUSTED alpha {alpha} detects with 80 % power, on the method's own scale; after "

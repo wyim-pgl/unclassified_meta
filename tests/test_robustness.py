@@ -220,6 +220,35 @@ def test_single_sample_driven_names_the_sample_that_carries_the_call():
     assert len(out[out["left_out"] != "SUMMARY"]) == 6
 
 
+def test_untestable_leave_one_out_fit_is_not_assessed_rather_than_a_reversal():
+    # ANCOM-BC2 returns no effect (NaN) when leaving a unit out makes one group all zero; that is not a reversal
+    prim = pd.DataFrame({"feature_id": ["a", "b"], "term": "g", "effect": [-6.0, 1.0], "se": [0.5, 0.4],
+                         "q": [1e-6, 0.001]})
+    loo = []
+    for s in ("P1", "P2", "P3"):
+        eff = [np.nan if s == "P2" else -5.5, 1.1]
+        q = [np.nan if s == "P2" else 1e-4, 0.001]
+        loo.append((s, pd.DataFrame({"feature_id": ["a", "b"], "term": "g", "effect": eff, "q": q})))
+    out = rb.replicate_rows("ancombc2", prim, loo, 0.05, {})
+    s = out[out["left_out"] == "SUMMARY"].set_index("feature_id")
+    assert s.loc["a", "loo_direction_stability"] == 1.0
+    assert s.loc["a", "loo_significance_stability"] == 1.0
+    assert not bool(s.loc["a", "single_sample_driven"]) and s.loc["a", "drivers"] == ""
+    assert s.loc["a", "loo_n_untestable"] == 1 and s.loc["a", "loo_untestable"] == "P2"
+    assert s.loc["b", "loo_n_untestable"] == 0 and s.loc["b", "loo_direction_stability"] == 1.0
+    row = out[(out["left_out"] == "P2") & (out["feature_id"] == "a")].iloc[0]
+    assert np.isnan(row["same_direction"]) and not bool(row["significant"])
+
+
+def test_every_leave_one_out_fit_untestable_leaves_stability_not_assessed():
+    prim = pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [2.0], "se": [0.5], "q": [0.001]})
+    loo = [(s, pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [np.nan], "q": [np.nan]}))
+           for s in ("P1", "P2")]
+    s = rb.replicate_rows("ancombc2", prim, loo, 0.05, {}).query("left_out == 'SUMMARY'").iloc[0]
+    assert np.isnan(s["loo_direction_stability"]) and np.isnan(s["loo_significance_stability"])
+    assert s["loo_n_untestable"] == 2 and not bool(s["single_sample_driven"])
+
+
 def test_max_single_sample_share_is_the_largest_share_of_a_group():
     ab = pd.DataFrame({"s1": [9.0, 1], "s2": [1.0, 1], "s3": [2.0, 1], "s4": [2.0, 1]}, index=["a", "b"])
     g = pd.Series(["A", "A", "B", "B"], index=["s1", "s2", "s3", "s4"])

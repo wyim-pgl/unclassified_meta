@@ -135,7 +135,10 @@ Outputs:
   direction agreement, effects with their definitions, rank correlation summary in the header. No p-value pooling.
 - `replicate_sensitivity.tsv`: per left-out sample/unit and summary rows: direction and significance stability,
   `single_sample_driven`, group sizes, largest single-sample share of a group's abundance, minimal detectable
-  effect at 80 % power from the primary SE.
+  effect at 80 % power from the primary SE. A leave-one-out fit that returns no effect for a feature (ANCOM-BC2
+  when the left-out unit carried every non-zero count of one group) is listed in `loo_untestable` and excluded
+  from both stabilities and from `single_sample_driven`; it is not assessed, not a reversal. With no testable fit
+  the stabilities are NaN and `replicate_consistency` is false.
 - `robustness_summary.tsv`: one row per feature × term with the four dimensions as separate columns
   (`assignment_confidence`, `abundance_stability`, `da_support`, `cross_method_agreement`), replicate
   consistency, `robustness_basis` (which of method agreement / effect-direction stability / read-assignment
