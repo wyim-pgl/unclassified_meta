@@ -1,14 +1,13 @@
-# resume — 현재 상태 (2026-11-23 10:00 PST 기준, 확인함)
+# resume — 현재 상태 (2026-11-26 기준, 확인함)
 
 관련 기록: [INTENTION.md](INTENTION.md) · [TODO.md](TODO.md) · [ISSUE.md](ISSUE.md) · [QUARANTINE.md](QUARANTINE.md) · [AGENTS.md](AGENTS.md) · [README.md](README.md)
 
 ## 위치와 git
-- 작업 worktree: `/mnt/f/scratch/develop/unclassified_meta-p257fix`, 브랜치 `em-imputation`, HEAD `ace3467`.
-  - `origin/em-imputation`은 `cabe340`에 있다(로컬이 18 커밋 앞섬, **푸시 안 함**).
-  - 미커밋: `TODO.md`, `resume.md`, `docs/reports/osd18_structural_zero/REPORT.md`('v2 실행 결과' 절), 이 핸드오프 갱신분.
-- 메인 checkout `/mnt/f/scratch/develop/unclassified_meta`: `main` `a547229`(사용자가 `integrate`를 병합; `origin/main`보다 17 커밋 앞섬, 푸시 안 함). 미추적 `wiki/`·`.ignore`는 이 작업과 무관.
+- 작업 worktree: `/mnt/f/scratch/develop/unclassified_meta-p257fix`, 브랜치 `em-imputation`, HEAD `734c77e`.
+  - 2026-11-23 사용자 승인으로 문서 커밋 `734c77e`, main fast-forward, 푸시 완료: `main` = `em-imputation` = `origin/main` = `origin/em-imputation` = `734c77e`.
+  - 2026-11-30: EM 표 차이 보고서 `docs/reports/em_table_diff_20261123/`와 ISSUE·TODO·QUARANTINE·resume 갱신을 `em-imputation`에 커밋(푸시 안 함, main 미반영).
+- 메인 checkout `/mnt/f/scratch/develop/unclassified_meta`: `main` `734c77e`. 미추적 `wiki/`·`.ignore`는 이 작업과 무관.
 - 커밋 흐름: `cabe340`(EM·MI·panel-taxonomy) → `aea3ae7`(핸드오프) → `537f358`(MI p=1 수정) → `e190ef0`(ccloop 종료 기록) → main의 `integrate`(EM 속도 개선, BH 기본값, MI 결합 감사, strains, uncertainty, robustness) → `4319f64`(Barnard–Rubin df) → `e27d383`(구조적 0 근거·`detection`·보고서) → `ace3467`(main을 em-imputation에 병합).
-- `em-imputation`은 main의 모든 커밋을 포함한다. main에는 `4319f64`·`e27d383`·`ace3467`이 아직 없다.
 
 ## 검증
 - 전체 테스트(`ace3467`, 로컬): **375 passed**, 35분 36초(2026-11-20). 명령은 AGENTS.md.
@@ -27,7 +26,7 @@
 | DNA 속 | 643 / 433 | 649 / 447 | 508 / 394 | 508 |
 
   - RNA 종 MI 3개: Tobamovirus muricaudae(macho↓), cyanobacterium TDX16, Ampelomyces quisqualis(macho↑). EM 기대값에만 유의한 7개(T. cacti, Citrus yellow vein-associated virus, Fig umbra-like virus, Sclerotinia nivalis, Alternaria incomplexa, Bottle gourd mottle virus, Watermelon green mottle mosaic virus)는 공유 리드 배정에 의존하며 MI에서 모두 유의하지 않다.
-  - EM 표 작성 시간: RNA 종 2:41:41 → 28:54(main의 속도 개선). `unique_counts.tsv` = LCA count(네 표 모든 칸). 새 EM 표는 이전 EM 표와 칸당 최대 1.65 리드 다름(TODO 9).
+  - EM 표 작성 시간: RNA 종 2:41:41 → 28:54(main의 속도 개선). `unique_counts.tsv` = LCA count(네 표 모든 칸). 새 EM 표는 이전 EM 표와 칸당 최대 1.65 리드 다름. 원인은 EM 정지 규칙(0.5 → 1e-4 nat)이다(`docs/reports/em_table_diff_20261123/REPORT.md`).
 - 이전 배치(round-10 코드 `em_code/`, holm, 구조적 0 검정 꺼짐)의 `da_*_em/mi_results.tsv`는 MI 결합 버그 이전 결과라 쓰지 않는다. 고친 코드로 재결합한 것은 `OSD18/<T>/repool_fix/`.
 
 ## 시뮬레이션 (완료)
@@ -35,12 +34,12 @@
 - 원 실행 폴더 `runs/`(23 GB)는 잡 임시폴더 `/home/wyim/.claude/jobs/d4415b8c/tmp/sim/runs`에만 있고, 잡이 정리되면 사라진다(보존 여부 미결정, TODO 2).
 
 ## 서브에이전트·백그라운드 작업 (2026-11-23 확인)
-- 실행 중인 것 없음. 이 프로젝트의 Pronghorn 잡 없음(`squeue -u wyim`에는 다른 프로젝트 잡만 있음).
+- 실행 중인 것 없음. 식별성 검사 잡 6328726은 COMPLETED(1:53:56).
 - 구조적 0 구현 작성 에이전트: 완료, 결과는 `e27d383`에 반영됨.
 - Codex 시뮬레이션(`codex exec`): 완료, 결과 복사됨(위).
 - ccloop 런 `unclassified-meta-p257-20261118`: 2026-11-19 사용자 지시로 stopped.
 
 ## 다음 단계
-1. 미커밋 문서(REPORT.md v2 절, resume·TODO 등) 커밋 여부와 `em-imputation`의 main 병합·푸시 여부를 사용자에게 확인.
-2. TODO 9: 새 EM 표와 이전 EM 표 차이의 원인 확인.
-3. TODO 0b·8: robustness 확장(OSD18)과 패널/배경 분할 점검.
+1. EM 표 차이 보고서 커밋의 푸시와 main 반영 여부를 사용자에게 확인.
+2. TODO 1: MI 결합 df가 작은 이유(ISSUE 3c).
+3. TODO 2·3: robustness 확장(OSD18)과 패널/배경 분할 점검. 같은 후보 집합을 가진 taxon 쌍(EM에서 분할이 비식별) 처리도 2d와 함께 본다.

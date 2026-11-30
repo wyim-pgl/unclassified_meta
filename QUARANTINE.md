@@ -20,4 +20,4 @@ _최종 갱신: 2026-11-23. 현재 정본은 [resume.md](resume.md)와 `src/uncl
 | 2026-11-20 | LCA의 구조적 0 = 그 조건에 생물이 없음 | T. cacti macho 기대 리드 0.35(검출 한계 안), CYVaV는 같은 umbra-like 무리가 P257 healthy에 있음 | docs/reports/osd18_structural_zero/REPORT.md |
 | 2026-11-20 | OSD18 첫 배치의 `da_*_em/mi_results.tsv`(round-10 코드) | MI 결합 버그(p=1 fit 재검정) 이전 결과: RNA 종 q<0.05 242개 | `OSD18/<T>/repool_fix/`, v2 `da_*_em_sz/` |
 | 2026-11-20 | OSD18 첫 배치 LCA 표(`taxa_*_lca`, `--panel-taxonomy` 없음)로 EM과 비교 | EM 표와 패널 collapse 조건이 달라 비교에 섞임 | `taxa_*_lca_ptx`, v2 결과 |
-| 2026-11-20 | "새 EM 코드(main 속도 개선)는 이전 EM과 같은 표를 낸다" | OSD18에서 칸당 최대 1.65 리드 차이 관측 | ISSUE 3b |
+| 2026-11-20 | "새 EM 코드(main 속도 개선)는 이전 EM과 같은 표를 낸다" | OSD18에서 칸당 최대 1.65 리드 차이 관측. 원인은 정지 규칙(0.5 → 1e-4 nat)이며 새 표가 최대우도에 더 가깝다 | docs/reports/em_table_diff_20261123/REPORT.md |

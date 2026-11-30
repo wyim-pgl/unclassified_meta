@@ -1,6 +1,6 @@
 # ISSUE — em-imputation
 
-_최종 갱신: 2026-11-23. 작업 항목은 [TODO.md](TODO.md). 현재 상태는 [resume.md](resume.md)._
+_최종 갱신: 2026-11-26. 작업 항목은 [TODO.md](TODO.md). 현재 상태는 [resume.md](resume.md)._
 
 ## Blocker
 - 없음.
@@ -15,15 +15,15 @@ _최종 갱신: 2026-11-23. 작업 항목은 [TODO.md](TODO.md). 현재 상태�
    - 2026-11-20: LCA 표를 `--panel-taxonomy`로 다시 병합(`taxa_{S,G}_lca_ptx`)해 v2 비교에 사용함(조건 통일 완료).
    - 다음: above_rank·no_taxid 상위 특징과 대형 collapse 항목의 contig 판정(동일성·커버리지·chimera) 점검; 구조적 0 분석(2b)에 패널 행 포함. 출처: 이 세션(`RNA/taxa_S_em/merged/collapsed.tsv`, `quant*/provenance.json`).
 3a. **da --imputations가 fit을 순차 실행** — 종 수준 EM DA가 8.5–9시간(fit 10개 × 약 45분). fit 병렬화 검토.
-3b. **새 EM 표와 이전 EM 표가 다름** — `ace3467`(main의 속도 개선 포함)으로 만든 EM 기대값이 round-10 코드 표와 칸당 최대 1.65 리드 다름(RNA 종 0.01 넘는 칸 921개, 행 31,881 vs 31,942). main의 BENCHMARK_em.md는 새 해가 최대우도에 더 가깝다고 기록. 원인(정지 규칙, 평평한 방향의 비식별 분할) 확인 필요. 출처: 2026-11-20 `OSD18/szdiag/v2check.py`.
 3c. **MI 결합 df가 매우 작음** — RNA 종 결합 특징의 df 중앙값 1.04(DNA 속 5.58). 완전데이터 df 복원값(ANCOM-BC2 특징별 dof)이 희소 특징에서 작은 것으로 보이나 확인하지 않음.
 4. **round-11 수정분 미검토** — Codex round 11은 "READY AFTER FIXES", 그 수정(링크된 imputations 폴더 거부, dropped_lineages 기록, round_preserving, 정수 추출)은 재검토 안 받음.
 
 ## Waiting
-5. **main 병합·푸시 여부** — 사용자 결정 대기. `em-imputation`(`ace3467`)은 main(`a547229`)을 포함하고 `4319f64`·`e27d383`·`ace3467`이 더 있다. 둘 다 원격보다 앞서 있음(푸시 안 함).
 6. **시뮬레이션 `runs/` 23 GB 보존 여부** — 잡 임시폴더에만 있어 잡 정리 시 사라짐. 요약·스크립트·결과표는 `docs/reports/simulation_em_mi_20261119/`에 보존됨.
 
 ## Resolved
+- 2026-11-23: **새 EM 표와 이전 EM 표가 다름(구 3b)** — 원인은 EM 정지 규칙 변경(그룹당 0.5 nat → 1e-4 nat)이다. RNA 종 샘플별 최대 차이가 벤치마크 기준판 대 최적화판과 18개 모두 같다. 0.1 리드 넘게 바뀐 칸 687개 중 638개는 재시작해도 0.1 리드 안으로 같은 값이 나온다(이전 fit이 덜 수렴). 0.5 리드 넘게 바뀐 taxon 칸 43개는 모두 이 경우다. 49개 칸(taxon 34, 버전 간 변화 최대 0.325 리드)은 재시작마다 달라진다. 그중 20개는 같은 equivalence class에만 들어 있는 taxon 10쌍(정확히 평평한 방향, 두 버전 모두 균등 분할)이고, 29개는 거의 평평한 방향이다. EM 기대값 DA에만 유의한 RNA 종 7개 taxon은 0.1 리드 넘게 바뀐 칸이 없다. 행 수 차이는 imputation이 뽑은 값 0인 행 때문이고, 샘플 합 차이는 kept·dropped·unresolved ledger 사이 이동 때문이다. 상세 `docs/reports/em_table_diff_20261123/REPORT.md`(Pronghorn 잡 6328726).
+- 2026-11-23: **main 병합·푸시(구 Waiting 5)** — 사용자 승인. 문서 커밋 `734c77e` 후 main을 fast-forward, `main`·`em-imputation`을 origin에 푸시(둘 다 `734c77e`).
 - 2026-11-20: **OSD18 실데이터 실행(구 In Progress #1)** — v2 실행 완료(resume.md, REPORT.md 'v2 실행 결과'). 이전 배치와 고친 코드 재결합 결과는 `OSD18/<T>/repool_fix/`.
 - 2026-11-20: **EM 분수 배정이 완전 분리를 깸(구 2b)** — 안전장치 적용 결과: RNA 종에서 EM 기대값에만 유의한 7개가 MI에서 모두 유의하지 않음; T. cacti는 imputation 8/10, CYVaV 3/10에서 구조적 0 → MI `incomplete`, p = 1.
 - 2026-11-20: **EM의 한 종 집중(구 2c)** — Sclerotinia nivalis는 EM 기대값에서만 유의, MI에서 유의하지 않음.
