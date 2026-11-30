@@ -1255,6 +1255,30 @@ independent statistical methods"*: the methods analyse the same reads. With abou
 read `replicate_sensitivity.tsv` (leave-one-out, single-sample share, minimal detectable effect) and treat a
 non-significant feature as *not detected*, not as *no effect*.
 
+**Robustness of the full taxa table (`--taxa-table`).** `em-uncertainty` sees only the reads `panel-quant`
+counted, which are the reads the classifier left unassigned. For an organism the classifier also finds, those
+reads are a small remainder: on OSD18 RNA the classifier assigned 11.16 M tobamovirus reads and the panel run
+quantified 66,764 (0.6 %). To test the whole organism, give `da-robustness` the merged taxa table instead:
+
+```bash
+unclassified-meta taxa-table --per-read --input-dir cfr --suffix .cfr.tsv --nodes nodes.dmp --names names.dmp \
+    --taxonomy-name nt --assign em --imputations 20 --merge-panel quant98/counts.tsv \
+    --panel-taxonomy ptx/panel_taxonomy.tsv -o taxa_em
+unclassified-meta da-robustness --taxa-table taxa_em/merged --metadata meta.tsv --group condition \
+    --formula 'condition + plant' --unit plant --realization-fits 20 -t 12 -o da_taxa
+```
+
+`counts.tsv` (EM expected counts over all reads) is the primary table, `unique_counts.tsv` the unique-only
+table, the imputations are the posterior realizations, and `features.tsv` comes from the folder (no
+`--features`). The merge now also writes `unique_counts.tsv` when the taxa table was made with `--assign em` and the
+panel-quant folder holds `equivalence_classes.tsv`. A panel fragment counts as unique for a row when every
+candidate it has falls in that row. `assignment_confidence` comes from the unique share of the EM counts
+(`assignment_support.tsv`), and without a bootstrap CV it is at most `moderate`. **There is no read bootstrap
+here:** `taxa-table` does not keep the per-read candidate sets, so bootstrap stabilities and the bootstrap CV are
+*not assessed*. Under the unchanged rule no feature of a `--taxa-table` run can be `high_confidence`. Use this
+run for the realization, unique-only, leave-one-out and cross-method checks on the whole organism, and the
+`--em-uncertainty` run for the bootstrap of the unclassified reads.
+
 **R packages.** `da-robustness` needs ALDEx2 and MicrobiomeStat (LinDA) in the R environment
 (`environment-r.yml`; for an existing environment:
 `micromamba install -p <env> -c conda-forge -c bioconda bioconductor-aldex2=1.42.0 r-microbiomestat=1.4`).

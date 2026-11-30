@@ -530,3 +530,128 @@ def test_da_imputations_refuses_an_unsupported_p_adjust_before_unpublishing_anyt
     with pytest.raises(da.StepError, match="not available"):
         da.run_ancombc2(args)
     assert not (tmp_path / "da").exists()
+
+
+# ------------------------------------------------------------------------------------------------ --taxa-table
+
+def taxa_folder(tmp_path, n_imp=3, unique_share=None, seed=0, step="taxa-table --merge-panel") -> tuple[Path, Path]:
+    """A sealed `taxa-table --merge-panel` folder (EM expected counts, unique counts, n_imp integer imputations)
+    and a metadata table. unique_share: {feature: share of its EM count observed as unique reads} (default 0.9)."""
+    rng = np.random.default_rng(seed)
+    d = tmp_path / "taxa" / "merged"
+    d.mkdir(parents=True)
+    primary = synthetic(rng) * rng.uniform(0.97, 1.03, (30, 12))
+    write_counts(primary, d / "counts.tsv")
+    share = pd.Series(0.9, index=primary.index)
+    for f, v in (unique_share or {}).items():
+        share[f] = v
+    write_counts(np.floor(primary.mul(share, axis=0)), d / "unique_counts.tsv", 0)
+    pd.DataFrame({"feature_id": primary.index, "label": [f"taxon {f}" for f in primary.index],
+                  "identity_class": "taxon", "source": "background"}).to_csv(d / "features.tsv", sep="\t",
+                                                                               index=False)
+    (d / "merge_summary.tsv").write_text("sample\n")
+    (d / "reconciliation.tsv").write_text("sample\n")
+    files = ["counts.tsv", "unique_counts.tsv", "features.tsv", "merge_summary.tsv", "reconciliation.tsv"]
+    for i in range(1, n_imp + 1):
+        write_counts((primary * rng.uniform(0.95, 1.05, primary.shape)).round(), d / f"imputations/counts_{i:03d}.tsv",
+                     0)
+        files.append(f"imputations/counts_{i:03d}.tsv")
+    manifest.seal(d, files, {"step": step, "reads_scope": "unclassified", "imputations": n_imp})
+    meta = tmp_path / "meta.tsv"
+    pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6,
+                  "plant": [f"p{i // 2}" for i in range(12)]}).to_csv(meta, sep="\t", index=False)
+    return d, meta
+
+
+def run_fake_taxa(tmp_path, monkeypatch, fake=None, extra=(), folder=None, out="rob_taxa"):
+    tdir, meta = folder or taxa_folder(tmp_path)
+    fake = fake or FakeR()
+    monkeypatch.setattr(da, "find_rscript", lambda x: "Rscript")
+    monkeypatch.setattr(rb.subprocess, "run", fake)
+    args = parse(["--taxa-table", str(tdir), "--metadata", str(meta), "--group", "condition", "--reference-level",
+                  "ctrl", "-o", str(tmp_path / out), "--threads", "3", "--prv-cuts", "", *extra])
+    assert rb.main_robustness(args) == 0
+    return tmp_path / out, fake
+
+
+def test_taxa_table_folder_maps_counts_unique_and_imputations_to_the_analyses(tmp_path, monkeypatch):
+    out, fake = run_fake_taxa(tmp_path, monkeypatch, extra=["--realization-fits", "3"])
+    analyses = {c["analysis"] for c in fake.calls}
+    assert {"primary", "unique", "real_001", "real_002", "real_003"} <= analyses
+    assert not any(a.startswith("boot_") for a in analyses)
+    used = pd.read_csv(out / "features.used.tsv", sep="\t", comment="#")
+    assert used.loc[used["feature_id"] == UP, "label"].iloc[0] == f"taxon {UP}"     # features.tsv of the folder
+    stab = read(out / "differential_abundance_stability.tsv")
+    assert set(stab["real_n"]) == {3} and set(stab["boot_n"]) == {0}
+    rec = manifest.verify(out)
+    assert rec["taxa_table"]["imputations"] == 3 and rec["taxa_table"]["step"] == "taxa-table --merge-panel"
+    assert "assignment_support.tsv" in rec["artifacts"]
+
+
+def test_realization_stability_is_computed_from_the_imputations(tmp_path, monkeypatch):
+    def alter(method, analysis, res):            # the second imputation reverses the change
+        if analysis == "real_002":
+            res.loc[res["feature_id"] == UP, "effect"] *= -1
+        return res
+    out, _ = run_fake_taxa(tmp_path, monkeypatch, FakeR(alter=alter), extra=["--realization-fits", "3"])
+    stab = read(out / "differential_abundance_stability.tsv")
+    up = stab[stab["feature_id"] == UP].set_index("method")
+    assert up["real_direction_stability"].tolist() == pytest.approx([2 / 3] * 3)
+    assert up["real_significance_stability"].tolist() == [1.0] * 3
+
+
+def test_taxa_table_without_bootstraps_is_never_high_confidence_and_says_why(tmp_path, monkeypatch):
+    out, _ = run_fake_taxa(tmp_path, monkeypatch, extra=["--realization-fits", "3"])
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert summ.loc[UP, "cross_method_agreement"] == "all_significant_same_direction"
+    assert summ.loc[UP, "conclusion"] == "exploratory"
+    assert "boot_direction_stability not assessed" in summ.loc[UP, "unmet_conditions"]
+    assert summ.loc[UP, "abundance_stability"] == "not_assessed"
+    report = (out / "robustness_report.md").read_text()
+    assert "read-resampling bootstrap was not assessed" in report and "cannot reach high_confidence" in report
+
+
+def test_assignment_confidence_from_unique_share_of_the_em_counts(tmp_path, monkeypatch):
+    low = "f06"
+    out, _ = run_fake_taxa(tmp_path, monkeypatch, folder=taxa_folder(tmp_path, unique_share={low: 0.3}),
+                           extra=["--realization-fits", "1"])
+    sup = rb._read_tsv(out / "assignment_support.tsv").set_index("feature_id")
+    assert sup.loc[low, "unique_fraction"] == pytest.approx(0.3, abs=0.02)
+    assert sup.loc[low, "assignment_confidence"] == "low"
+    assert sup.loc[UP, "assignment_confidence"] == "moderate"        # no bootstrap CV: never high
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert summ.loc[low, "assignment_confidence"] == "low" and summ.loc[UP, "assignment_confidence"] == "moderate"
+
+
+def test_taxa_table_and_em_uncertainty_are_mutually_exclusive(capsys):
+    with pytest.raises(SystemExit):
+        parse(["--taxa-table", "t", "--em-uncertainty", "e", "--metadata", "m", "--group", "g"])
+    assert "not allowed with" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        parse(["--taxa-table", "t", "--counts", "c", "--metadata", "m", "--group", "g"])
+
+
+def test_taxa_table_takes_its_features_from_the_folder(tmp_path):
+    tdir, meta = taxa_folder(tmp_path)
+    args = parse(["--taxa-table", str(tdir), "--features", str(tdir / "features.tsv"), "--metadata", str(meta),
+                  "--group", "condition"])
+    with pytest.raises(rb.StepError, match="--features"):
+        rb.collect_inputs(args)
+    args = parse(["--counts", str(tdir / "counts.tsv"), "--metadata", str(meta), "--group", "condition"])
+    with pytest.raises(rb.StepError, match="--features"):
+        rb.collect_inputs(args)
+
+
+def test_refuses_a_folder_that_is_not_a_taxa_table(tmp_path, monkeypatch):
+    folder = taxa_folder(tmp_path, step="em-uncertainty")
+    with pytest.raises(rb.StepError, match="not a taxa-table folder"):
+        run_fake_taxa(tmp_path, monkeypatch, folder=folder)
+
+
+def test_refuses_a_tampered_taxa_table_file(tmp_path, monkeypatch):
+    folder = taxa_folder(tmp_path)
+    with open(folder[0] / "imputations/counts_002.tsv", "a") as fo:
+        fo.write("f99\t" + "\t".join(["1"] * 12) + "\n")
+    with pytest.raises(manifest.ManifestError, match="changed after"):
+        run_fake_taxa(tmp_path, monkeypatch, folder=folder)
+    assert not (tmp_path / "rob_taxa" / "robustness_summary.tsv").exists()

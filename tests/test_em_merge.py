@@ -8,8 +8,9 @@ from test_em_taxa import em_file
 from test_ported_units import taxonomy_files
 
 
-def quant(tmp_path, counts, in_frag, imputations=()):
-    """A sealed panel-quant folder counted on the unclassified reads of sample s."""
+def quant(tmp_path, counts, in_frag, imputations=(), classes=None, ambiguous=None):
+    """A sealed panel-quant folder counted on the unclassified reads of sample s. classes: {candidates: fragments}
+    of sample s, written as panel-quant's equivalence_classes.tsv / unique_counts.tsv."""
     q = tmp_path / "quant"
     q.mkdir()
     ids = ["ns|V1|like", "ns|V2|same", "ns|V3|like"]
@@ -27,7 +28,15 @@ def quant(tmp_path, counts, in_frag, imputations=()):
         pd.DataFrame({"sample": ["s"], "imputation": [m + 1], "input_fragments": [in_frag],
                       "assigned_to_features": [sum(c)]}).to_csv(q / led, sep="\t", index=False)
         extra += [name, led]
-    panel.write_quant_provenance(q, {"reads_scope": "unclassified", "imputations": len(imputations)}, extra)
+    if classes is not None:
+        pd.DataFrame([("s", c, n) for c, n in classes.items()], columns=["sample", "candidates", "fragments"]).to_csv(
+            q / "equivalence_classes.tsv", sep="\t", index=False)
+        pd.DataFrame({"feature_id": ids, "s": [classes.get(f, 0) for f in ids]}).to_csv(
+            q / "unique_counts.tsv", sep="\t", index=False)
+        extra += list(panel.CLASS_ARTIFACTS)
+    rec = {"reads_scope": "unclassified", "imputations": len(imputations), **({"ambiguous": ambiguous} if ambiguous
+                                                                             else {})}
+    panel.write_quant_provenance(q, rec, extra)
     return q / "counts.tsv"
 
 
@@ -86,3 +95,32 @@ def test_panel_features_join_the_row_of_their_taxon(tmp_path):
     rec = pd.read_csv(out / "merged/reconciliation.tsv", sep="\t").iloc[0]
     assert rec.status == "ok"
     assert manifest.verify(out / "merged")["panel_taxonomy_sha256"]
+
+
+def test_merged_unique_counts_join_panel_reads_whose_candidates_all_fall_in_one_row(tmp_path):
+    nodes, names = taxonomy_files(tmp_path)
+    out = tmp_path / "taxa"
+    taxa.build_table_from_per_read({"s": em_file(tmp_path)}, out, nodes, names, "S", ("Viruses",), "t", 0, 0,
+                                   assign="em")
+    # the one unclassified fragment aligns equally to V1 and V3; both are E. coli, so it is unique to that row
+    pc = quant(tmp_path, [0.5, 0, 0.5], 1, classes={"ns|V1|like;ns|V3|like": 1}, ambiguous="em")
+    tx = tmp_path / "panel_taxonomy.tsv"
+    pd.DataFrame({"feature_id": ["ns|V1|like", "ns|V2|same", "ns|V3|like"],
+                  "taxid": ["83333", "561", "562"]}).to_csv(tx, sep="\t", index=False)
+    taxa.merge_with_panel(out, pc, None, out / "merged", tx, nodes, names, ("Viruses",))
+    assert "unique_counts.tsv" in manifest.verify(out / "merged")["artifacts"]
+    u = pd.read_csv(out / "merged/unique_counts.tsv", sep="\t").set_index("feature_id")["s"]
+    c = pd.read_csv(out / "merged/counts.tsv", sep="\t").set_index("feature_id")["s"]
+    assert list(u.index) == list(c.index)
+    assert u["t|562|S"] == 9 + 1                      # 9 classified reads only E. coli + the panel fragment
+    assert u["ns|V2|same"] == 0 and (u <= c + 1e-6).all()
+
+
+def test_merged_folder_has_no_unique_counts_without_panel_classes(tmp_path):
+    nodes, names = taxonomy_files(tmp_path)
+    out = tmp_path / "taxa"
+    taxa.build_table_from_per_read({"s": em_file(tmp_path)}, out, nodes, names, "S", ("Viruses",), "t", 0, 0,
+                                   assign="em")
+    pc = quant(tmp_path, [1, 0, 0], 1)
+    taxa.merge_with_panel(out, pc, None, out / "merged")
+    assert "unique_counts.tsv" not in manifest.verify(out / "merged")["artifacts"]

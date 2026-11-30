@@ -807,6 +807,39 @@ def fractional_side(df: pd.DataFrame) -> bool:
     return any(not float(v).is_integer() for v in df.to_numpy().ravel())
 
 
+def merged_unique_counts(uniq_in: dict, pc: pd.DataFrame, tc: pd.DataFrame, plan: pd.DataFrame | None,
+                         samples: list, order: list, ambiguous: str | None, counts: pd.DataFrame) -> pd.DataFrame:
+    """Whole reads of each merged row whose candidates all fall in that one row (the evidence that does not depend on
+    how shared reads are divided). The two sides hold disjoint reads, so a row's unique reads are the sum of
+    - the taxa side's unique_counts.tsv (reads whose candidate set is that taxon alone), and
+    - panel fragments: with --ambiguous em, every fragment class whose candidates all map to the row (a panel feature
+      collapsed into a taxon row maps to that row; a decoy or a feature of another row breaks it), so a fragment
+      shared by two features of the same organism counts; with the ledger policy the panel counts are the unique
+      fragments themselves (collapsed like the counts)."""
+    tu = uniq_in["taxa"].reindex(index=tc.index, columns=samples)
+    if tu.isna().to_numpy().any():
+        raise ValueError("the taxa table's unique_counts.tsv does not hold the rows and samples of its counts.tsv")
+    if ambiguous == "em":
+        row_of = {f: f for f in pc.index}
+        if plan is not None:
+            row_of.update({r.feature_id: r.into for r in plan.itertuples() if r.status == "collapsed"})
+        pu = pd.DataFrame(0, index=list(dict.fromkeys(row_of.values())), columns=samples, dtype="int64")
+        for s, cands, n in uniq_in["classes"][["sample", "candidates", "fragments"]].itertuples(index=False):
+            rows = {row_of.get(c) for c in cands.split(";")} if cands else set()
+            if s in pu.columns and len(rows) == 1 and None not in rows:
+                pu.loc[next(iter(rows)), s] += int(n)
+    else:
+        pu = uniq_in["panel"].reindex(index=pc.index, columns=samples)
+        if pu.isna().to_numpy().any():
+            raise ValueError("the panel's unique_counts.tsv does not hold the rows and samples of its counts.tsv")
+        pu = apply_collapse(pu, plan) if plan is not None else pu
+    out = (tu.reindex(order).fillna(0) + pu.reindex(order).fillna(0)).round().astype("int64")
+    out.index.name = "feature_id"
+    if (out.to_numpy(dtype=float) > counts[samples].apply(pd.to_numeric).to_numpy(dtype=float) + 1e-4).any():
+        raise AssertionError("a merged unique-read count exceeds the expected count of its row")
+    return out
+
+
 def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_features: str | Path | None,
                      outdir: str | Path, panel_taxonomy: str | Path | None = None, nodes: str | Path | None = None,
                      names: str | Path | None = None, drop: tuple = ()) -> Path:
@@ -846,6 +879,17 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
     pl_path = panel_counts.parent / "ledger.tsv"
     if pl_path.exists():
         wanted[str(pl_path)] = rec_pc["artifacts"].get("ledger.tsv")
+    # unique reads of the merged rows (for da-robustness --taxa-table): needs the taxa side's unique_counts.tsv
+    # (--assign em) and the panel's fragment classes
+    from .panel import CLASS_ARTIFACTS
+    unique_src = {"taxa": taxa_dir / "unique_counts.tsv", "classes": panel_counts.parent / CLASS_ARTIFACTS[0],
+                  "panel": panel_counts.parent / CLASS_ARTIFACTS[1]}
+    with_unique = ("unique_counts.tsv" in rec_t["artifacts"]
+                   and all(n in rec_pc["artifacts"] for n in CLASS_ARTIFACTS))
+    if with_unique:
+        wanted[str(unique_src["taxa"])] = rec_t["artifacts"]["unique_counts.tsv"]
+        for k in ("classes", "panel"):
+            wanted[str(unique_src[k])] = rec_pc["artifacts"][unique_src[k].name]
     m_t, m_p = int(rec_t.get("imputations") or 0), int(rec_pc.get("imputations") or 0)
     if m_t and m_p and m_t != m_p:
         raise ValueError(f"the taxa table has {m_t} imputations and the panel table {m_p}; use the same number")
@@ -916,6 +960,13 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
         ip = [read_draw(cp[str(f)]) for f in imp_p]
         itl = [pd.read_csv(cp[str(f)], sep="\t", dtype=str, keep_default_na=False).set_index("sample") for f in led_t]
         ipl = [pd.read_csv(cp[str(f)], sep="\t", dtype=str, keep_default_na=False).set_index("sample") for f in led_p]
+        uniq_in = None
+        if with_unique:
+            uniq_in = {
+                "taxa": pd.read_csv(cp[str(unique_src["taxa"])], sep="\t").set_index("feature_id"),
+                "classes": pd.read_csv(cp[str(unique_src["classes"])], sep="\t", dtype={"sample": str, "candidates": str},
+                                       keep_default_na=False),
+                "panel": pd.read_csv(cp[str(unique_src["panel"])], sep="\t").set_index("feature_id")}
         mapping = read_panel_taxonomy(cp[str(panel_taxonomy)]) if panel_taxonomy else None
         taxonomy_sha = manifest.sha256(cp[str(panel_taxonomy)]) if panel_taxonomy else None
     finally:
@@ -1037,6 +1088,8 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
                          f"{', '.join(extra[:3]) or '-'}); use the features.tsv of the same panel-quant run")
     order = list(feats["feature_id"])
     counts = counts.loc[order]
+    merged_unique = (merged_unique_counts(uniq_in, pc, tc, plan, samples, order, rec_pc.get("ambiguous"), counts)
+                     if uniq_in is not None else None)
     draws = []
     for m in range(n_imp):
         a = ip[m] if ip else pc
@@ -1087,6 +1140,10 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
         _format_counts(counts).to_csv(tmp, sep="\t")
     with staged(outdir / "features.tsv") as tmp:
         feats.to_csv(tmp, sep="\t", index=False)
+    if merged_unique is not None:
+        with staged(outdir / "unique_counts.tsv") as tmp:
+            merged_unique.to_csv(tmp, sep="\t")
+        written.append("unique_counts.tsv")
     for name, mc in draws:
         with staged(outdir / name) as tmp:
             mc.to_csv(tmp, sep="\t")
