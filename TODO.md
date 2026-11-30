@@ -1,20 +1,20 @@
 # TODO — em-imputation
 
-_최종 갱신: 2026-11-25. 관련 이슈는 [ISSUE.md](ISSUE.md), 현재 상태는 [resume.md](resume.md)._
+_최종 갱신: 2026-11-30. 관련 이슈는 [ISSUE.md](ISSUE.md), 현재 상태는 [resume.md](resume.md)._
 
 ## 다음 할 일
-1. (완료 2026-11-25) 문서 커밋·main 병합·푸시: `origin/main` `734c77e`.
-2. 새 EM 표와 이전 EM 표의 차이(칸당 최대 1.65 리드, 61행) 원인 확인. → ISSUE 3b
-3. MI 결합 df가 작은 이유 확인(RNA 종 중앙값 1.04): `combine_imputations`가 복원한 완전데이터 df와 ANCOM-BC2 특징별 dof 비교. → ISSUE 3c
-4. OSD18 robustness 확장: **실행 중**(ISSUE In Progress 1; RNA final 6331078, DNA final 6331082). 끝나면 `rob/resolutions`, `rob/da98_res` 결과 정리·보고. Pronghorn R 환경의 ALDEx2·MicrobiomeStat은 설치됨.
-4b. MaAsLin 3 추가 여부(사용자 결정). → ISSUE Waiting 7
-5. 패널(unclassified assembly)과 classified 배경 점검: (b) above_rank·no_taxid 상위 패널 특징과 대형 collapse 항목의 contig taxon 판정·chimera 확인, (c) 같은 생물이 배경 행과 패널 행으로 나뉜 경우 목록화(예: Citrus yellow vein-associated virus, Opuntia umbra-like virus). (a) LCA 재병합은 완료. → ISSUE 2d
-6. 시뮬레이션: 실데이터형 모호성 시나리오(우세 분류군의 저빈도 자매종, 상위 계급 리드 집중, 조건 전용 특징, ANCOM-BC2 dof NA 특징) 추가. `runs/` 23 GB 보존 여부 결정. → ISSUE Waiting 6
-7. `da --imputations` fit 병렬화(종 수준 8.5–9시간). → ISSUE 3a
-8. Codex 재검토(round 12): round-11 수정분과 이후 변경(MI 결합, 구조적 0, detection). → ISSUE 4
-9. (선택) GenBank의 Opuntia potexvirus A / Opuntia virus X 게놈을 `--extra-virus-fasta`로 추가.
+1. MI 결합 df가 작은 이유 확인(RNA 종 중앙값 1.04): `combine_imputations`가 복원한 완전데이터 df와 ANCOM-BC2 특징별 dof 비교. → ISSUE 3c
+2. OSD18 robustness 확장: 잡 모두 COMPLETED(2026-11-25 19:01; ISSUE In Progress 1, RNA final 6331078, DNA final 6331082), 결과 정리 안 함. 끝나면 `rob/resolutions`, `rob/da98_res` 결과 정리·보고. Pronghorn R 환경의 ALDEx2·MicrobiomeStat은 설치됨.
+2b. MaAsLin 3 추가 여부(사용자 결정). → ISSUE Waiting 7
+3. 패널(unclassified assembly)과 classified 배경 점검: (b) above_rank·no_taxid 상위 패널 특징과 대형 collapse 항목의 contig taxon 판정·chimera 확인, (c) 같은 생물이 배경 행과 패널 행으로 나뉜 경우 목록화(예: Citrus yellow vein-associated virus, Opuntia umbra-like virus). (a) LCA 재병합은 완료. → ISSUE 2d
+4. 시뮬레이션: 실데이터형 모호성 시나리오(우세 분류군의 저빈도 자매종, 상위 계급 리드 집중, 조건 전용 특징, ANCOM-BC2 dof NA 특징) 추가. `runs/` 23 GB 보존 여부 결정. → ISSUE Waiting 6
+5. `da --imputations` fit 병렬화(종 수준 8.5–9시간). → ISSUE 3a
+6. Codex 재검토(round 12): round-11 수정분과 이후 변경(MI 결합, 구조적 0, detection). → ISSUE 4
+7. (선택) GenBank의 Opuntia potexvirus A / Opuntia virus X 게놈을 `--extra-virus-fasta`로 추가.
 
 ## 완료
+- 2026-11-23: 새 EM 표와 이전 EM 표 차이의 원인 확인(EM 정지 규칙; 비식별·거의 평평한 분할 49칸) — `docs/reports/em_table_diff_20261123/REPORT.md`.
+- 2026-11-23 `734c77e`: 문서 커밋, main fast-forward, main·em-imputation 푸시.
 - 2026-11-20 `ace3467`: main(`integrate`)을 em-imputation에 병합, 전체 테스트 375 통과. OSD18 v2 실행(EM 표 재작성, detection, LCA·EM `--struc-zero` DA, MI) 완료 — resume.md.
 - 2026-11-20 `e27d383`: 구조적 0 근거(structural_zeros 열, imputation별 구조적 0, unique_counts.tsv, detection 명령)와 보고서 2개.
 - 2026-11-20 `4319f64`: Barnard–Rubin df를 FMI = 0에서도 같은 공식으로(사용자 결정).
