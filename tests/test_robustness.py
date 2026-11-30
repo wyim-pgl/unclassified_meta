@@ -97,7 +97,7 @@ class FakeR:
         counts = pd.read_csv(arg("--counts"), sep="\t", dtype={"feature_id": str}).set_index("feature_id")
         meta = pd.read_csv(arg("--metadata"), sep="\t", dtype=str)
         self.calls.append({"method": method, "analysis": out.name.split("__", 1)[1], "features": list(counts.index),
-                           "samples": list(meta["sample"]), "cmd": cmd})
+                           "samples": list(meta["sample"]), "cmd": cmd, "totals": counts.sum(axis=0).to_dict()})
         if (method, out.name.split("__", 1)[1]) in self.fail:
             return subprocess.CompletedProcess(cmd, 1, "", "Error: fake failure\n")
         g = meta.set_index("sample")["condition"]
@@ -439,6 +439,167 @@ def test_resolution_table_stable_when_significant_everywhere_in_one_direction():
     neg = conc.assign(sign_linda=-1.0, sign_aldex2=-1.0)
     t = rb.resolution_table({"97": (conc, used), "98": (neg, used)})
     assert t.loc[0, "resolution_stability"] == "resolution_dependent" and not bool(t.loc[0, "consistent_direction"])
+
+
+# ------------------------------------------------------------------------------------------------ unit-level evidence
+
+def paired_meta(tmp_path) -> Path:
+    """3 plants, each with 2 ctrl and 2 macho replicates (the OSD18 shape: condition within plant)."""
+    meta = tmp_path / "meta_paired.tsv"
+    plant = {s: f"P{(int(s[1:]) - 1) // 2 + 1}" for s in SAMPLES}          # A1,A2 / B1,B2 -> P1 ...
+    pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6,
+                  "plant": [plant[s] for s in SAMPLES]}).to_csv(meta, sep="\t", index=False)
+    return meta
+
+
+def test_sign_flip_p_of_three_units_in_one_direction_is_the_attainable_minimum():
+    p, p_min = rb.unit_exact_test(np.array([0.5, 1.0, 2.0]), paired=True)
+    assert p == pytest.approx(0.25) and p_min == pytest.approx(0.25)
+    p, _ = rb.unit_exact_test(np.array([0.5, -1.0, 2.0]), paired=True)
+    assert p == pytest.approx(0.75)                       # 6 of the 8 sign patterns reach |sum| >= 1.5
+
+
+def test_label_permutation_p_of_separated_unpaired_units():
+    # 3 units per condition, completely separated: 2 of the C(6,3) = 20 labelings are as extreme (two-sided)
+    p, p_min = rb.unit_exact_test(np.array([1.0, 1.2, 0.9, 3.0, 3.1, 2.8]), paired=False,
+                                  labels=np.array([0, 0, 0, 1, 1, 1]))
+    assert p == pytest.approx(0.1) and p_min == pytest.approx(0.1)
+
+
+def test_unit_level_summary_with_three_plants_in_one_direction_gives_p_one_quarter(tmp_path, monkeypatch):
+    em, feats, _ = em_folder(tmp_path)
+    out, _ = run_fake(tmp_path, monkeypatch, em=(em, feats, paired_meta(tmp_path)),
+                      extra=["--unit", "plant", "--formula", "condition + plant", "--prv-cuts", ""])
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert summ.loc[UP, "units_same_direction"] == "3/3"
+    assert summ.loc[UP, "unit_exact_p"] == pytest.approx(0.25)
+    assert summ.loc[UP, "unit_exact_p_min"] == pytest.approx(0.25)
+    assert summ.loc[UP, "unit_effect_median"] > 0.5                        # ~log10(8) per plant
+    assert summ.loc[UP, "conclusion"] == "high_confidence"                 # the recorded rule is unchanged
+    ul = read(out / "unit_level.tsv")
+    up = ul[(ul["feature_id"] == UP) & (ul["unit"] != "SUMMARY")]
+    assert set(up["unit"]) == {"P1", "P2", "P3"} and (up["unit_effect"] > 0).all()
+    assert set(ul["design"]) == {"paired"}
+    assert "unit_level.tsv" in manifest.verify(out)["artifacts"]
+    report = (out / "robustness_report.md").read_text()
+    assert "## Unit-level evidence" in report and "descriptive" in report
+    assert "minimum attainable exact p = 0.25" in report
+
+
+def test_without_unit_the_unit_columns_are_not_assessed(tmp_path, monkeypatch):
+    out, fake = run_fake(tmp_path, monkeypatch, extra=["--bootstrap-fits", "1", "--prv-cuts", ""])
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    for c in ("unit_effect_median", "units_same_direction", "unit_exact_p", "unit_exact_p_min", "rarefied_support",
+              "share_direction_agrees", "share_change_lt_1.5x"):
+        assert c in summ.columns, c
+    assert summ["unit_exact_p"].isna().all() and (summ["rarefied_support"] == "not_assessed").all()
+    assert not (out / "unit_level.tsv").exists() and not (out / "rarefied_stability.tsv").exists()
+    assert not any(c["analysis"].startswith("rare_") for c in fake.calls)
+    assert "## Unit-level evidence" in (out / "robustness_report.md").read_text()
+
+
+# ------------------------------------------------------------------------------------------------ share / depth checks
+
+def sealed_counts(tmp_path, table: pd.DataFrame) -> tuple[Path, Path, Path]:
+    """A sealed count table (--counts), a sealed features table and a ctrl/macho metadata table."""
+    folder = tmp_path / "cnt"
+    folder.mkdir()
+    write_counts(table, folder / "counts.tsv")
+    pd.DataFrame({"feature_id": table.index, "label": [f"taxon {f}" for f in table.index]}).to_csv(
+        folder / "features.tsv", sep="\t", index=False)
+    manifest.seal(folder, ["counts.tsv", "features.tsv"], {"step": "panel-quant"})
+    meta = tmp_path / "meta.tsv"
+    pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6}).to_csv(meta, sep="\t", index=False)
+    return folder / "counts.tsv", folder / "features.tsv", meta
+
+
+def run_counts(tmp_path, monkeypatch, table, fake=None, extra=()):
+    counts, feats, meta = sealed_counts(tmp_path, table)
+    fake = fake or FakeR()
+    monkeypatch.setattr(da, "find_rscript", lambda x: "Rscript")
+    monkeypatch.setattr(rb.subprocess, "run", fake)
+    args = parse(["--counts", str(counts), "--features", str(feats), "--metadata", str(meta), "--group",
+                  "condition", "--reference-level", "ctrl", "-o", str(tmp_path / "rob"), "--prv-cuts", "",
+                  "--bootstrap-fits", "0", "--realization-fits", "0", *extra])
+    assert rb.main_robustness(args) == 0
+    return tmp_path / "rob", fake
+
+
+def load_table() -> pd.DataFrame:
+    """Every taxon has the same reads in both groups except 'load', which is 30x higher in macho: the shares of all
+    the others fall ~3.6x in macho although their counts do not change."""
+    rng = np.random.default_rng(3)
+    rows = {f"t{i:02d}": rng.poisson(100, 12).astype(float) for i in range(1, 11)}
+    rows["load"] = np.array([100.0] * 6 + [3000.0] * 6)
+    df = pd.DataFrame(rows, index=SAMPLES).T
+    df.index.name = "feature_id"
+    return df
+
+
+def test_da_call_up_while_the_share_falls_does_not_agree_with_the_share_direction(tmp_path, monkeypatch):
+    def alter(method, analysis, res):             # a CLR-like artefact: t01 called up in every method
+        if analysis == "primary":
+            res.loc[res["feature_id"] == "t01", ["effect", "p", "q"]] = [1.17, 1e-4, 1e-4]
+        return res
+    out, _ = run_counts(tmp_path, monkeypatch, load_table(), FakeR(alter=alter))
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert str(summ.loc["t01", "share_direction_agrees"]) == "False"
+    assert str(summ.loc["t01", "share_change_lt_1.5x"]) == "False"           # a ~3.6x fall, not a small change
+    assert str(summ.loc["load", "share_direction_agrees"]) == "True"
+    sc = read(out / "share_check.tsv").set_index("feature_id")
+    assert sc.loc["t01", "share_log2fc"] < -1.5 and sc.loc["load", "share_log2fc"] > 1
+    assert str(sc.loc["t01", "share_direction_agrees_linda"]) == "False"
+    shares = read(out / "sample_shares.tsv").set_index("feature_id")
+    assert np.allclose(shares.sum(axis=0), 1.0)
+    report = (out / "robustness_report.md").read_text()
+    section = report.split("## Share direction check", 1)[1].split("\n## ", 1)[0]
+    assert "taxon t01" in section and "total load / depth" in section and "taxon load" not in section
+    arts = manifest.verify(out)["artifacts"]
+    assert "share_check.tsv" in arts and "sample_shares.tsv" in arts
+
+
+def test_feature_subset_restricts_the_table_and_the_share_denominator(tmp_path, monkeypatch):
+    subset = tmp_path / "bacteria.txt"
+    subset.write_text("# bacteria only\n" + "\n".join(f"t{i:02d}" for i in range(1, 11)) + "\n\n")
+    out, fake = run_counts(tmp_path, monkeypatch, load_table(), extra=["--feature-subset", str(subset)])
+    prim = [c for c in fake.calls if c["analysis"] == "primary"]
+    assert all("load" not in c["features"] and len(c["features"]) == 10 for c in prim)
+    shares = read(out / "sample_shares.tsv").set_index("feature_id")
+    assert "load" not in shares.index and np.allclose(shares.sum(axis=0), 1.0)
+    sc = read(out / "share_check.tsv").set_index("feature_id")
+    assert (sc["share_log2fc"].abs() < 0.6).all()          # without 'load' in the denominator nothing falls 3.6x
+    rec = manifest.verify(out)
+    assert any(k.endswith("bacteria.txt") for k in rec["inputs_sha256"])
+
+
+def test_rarefied_fits_see_exactly_n_reads_per_sample_and_drop_shallow_samples(tmp_path, monkeypatch):
+    em = em_folder(tmp_path)
+    tot = rb.read_counts(em[0] / "em_expected_counts.tsv").drop(RARE).round().sum(axis=0)
+    shallow = tot.idxmin()
+    depth = int(tot.drop(shallow).min())                  # the shallowest sample falls below the depth
+    out, fake = run_fake(tmp_path, monkeypatch, em=em,
+                         extra=["--rarefy-depth", str(depth), "--rarefy-seeds", "3", "--bootstrap-fits", "1",
+                                "--prv-cuts", ""])
+    rare = [c for c in fake.calls if c["analysis"].startswith("rare_")]
+    assert {c["analysis"] for c in rare} == {"rare_001", "rare_002", "rare_003"}
+    assert len(rare) == 3 * len(rb.METHODS)
+    for c in rare:
+        assert shallow not in c["samples"] and len(c["samples"]) == 11
+        assert set(c["totals"].values()) == {float(depth)}, c["totals"]
+    rs = read(out / "rarefied_stability.tsv")
+    up = rs[rs["feature_id"] == UP].set_index("method")
+    assert (up["rare_n"] == 3).all() and (up["rare_direction_stability"] == 1.0).all()
+    assert (up["rare_significance_stability"] == 1.0).all()
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert summ.loc[UP, "rarefied_support"].startswith("ancombc2: sig 1.00, dir 1.00")
+    rec = manifest.verify(out)
+    assert "rarefied_stability.tsv" in rec["artifacts"]
+    assert rec["rarefaction"]["depth"] == depth and rec["rarefaction"]["dropped_samples"] == [shallow]
+
+
+def test_rarefaction_refuses_a_negative_depth(tmp_path, monkeypatch):
+    with pytest.raises(rb.StepError, match="rarefy"):
+        run_fake(tmp_path, monkeypatch, extra=["--rarefy-depth", "-5"])
 
 
 # ------------------------------------------------------------------------------------------------ real R

@@ -144,7 +144,31 @@ Outputs:
   consistency, `robustness_basis` (which of method agreement / effect-direction stability / read-assignment
   stability / clustering-resolution stability / biological replicate consistency hold) and `conclusion`.
 - `robustness_report.md`: design, n per group and power limits, wording rules, high-confidence vs exploratory
-  findings, software versions, parameters, seeds.
+  findings, unit-level evidence, share direction check, rarefied fits, software versions, parameters, seeds.
+
+Unit level, shares and depth (added 2026-11-30 after a review of the OSD18 run: 3 plants x 2 conditions x 3
+replicates; replicate-level p-values treated replicates as independent, and macho carried ~9x more bacterial reads
+per host read, so pseudo-count + CLR effects moved every non-zero genus up). None of these enters the conclusion
+rule (a recorded user decision); they are separate columns and report sections.
+- `unit_level.tsv` (with `--unit`, when every unit carries both conditions = paired, or one condition each =
+  unpaired; a mixed design is reported as not computed): per feature x term x unit the replicate means of
+  log10(CPM + 1) and of the share (CPM over the sample total of the table), the within-unit effect; SUMMARY rows
+  with `unit_effect_median`, `units_same_direction` (units on the side of the mean unit effect / units),
+  `unit_exact_p` (exact two-sided sign-flip over the 2^n patterns, or label permutation over the C(n, n1)
+  labelings; Monte Carlo beyond 2^16), `unit_exact_p_min` (2 / 2^n paired; 2 / C(n, n1) for equal unpaired groups,
+  else 1 / C(n, n1)) and a paired / Welch t on the unit means (descriptive). 3 paired units: p >= 0.25.
+- `share_check.tsv` and `sample_shares.tsv` (always): share = count / sample total of the table; the share change
+  is the median per-unit log2 change (paired units), the change of the condition means of unit means (unpaired),
+  else of the sample means. `share_direction_agrees_<method>` compares the primary effect sign;
+  `share_direction_agrees` (summary) uses the significant methods, all tested methods when none;
+  `share_change_lt_1.5x` flags small share changes.
+- `--feature-subset FILE` (one feature_id per line) restricts the table before the prevalence filter, so shares
+  and rarefaction use the subset total.
+- `--rarefy-depth N` (0 = off, default) / `--rarefy-seeds K` (20): the counts of the tested features are rounded
+  and rarefied without replacement to N per sample (`numpy.random.default_rng([seed, 17, k])`; samples below N left
+  out), the primary fit of every method is rerun per seed, and `rarefied_stability.tsv` gives the share of seeds
+  with q < alpha and the direction stability; summary column `rarefied_support`. Rarefied tables are resamples of
+  the same samples, not replicates.
 - Figures: bootstrap effect distributions, direction-stability heatmap, concordance plot, replicate-level
   abundance plot.
 
