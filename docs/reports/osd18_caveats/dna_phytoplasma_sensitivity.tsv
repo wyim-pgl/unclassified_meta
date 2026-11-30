@@ -1,0 +1,10 @@
+run	samples	includes_S23	feature_id	taxon	term	method	effect	q_BH
+DNA_lca_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	ancombc2	-0.784786	0.0395689
+DNA_lca_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	aldex2	-1.66747	0.753574
+DNA_lca_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	linda	-0.703918	0.304736
+DNA_lca_no_S23	17	False	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	ancombc2	-0.75242	0.083203
+DNA_lca_no_S23	17	False	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	aldex2	-1.50064	0.779003
+DNA_lca_no_S23	17	False	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	linda	-0.778048	0.304676
+DNA_em_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	ancombc2	-0.524297	0.196113
+DNA_em_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	aldex2	-1.52873	0.786839
+DNA_em_all	18	True	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	conditionmacho	linda	-0.503857	0.516684

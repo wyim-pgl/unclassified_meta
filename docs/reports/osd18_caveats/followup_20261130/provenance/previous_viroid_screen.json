@@ -1,0 +1,31 @@
+{
+  "summary": [
+    {
+      "assay": "DNA",
+      "n_samples": 18,
+      "n_samples_any_reported_alignment": 0,
+      "n_samples_one_pair": 0,
+      "n_samples_full_reported_breadth": 0
+    },
+    {
+      "assay": "RNA",
+      "n_samples": 18,
+      "n_samples_any_reported_alignment": 10,
+      "n_samples_one_pair": 1,
+      "n_samples_full_reported_breadth": 9
+    }
+  ],
+  "source_hashes": {
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_check/viroid/read_counts.tsv": "129a17de77b5e059973e4f920cd3a098d08f7dc77b98fecf46e0da157d2ef944",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_check/viroid/blast_osd18_run_contigs.tsv": "6b602eaf31b27ac6c6681aabc2bc4903fe3936beb6bcc15cc439eba88cdff025",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/meta_RNA.tsv": "a03dff97305eb29e7dc7ce26d4df15e728bcf79ee7b5af0e50823ae095110372",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/meta_DNA.tsv": "1cb3d4200f4221ffbecfb56fe76b10cbb02d22ab1333a31ee7e06f4ba175100f",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_check/logs/viroid_6334184.log": "baaccded2bc12e402c2724a44632109df0a758b28a2e4f26d736eb0cb997bbea"
+  },
+  "reported_matching_contigs": [
+    [
+      "contig_021243",
+      392
+    ]
+  ]
+}

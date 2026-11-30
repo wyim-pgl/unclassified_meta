@@ -1,0 +1,9 @@
+target	rank	target_taxID	positive_pairs	correct_target_calls	positive_pairs_without_target_call	other_source_pairs	false_target_calls	other_pairs_without_target_call
+Paramecium_tetraurelia	G	5884	2000	1642	358	8000	0	8000
+Paramecium_tetraurelia	S	5888	2000	1639	361	8000	0	8000
+Tetrahymena_thermophila	G	5890	2000	1333	667	8000	0	8000
+Tetrahymena_thermophila	S	5911	2000	1333	667	8000	0	8000
+Schizosaccharomyces_pombe	G	4895	2000	1931	69	8000	0	8000
+Schizosaccharomyces_pombe	S	4896	2000	1922	78	8000	0	8000
+Saccharomyces_cerevisiae	G	4930	2000	1252	748	8000	1	7999
+Saccharomyces_cerevisiae	S	4932	2000	1204	796	8000	0	8000

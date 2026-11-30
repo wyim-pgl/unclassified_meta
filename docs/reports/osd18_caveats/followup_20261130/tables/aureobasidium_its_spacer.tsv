@@ -1,0 +1,8 @@
+sample	mate	top_accessions	best_bits	best_other_genus_bits	min_top_identity_pct	min_top_query_bases	min_annotated_spacer_bp	max_annotated_spacer_bp	spacer_features
+6_DNA_P262_H_rep3_S26	1	1	246.0		96.026	151	120	120	internal transcribed spacer 2
+6_DNA_P262_H_rep3_S26	2	1	239.0		95.918	147	80	80	internal transcribed spacer 2
+12_DNA_P257_M_rep3_S32	1	2	279.0	239.0	100.0	151	51	51	internal transcribed spacer 2
+12_DNA_P257_M_rep3_S32	2	1	274.0		99.338	151	124	124	internal transcribed spacer 2
+17_DNA_P353_M_rep2_S37	1	1	257.0		97.351	151	151	151	internal transcribed spacer 2
+18_DNA_P353_M_rep3_S38	1	4	246.0	235.0	98.561	139	35	35	internal transcribed spacer 2
+18_DNA_P353_M_rep3_S38	2	1	257.0		97.351	151	104	104	internal transcribed spacer 2

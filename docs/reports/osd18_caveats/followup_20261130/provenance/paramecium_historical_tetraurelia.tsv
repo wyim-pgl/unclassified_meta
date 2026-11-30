@@ -1,0 +1,3 @@
+assembly	organism	release_date	url	file	md5
+GCF_000165425.1	Paramecium tetraurelia	2007-02-02	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/165/425/GCF_000165425.1_ASM16542v1/GCF_000165425.1_ASM16542v1_genomic.fna.gz	GCF_000165425.1_ASM16542v1_genomic.fna.gz	b51974da04fc3c4aa42994ebe9f3e573
+GCF_000141845.1	Paramecium tetraurelia strain d4-2	2004-07-08	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/141/845/GCF_000141845.1_ASM14184v1/GCF_000141845.1_ASM14184v1_genomic.fna.gz	GCF_000141845.1_ASM14184v1_genomic.fna.gz	f5b9249298a14bf0025d08a931586ea5

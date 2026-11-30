@@ -1,0 +1,11 @@
+sample	role	rank	truth_taxID	input_pairs	correct	wrong_rank_calls	any_retained_rank_call	unresolved_above_rank	below_threshold	unclassified	dropped_lineage
+Paramecium_tetraurelia	microbe	G	5884	2000	1642	6	1648	4	253	0	95
+Tetrahymena_thermophila	microbe	G	5890	2000	1333	12	1345	4	472	5	174
+Schizosaccharomyces_pombe	microbe	G	4895	2000	1931	5	1936	7	43	0	14
+Saccharomyces_cerevisiae	microbe	G	4930	2000	1252	2	1254	739	3	3	1
+Ococh_host	host_negative	G		2000			11	15	1505	7	462
+Paramecium_tetraurelia	microbe	S	5888	2000	1639	10	1649	3	253	0	95
+Tetrahymena_thermophila	microbe	S	5911	2000	1333	11	1344	5	472	5	174
+Schizosaccharomyces_pombe	microbe	S	4896	2000	1922	8	1930	13	43	0	14
+Saccharomyces_cerevisiae	microbe	S	4932	2000	1204	22	1226	767	3	3	1
+Ococh_host	host_negative	S		2000			17	9	1505	7	462

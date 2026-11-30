@@ -1,0 +1,11 @@
+pair	strict_target_ends	strict_favored_target_ends	strict_target_geometry	strict_competition_ends	strict_ssu_ends	relaxed_target_ends	relaxed_favored_target_ends	relaxed_target_geometry	relaxed_competition_ends	relaxed_ssu_ends	expected_group	exact_mates	exact_cognate_positive
+ctrl_GCA_000189635.1	0	0	none	2	0	0	0	none	2	0	other_ciliate	2	1
+ctrl_GCA_000715435.1	2	2	two_distinct_ends	0	0	2	2	two_distinct_ends	0	0	target_older	2	1
+ctrl_GCA_000751175.1	0	0	none	2	0	0	0	none	2	0	other_ciliate	2	1
+ctrl_GCA_001273305.2	0	0	none	2	0	0	0	none	2	0	other_ciliate	2	1
+ctrl_GCA_054733055.1	2	2	two_distinct_ends	0	0	2	2	two_distinct_ends	0	0	target_post_index	2	1
+ctrl_GCA_061353255.1	0	0	none	2	0	0	0	none	2	0	other_ciliate	2	0
+ctrl_GCA_980648895.1	2	2	two_distinct_ends	0	0	2	2	two_distinct_ends	0	0	target_post_index	2	1
+ctrl_GCA_982500475.1	2	1	none	1	0	2	1	none	1	0	target_post_index	2	0
+ctrl_ssu_other	0	0	none	2	2	0	0	none	2	2	ssu_other	2	1
+ctrl_ssu_target	2	2	two_distinct_ends	0	2	2	2	two_distinct_ends	1	2	ssu_target	2	1

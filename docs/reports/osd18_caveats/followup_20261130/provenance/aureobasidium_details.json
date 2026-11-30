@@ -1,0 +1,12 @@
+{
+  "step": "genus-selected fragment geometry and annotated spacer overlap",
+  "script_sha256": "52985af6b565458bb744133d86757af21e6273b07619049ce525ab250dfcf88c",
+  "feature_sha256": "bdf7fba18acbc9c8143404125c6e0c61761f8573264e2f4ea3c64b514ea7630c",
+  "public_genbank_sha256": "33944c0b2c6058b10e87e4144fc72456724ecb6712ff5b2c12dd170ced621837",
+  "parent_manifest": "b316176d62228c6fd86e37d48062de054cec6486e9b763403289c10186926d6f",
+  "sealed": "2026-11-30 13:50:57",
+  "artifacts": {
+    "aureobasidium_mate_geometry.tsv": "33ea62768351dcc15f1df7d7aada74f003e8ec1647e3828f1ec4081c479d9f5e",
+    "aureobasidium_its_spacer.tsv": "1bff5b9d1135d96fc0207e9aceb0a8fbb62078db66d9e80be1877522abaca675"
+  }
+}

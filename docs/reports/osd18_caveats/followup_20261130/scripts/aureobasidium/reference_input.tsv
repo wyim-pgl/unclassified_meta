@@ -1,0 +1,5 @@
+accession	genus	species	url_base
+GCF_000721785.1	Aureobasidium	Aureobasidium pullulans	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/721/785/GCF_000721785.1_Aureobasidium_pullulans_var._pullulans_EXF-150_assembly_version_1.0/
+GCA_000721755.1	Aureobasidium	Aureobasidium subglaciale	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/721/755/GCA_000721755.1_Aureobasidium_pullulans_var._subglaciale_EXF-2481_v1.0/
+GCA_051257935.1	Hormonema	Hormonema carpetanum	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/051/257/935/GCA_051257935.1_ASM5125793v1/
+GCA_059628815.1	Dothiora	Dothiora sorbi	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/059/628/815/GCA_059628815.1_ASM5962881v1/

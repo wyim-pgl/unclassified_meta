@@ -1,0 +1,21 @@
+{
+  "step": "Aureobasidium targeted cross-reference comparison",
+  "sample_count": 18,
+  "original_lca_pairs": 46249,
+  "index_examples": [
+    "root",
+    "Bacteria",
+    "Azorhizobium",
+    "Azorhizobium_caulinodans",
+    "Buchnera_aphidicola"
+  ],
+  "sealed": "2026-11-30 13:48:17",
+  "artifacts": {
+    "aureobasidium_anchor_breadth.tsv": "ff5dbbd76ab4beb652ac703a833d46510eca27404af49a5a59cf6eac59f09114",
+    "aureobasidium_genome_marker_host_overlap.tsv": "e1395d6ad9b0bdd9a917fa1f004d70cd7bfec318827cca9297513f0f8fdb55d1",
+    "aureobasidium_index_overlap.tsv": "334e6cfa6f49cdd6ecb196b14de2e9f06240f755cc2f43884afedf58584a842a",
+    "aureobasidium_input_sha256.tsv": "4621e09a93dfca8bcbc6f09808c46ad28f646cfeda4fd915327893584b5d6ec7",
+    "aureobasidium_references.tsv": "46fe5684b192d220a9eb1aa0fd2ecedaf2d33b4f35d159cd9f7b21428d84a671",
+    "aureobasidium_sample_support.tsv": "efe0a83b52c449ad634a95a741192f1b86e0d9b8939a8f51b78340f23c1c014b"
+  }
+}

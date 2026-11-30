@@ -1,0 +1,38 @@
+{
+  "step": "osd18-dna-matched-filter-summary",
+  "osd18_code_commit": "ace3467081f6ba9b98f7315aa5da5524b0e33207",
+  "reference_index": "cfr_core_nt_20251008",
+  "filters_score_and_length": [
+    [
+      49,
+      0
+    ],
+    [
+      49,
+      25
+    ],
+    [
+      0,
+      25
+    ]
+  ],
+  "samples": 18,
+  "sealed": "2026-11-30 13:41:01",
+  "artifacts": {
+    "dna_all_genus_matched_counts.tsv.gz": "ee98951172885c728e47d9311e45584e7871f3bde227ab25ed847ceea6be05db",
+    "dna_input_sha256.tsv": "9f6c314d7bf73c69cf2fd86744a0a1fda32596da478a3521f94d3f958d7355b1",
+    "dna_matched_filter_counts.tsv": "8c55160076d5fc38b48fafba23d547eace4963a81dbacd4cf5b9924285c14d6a",
+    "dna_matched_filter_ledger.tsv": "83c853f91e69df26769159f27d839bca16a5b89f41d59b95708606998a42495e",
+    "dna_matched_filter_totals.tsv": "28f34374da958b9711515ef20793aabb244510ec9975ce3ce4207a1813af159c",
+    "dna_matched_filter_transitions.tsv": "c9da5f5882dd34451603613161d5dc4fd63e1dc574e7be388ca19b14ea17b256",
+    "eli_matrix.tsv": "2d9c7c4b66068e9a9da05f8a50b91fca61c10f8971bef5459d23da1b23692a87",
+    "reference.sha256": "f63fda02278b8fb55fa263a901a0bb3eb23c75ee5a7575c5ef50c9d102a1c30c",
+    "recount.sbatch": "80ecc1126e706741de58be2075155aae1bc7fe8232717978f5ed0333e5b96d69",
+    "ambiguity.sbatch": "4d4ade71e90483fa07245b0facd10a12b60aebf083464652430e61be55d90dfc",
+    "ambiguity.py": "fd1b6faf428fc7b83a8a88d445fc8cd5b94d91a2e905783955e9a5e1b373bc4f",
+    "export_matrix.R": "7d3cceb582c3c97ccd44f88e9c8621737b6c6f8c935a6eba94912d7e368312e7",
+    "reference.sbatch": "2b028f79bf1b735246239c8dd7d681f37dff22cd7658b7d0efc9b63ff21409d4",
+    "summarize.py": "e8f5966022a409296d0db0f8c7d381c144e94b0ee42a438f8dceb7f3451324c7",
+    "collect.sbatch": "dbe1dec76223b2c9f72b42f8a4e992dd98d7a0feb7aec552cfb693e882d1727b"
+  }
+}

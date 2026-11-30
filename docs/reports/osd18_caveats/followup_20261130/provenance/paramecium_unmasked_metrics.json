@@ -1,0 +1,90 @@
+{
+  "masking": "unmasked",
+  "pairs": 297,
+  "mates": 594,
+  "range_per_sample": [
+    8,
+    36
+  ],
+  "strict": "at least 60 aligned query bases, >=95% identity and >=90% query coverage in a single alignment",
+  "relaxed": ">=90% identity and >=80% query coverage in a single alignment; no minimum aligned bases",
+  "favored": "at least 10 bits above any reported other-ciliate genomic, non-Paramecium SSU or microbial-panel HSP on that mate",
+  "two_distinct_ends": "same contig, inward-facing, span <=1000 bp and >=20 distinct aligned query bases on each end",
+  "longest_original_hit_bp": [
+    25,
+    27,
+    58
+  ],
+  "host_categories": {
+    "no_host_alignment": 297
+  },
+  "genome_any_fragment": 178,
+  "genome_any_mate": 282,
+  "strict_target_any_end_pairs": 0,
+  "strict_target_end_count": 0,
+  "strict_target_discriminating_pairs": 0,
+  "relaxed_target_any_end_pairs": 2,
+  "relaxed_pairs": [
+    {
+      "pair": "12_DNA_P257_M_rep3_S32__015",
+      "relaxed_target_ends": 2,
+      "relaxed_favored_target_ends": 2,
+      "relaxed_target_geometry": "overlapping_ends",
+      "host_category": "no_host_alignment"
+    },
+    {
+      "pair": "13_DNA_P262_M_rep1_S33__001",
+      "relaxed_target_ends": 1,
+      "relaxed_favored_target_ends": 1,
+      "relaxed_target_geometry": "none",
+      "host_category": "no_host_alignment"
+    }
+  ],
+  "per_group": {
+    "target_post_index": {
+      "aligned_ends": 170,
+      "strict_ends": 0,
+      "relaxed_ends": 2
+    },
+    "target_older": {
+      "aligned_ends": 61,
+      "strict_ends": 0,
+      "relaxed_ends": 0
+    },
+    "historical_tetraurelia": {
+      "aligned_ends": 164,
+      "strict_ends": 0,
+      "relaxed_ends": 1
+    },
+    "other_ciliate": {
+      "aligned_ends": 79,
+      "strict_ends": 0,
+      "relaxed_ends": 2
+    },
+    "ssu_target": {
+      "aligned_ends": 0,
+      "strict_ends": 0,
+      "relaxed_ends": 0
+    },
+    "ssu_other": {
+      "aligned_ends": 2,
+      "strict_ends": 0,
+      "relaxed_ends": 0
+    },
+    "microbe": {
+      "aligned_ends": 59,
+      "strict_ends": 0,
+      "relaxed_ends": 0
+    }
+  },
+  "all_group_strict_pairs": 0,
+  "process_control_exact_mates": 20,
+  "process_controls_paired_exact": 8,
+  "silva_reference_subject_counts": {
+    "target_post_index": 3023,
+    "target_older": 777,
+    "other_ciliate": 54179,
+    "ssu_target": 29,
+    "ssu_other": 510466
+  }
+}

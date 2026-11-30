@@ -1,0 +1,3 @@
+assembly	organism	strain	release_date	species_taxid	biosample	isolation_source	file	md5	url
+GCA_965637995.1	Schizosaccharomyces pombe	strain=JB15IG1	2026-02-27	4896	SAMEA118561573	Kombucha	GCA_965637995.1_SPJB15IG1_assembly_genomic.fna.gz	f0f91e08cd588e36e7937c89ab7ade31	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/965/637/995/GCA_965637995.1_SPJB15IG1_assembly/GCA_965637995.1_SPJB15IG1_assembly_genomic.fna.gz
+GCA_965637945.1	Saccharomyces cerevisiae	strain=KFAY2	2026-02-27	4932	SAMEA118561571	Kefir water	GCA_965637945.1_SCKFAY2_assembly_genomic.fna.gz	1dd94afd7f67af316d97a289cb41251f	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/965/637/945/GCA_965637945.1_SCKFAY2_assembly/GCA_965637945.1_SCKFAY2_assembly_genomic.fna.gz

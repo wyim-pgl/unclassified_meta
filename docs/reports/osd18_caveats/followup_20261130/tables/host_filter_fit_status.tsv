@@ -1,0 +1,37 @@
+subset	method	analysis	kind	left_out	features_in	status	rows	message
+all	ancombc2	primary	primary		2139	ok	6417	
+all	ancombc2	loo_P257	loo	P257	2100	ok	4200	
+all	ancombc2	loo_P262	loo	P262	2130	ok	4260	
+all	ancombc2	loo_P353	loo	P353	2123	ok	4246	
+all	ancombc2	prv_0.25	prv		1681	ok	5043	
+all	ancombc2	prv_0.5	prv		1206	ok	3618	
+all	aldex2	primary	primary		2139	ok	6417	
+all	aldex2	loo_P257	loo	P257	2100	ok	4200	
+all	aldex2	loo_P262	loo	P262	2130	ok	4260	
+all	aldex2	loo_P353	loo	P353	2123	ok	4246	
+all	aldex2	prv_0.25	prv		1681	ok	5043	
+all	aldex2	prv_0.5	prv		1206	ok	3618	
+all	linda	primary	primary		2139	ok	6417	
+all	linda	loo_P257	loo	P257	2100	ok	4200	
+all	linda	loo_P262	loo	P262	2130	ok	4260	
+all	linda	loo_P353	loo	P353	2123	ok	4246	
+all	linda	prv_0.25	prv		1681	ok	5043	
+all	linda	prv_0.5	prv		1206	ok	3618	
+no_S23	ancombc2	primary	primary		2130	ok	6390	
+no_S23	ancombc2	loo_P257	loo	P257	2092	ok	4184	
+no_S23	ancombc2	loo_P262	loo	P262	2118	ok	4236	
+no_S23	ancombc2	loo_P353	loo	P353	2113	ok	4226	
+no_S23	ancombc2	prv_0.25	prv		1658	ok	4974	
+no_S23	ancombc2	prv_0.5	prv		1171	ok	3513	
+no_S23	aldex2	primary	primary		2130	ok	6390	
+no_S23	aldex2	loo_P257	loo	P257	2092	ok	4184	
+no_S23	aldex2	loo_P262	loo	P262	2118	ok	4236	
+no_S23	aldex2	loo_P353	loo	P353	2113	ok	4226	
+no_S23	aldex2	prv_0.25	prv		1658	ok	4974	
+no_S23	aldex2	prv_0.5	prv		1171	ok	3513	
+no_S23	linda	primary	primary		2130	ok	6390	
+no_S23	linda	loo_P257	loo	P257	2092	ok	4184	
+no_S23	linda	loo_P262	loo	P262	2118	ok	4236	
+no_S23	linda	loo_P353	loo	P353	2113	ok	4226	
+no_S23	linda	prv_0.25	prv		1658	ok	4974	
+no_S23	linda	prv_0.5	prv		1171	ok	3513	

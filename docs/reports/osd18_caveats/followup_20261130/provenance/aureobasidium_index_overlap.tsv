@@ -1,0 +1,7 @@
+reference	reference_sequences	index_sequence_keys	index_keys_containing_accession_like_token	identical_accessions	same_accession_ignoring_version
+GCF_000721785.1	186	2127372	274997	0	0
+GCA_000721755.1	75	2127372	274997	0	0
+GCA_051257935.1	16	2127372	274997	0	0
+GCA_059628815.1	97	2127372	274997	0	0
+ITS_all	20388	2127372	274997	0	0
+ITS_Aureobasidium	22	2127372	274997	0	0

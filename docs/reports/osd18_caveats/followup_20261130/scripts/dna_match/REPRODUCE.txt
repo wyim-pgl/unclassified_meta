@@ -1,0 +1,16 @@
+Working directory on Pronghorn
+/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_followup_dna
+
+The existing DNA per-read reports are from Eli's core_nt run on 18 host-depleted libraries. The archived classifier log records -k 5 --min-hitlen 18 --hitk-factor 0 --merge-readpair. The cutoff called 49/0 sets the quant or OSD post-classification score threshold to 49 and applies no extra post-classification hit-length cutoff. Only hits reported by the upstream classifier can contribute. The other cutoffs are 49/25 and 0/25. Each method uses the same eligible per-read rows. OSD excludes Metazoa and Viridiplantae. Its rank-G counts are taken before panel merging.
+
+For a repeat, stage recount.sbatch, ambiguity.sbatch, ambiguity.py, reference.sbatch, collect.sbatch, export_matrix.R and summarize.py in the working directory. Create the logs subdirectory. The scripts use paths to the three official inputs and to the original binary and deployment. From the working directory, run
+  a=$(sbatch --parsable recount.sbatch)
+  b=$(sbatch --parsable ambiguity.sbatch)
+  c=$(sbatch --parsable reference.sbatch)
+  sbatch --dependency="afterok:$a:$b:$c" collect.sbatch
+
+recount.sbatch uses Eli's executable centrifuger-quant 1.2.0-r371 and index and compares all refreshed score-49 reports to the archived files with cmp. For OSD18 it uses the same deployed version (ace3467081f6ba9b98f7315aa5da5524b0e33207) as the production 0/25 counts. The fresh 49/0 and 49/25 OSD counts were generated per sample without imputations. The 0/25 OSD counts are the verified production LCA and EM genus outputs. Centrifuger-quant clade counts (column 2) use equal division across accepted hit rows; output is rounded independently for each sample and taxon. Column 3 is the genus-direct count. Eli's matrix contains the clade column after dropping Metazoa and Viridiplantae; the full stored score-49 genus matrix is checked.
+
+dna_matched_filter_counts.tsv contains two focal genera by sample and cutoff. Each shared fragment supports the named genus and at least one accepted hit outside its clade. The target-only column includes fragments with multiple hits if every eligible hit falls within the genus. The EM estimate can allocate a fraction of each cross-taxon fragment. Verified focal invariants include agreement between target-only and official LCA/EM unique counts and agreement within report rounding between an independent equal split across accepted hit rows and the quant clade count.
+
+dna_all_genus_matched_counts.tsv.gz contains the union of retained genus IDs appearing in the per-sample quant, LCA and EM tables at each cutoff, including the quant direct count for reference. eli_tse_score49 is populated only for the matching 49/0 condition and genera that have a row in the stored assay. dna_matched_filter_ledger.tsv contains the official OSD ledger and population denominator. dna_matched_filter_transitions.tsv counts mutually exclusive changes across cutoffs for each fragment with any support for a focal genus at one or more cutoffs. dna_input_sha256.tsv identifies the original evidence and component manifests. Repeated runs of gzip may vary in header timestamp without changing the decompressed data.

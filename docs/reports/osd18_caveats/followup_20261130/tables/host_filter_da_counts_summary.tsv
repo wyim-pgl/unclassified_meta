@@ -1,0 +1,7 @@
+subset	method	both_finite_q	significant_before	significant_after	significant_both_same_sign	before_only_among_tested	after_only_among_tested
+all	ancombc2	1727	428	428	428	0	0
+all	aldex2	2139	75	75	75	0	0
+all	linda	2139	631	631	631	0	0
+no_S23	ancombc2	1702	355	355	355	0	0
+no_S23	aldex2	2130	43	43	43	0	0
+no_S23	linda	2130	541	541	541	0	0

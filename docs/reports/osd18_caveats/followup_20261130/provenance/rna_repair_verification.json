@@ -1,0 +1,41 @@
+{
+  "project_root": "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/phyto_bact",
+  "backup_directory": "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/phyto_bact/.s09_composition_repair.KTZW4Zpr/before",
+  "pre_repair_sha256": {
+    "s09_summary.py": "ce7783ae84b96bd5edf705d4af8595a1315cc0cda81922f910cab5dfb385cedd",
+    "09_final/read_composition_kreport.tsv": "4a75039c98075f3afb09bbb870e64851d9de5a5acac3d61529cff9c13c730978"
+  },
+  "script_sha256": {
+    "s09_summary.py": "23fdb04913387939b8a6ca3a363aeec901fecc9a7ac8d35e2fbe3d361a7d58f4",
+    "s09_composition.py": "69b70f408bc5e4be8ac2663567ae0a8d7b03dfbbe5b52f7efaa65b350e0f25d8"
+  },
+  "results_sha256": {
+    "read_composition_kreport.tsv": "d349cba42f16afbf41c554b312be3700a91cb3e45cb7ccddd37e17836d58bc2e",
+    "rna_genus_composition_per_read_lca.tsv": "903baee0d4f076b49062d01f0e9ea45441df15fed05a61d110af349170eb1df8",
+    "read_composition.provenance.json": "f58b9b50238d9095910edcec3640254cd2bf73d2c34d25dd401b2d8e867230e2"
+  },
+  "upstream_input_count": 44,
+  "other_outputs_before_and_after": {
+    "DNA_bacteria_3methods_stable_across_lca_em_noS23.tsv": [
+      "9e617f3355d84f6685d5a58038edab77331ea37e0c2a15f40a904b7cb1e50787",
+      5976237440,
+      1796070404838611000
+    ],
+    "da_condition_all_runs.tsv": [
+      "57f37eed0f12ec95dee24d1a09c59ef5c62e66fac7a80953a83c43bc05d52411",
+      5975252479,
+      1796070404717495816
+    ],
+    "DNA_alpha_without_pseudomonas.tsv": [
+      "2da347aeca8b00588fa8e98d652e71d65e6cf9a6db93d0f758964e7e945360a0",
+      5976237442,
+      1796070408608566000
+    ]
+  },
+  "complete_run_reproduces_other_outputs": true,
+  "validation": [
+    "PASS: 18 DNA and 18 RNA; 14 root-only reports carry NA in all 15 dependent fields.",
+    "PASS: all other original fields match exactly; root + unclassified = input for all 36 libraries.",
+    "PASS: all 18 per-read RNA summaries are byte-identical to the independently sealed audit."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "step": "OSD18 host QC reconciliation",
+  "checked_samples": 18,
+  "checked_classifier_pair_ids": 18250584,
+  "job_id": "6334284",
+  "reference_index_job": 6334248,
+  "sample_array_job": 6334278,
+  "mapping": "minimap2 2.28-r1209 -ax sr --secondary=no, independent per reference; primary alignments",
+  "strict_rule": "both mates proper-paired on the same reference, MAPQ >=20 each, aligned query >=90% each, alignment identity >=95% each. Exclude only if neither alternative reference has a plausible mate (aligned query >=80%, alignment identity >=90%); preserve weak and shared evidence.",
+  "scope": "Reference support within GRCh38 canonical chromosomes, Ococh_noHighGC, and 13 available microbial genomes. Missing species/strain references, sequence divergence, and repetitive loci limit sensitivity and specificity.",
+  "sealed": "2026-11-30 13:42:20",
+  "artifacts": {
+    "dna_host_qc_by_sample.tsv": "aaa4dd17ce19c31cad7bdb50f5b07d97755429051b4a22d0f38ee5ae3b191c10",
+    "dna_host_qc_pooled.tsv": "8cd00e4a46353957b96a9362d9f44ddd6a3c698073c4a4927d53c3d027b2a74e",
+    "dna_host_qc_references.tsv": "460380b6476973dc5151ca0544440842d268e450c21f6fe4c716d29b77591e7f",
+    "sources.sha256": "f58ca81cee3db1b07a887e8d447179e132990d0db2cdcb111420c0520df1443e"
+  }
+}

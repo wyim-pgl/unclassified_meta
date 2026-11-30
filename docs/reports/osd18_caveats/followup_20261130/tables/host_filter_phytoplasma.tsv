@@ -1,0 +1,7 @@
+subset	samples	method	term	feature_id	genus	effect_before	q_before	effect_after	q_after
+all	18	ancombc2	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-0.784786	0.0395689	-0.784734	0.0395831
+all	18	aldex2	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-1.66747	0.753574	-1.66747	0.753579
+all	18	linda	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-0.703918	0.304736	-0.703904	0.304751
+no_S23	17	ancombc2	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-0.75242	0.083203	-0.75242	0.083203
+no_S23	17	aldex2	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-1.50064	0.779003	-1.50064	0.779003
+no_S23	17	linda	conditionmacho	cfr_core_nt_20251008|33926|G	Candidatus_Phytoplasma	-0.778048	0.304676	-0.778048	0.304676

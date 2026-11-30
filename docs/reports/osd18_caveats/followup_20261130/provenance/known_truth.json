@@ -1,0 +1,15 @@
+{
+  "step": "synthetic DNA known-truth challenge",
+  "reads": 10000,
+  "job_id": "6334428",
+  "preprocessing": "synthetic pairs enter classifier directly; cactus is deliberate host-leakage challenge",
+  "observations": "4 single source genomes, 1 host negative, 2000 pairs per source; other-source denominator is 8000 per target. Unresolved includes assignments above rank or outside taxonomy; below-threshold and unclassified separated. Older Tetrahymena reference can overlap index; later assemblies can share sequence with prior references.",
+  "sealed": "2026-11-30 14:00:32",
+  "artifacts": {
+    "known_truth_by_source.tsv": "80ebc236a6bb12e1a0e3680566ba52d1d011dc619a167f6ea102eb88e96f8202",
+    "known_truth_cross_calls.tsv": "2ada3bcaa2468e65f8c6b9f1899fbd4db424bf4c0c5fbe83087423be8e97e468",
+    "known_truth_specificity.tsv": "7a503b73a88bc3c49c3b95c2838e0085551bf88f175bffafec5cf41a1bb5e349",
+    "known_truth_control_references.tsv": "87e2fdaad1bb532b86fbc5dc948c06baeb3175fa68a05483878609f5cfc98fe5",
+    "sources.sha256": "3e31e2be53e94f0804fb8890f521038511827807a9654ecee544666c44147da4"
+  }
+}

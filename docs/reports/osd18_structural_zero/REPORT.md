@@ -73,6 +73,8 @@
 같은 조건(`--struc-zero`, `neg_lb = FALSE`, BH, formula `condition + plant`)으로 LCA(`taxa_*_lca_ptx`, `--panel-taxonomy`
 병합), EM 기대값, MI(10 imputation, Barnard–Rubin df)를 다시 돌렸다. 출력 `OSD18/<T>/da_<R>_{lca,em}_sz`, `detection_<R>`.
 
+S23의 사람 read와 healthy RNA의 우점 바이러스가 조건 비교에 미치는 영향은 [Eli의 caveats를 적용한 OSD18 점검](../osd18_caveats/REPORT.md)에 기록했다.
+
 | | LCA 검정 / q<0.05 / robust | EM 기대값 | MI | MI∩LCA (q<0.05) | MI만 | EM 기대값만 |
 |---|---|---|---|---|---|---|
 | RNA 종 | 6,786 / 16 / 8 | 9,930 / 21 / 11 | 13,138 / 3 / 3 | 3 | 0 | 7 |

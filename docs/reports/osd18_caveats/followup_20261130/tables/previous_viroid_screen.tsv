@@ -1,0 +1,3 @@
+assay	n_samples	n_samples_any_reported_alignment	n_samples_one_pair	n_samples_full_reported_breadth
+DNA	18	0	0	0
+RNA	18	10	1	9

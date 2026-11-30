@@ -1,0 +1,4 @@
+feature_id	sample	strict_host_pairs_excluded	bacterial_genus_before	bacterial_genus_after	genus
+cfr_core_nt_20251008|374|G	3_DNA_P257_H_rep3_S23	1	385	384	Bradyrhizobium
+cfr_core_nt_20251008|1763|G	3_DNA_P257_H_rep3_S23	1	60	59	Mycobacterium
+cfr_core_nt_20251008|1386|G	3_DNA_P257_H_rep3_S23	1	68	67	Bacillus

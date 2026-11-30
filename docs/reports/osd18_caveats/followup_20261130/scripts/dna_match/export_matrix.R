@@ -1,0 +1,6 @@
+suppressPackageStartupMessages(library(TreeSummarizedExperiment))
+args <- commandArgs(trailingOnly = TRUE)
+tse <- readRDS(args[[1]])
+x <- assay(tse, "counts")
+stopifnot(ncol(x) == 18, all(x >= 0), !anyDuplicated(rownames(x)), !anyDuplicated(colnames(x)))
+write.table(data.frame(taxid=rownames(x), x, check.names=FALSE), args[[2]], sep="\t", row.names=FALSE, quote=FALSE)

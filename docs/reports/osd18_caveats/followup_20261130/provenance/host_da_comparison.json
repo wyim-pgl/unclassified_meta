@@ -1,0 +1,16 @@
+{
+  "step": "paired host-QC DA",
+  "inputs_sha256": {
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/phyto_bact/06_da/DNA_lca_all/MANIFEST.json": "dbf222d1786dfa84a303205affae3d744850d4c56f45b42fa096a751d2ba1d6f",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_followup_da/da_all/MANIFEST.json": "7f9ef584e39000a6bf1778e91572a3b2716f15a394d5524888424a4663cd467f",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/phyto_bact/06_da/DNA_lca_no_S23/MANIFEST.json": "5bcfbad38ec9d2861880e187004ff8b22966c3fafdb7b33c409865e61304751c",
+    "/data/gpfs/assoc/pgl/develop/unclassified_meta_test/OSD18/caveat_followup_da/da_no_S23/MANIFEST.json": "a29a0248d17543058c5b52546a929470cd45e9bb844ba9a2d0db5f012e55b8e4"
+  },
+  "executed_script_sha256": "9ff7b9860606b1e5c66f8774db29c2a67cef9c4871985915895d77796867d76e",
+  "sealed": "2026-11-30 14:14:26",
+  "artifacts": {
+    "all_bacterial_genus_da.tsv": "6c8bcfd25683e1e7691528f2634671a49e1bce61e3d99b0cda6c1d22f1a038b0",
+    "phytoplasma_host_qc_da.tsv": "abcef3afbd097ec68b3dbd1ba0560d23e84587943ab92fd17c57823450c305e3",
+    "da_significance_counts.tsv": "8756c779866a1aada4f6bf64e29b5e8e0c7c713260845e931b67533895614268"
+  }
+}
