@@ -47,7 +47,8 @@ The interactive version (`figures/sankey_all_samples.html`) shows the exact numb
     (with [repeated measures](#repeated-measures---rand-formula) and
     [the classifier's taxa in the same table](#adding-the-classifiers-taxa-taxa-table),
     [reads that fit several taxa](#reads-that-fit-several-taxa-em-and-multiple-imputation),
-    [zeros and the evidence behind them](#zeros-with-em-counts-detection) and
+    [zeros and the evidence behind them](#zeros-with-em-counts-detection),
+    [reads leaked from other libraries](#reads-leaked-from-other-libraries-bleed-floor) and
     [one organism, one feature](#one-organism-one-feature-panel-taxonomy))
 11. [Checking classifier thresholds with reversed control reads](#11-checking-classifier-thresholds-with-reversed-control-reads)
 12. [Troubleshooting / FAQ](#12-troubleshooting--faq)
@@ -797,6 +798,7 @@ da/
                          --struc-zero), one per fit
   warnings.txt, session_info.txt
 detection/            (detection) detection_by_sample.tsv, detection_by_group.tsv, detection_summary.tsv
+bleed_floor/          (bleed-floor) bleed_rates.tsv, bleed_markers.tsv, bleed_flags.tsv, bleed_by_group.tsv
 ```
 
 **Reading `ancombc2_results.tsv`.** For a comparison "infected versus control" the columns end in
@@ -842,7 +844,9 @@ only viruses. Samples with very few `assigned_to_features` carry little informat
   `present_samples (<group> = L)` (count != 0), `reads (<group> = L)` (sum, fractions kept) and
   `max_count (<group> = L)`. With expected counts from EM (`--assign em`) a fraction of a shared read is a nonzero
   count, so a group can count as present on 0.33 of a read; these columns show it, and
-  [`detection`](#zeros-with-em-counts-detection) sets the unique-read, LCA and EM evidence side by side. Nothing
+  [`detection`](#zeros-with-em-counts-detection) sets the unique-read, LCA and EM evidence side by side, and
+  [`bleed-floor`](#reads-leaked-from-other-libraries-bleed-floor) shows which nonzero counts leakage between
+  libraries of a lane could explain. Nothing
   is rounded or cut. `--neg-lb` (also flag features with a negative lower bound in a group) is a sensitivity
   analysis.
 - **Samples removed by ANCOM-BC2's filters** (`--lib-cut`, prevalence) are named in the header, and the group
@@ -1169,6 +1173,56 @@ When all levels fall in one class the text reads "... in every level" ("zero in 
 otherwise the statements are joined with ` | `. A "shared only" level is where an ANCOM-BC2 result on the expected
 table rests on the division of shared reads; the imputation columns and `mi_structural_zeros.tsv` show how often
 that level is empty when the shared reads are drawn whole.
+
+### Reads leaked from other libraries: `bleed-floor`
+
+Libraries sequenced on one lane exchange a small share of their reads (index hopping, carry-over). A virus with
+millions of reads in some libraries then shows tens to thousands of reads in libraries where it is absent. In OSD18
+(18 RNA libraries, one NovaSeq lane) the diseased samples held 33-4,414 read pairs of a tobamovirus that has
+1.7-3.8 M pairs in the healthy samples; the implied rate (those reads / the reads of the virus in the other
+libraries) was 2.8e-4 to 7.9e-4, the same order as for potexvirus A (1.1e-4 to 7.2e-4). ANCOM-BC2's structural-zero
+rule (count != 0 is present) cannot tell such reads from real ones. `bleed-floor` reports, next to the counts, which
+nonzero counts are no larger than leakage could explain. **It changes no count**: the ANCOM-BC2 input and its
+structural-zero call stay as they are (see INTENTION.md); the floor is evidence to read beside them.
+
+```bash
+unclassified-meta bleed-floor --counts taxa_S_em/counts.tsv --metadata meta.tsv --group condition -o bleed_S
+# several lanes (metadata column), taxa known to be absent from some samples, a stricter floor:
+unclassified-meta bleed-floor --counts taxa_S_em/counts.tsv --metadata meta.tsv --group condition \
+    --lane lane --absent-markers absent.tsv --k 5 -o bleed_S
+# the floor next to the detection evidence (off by default; without it detection's outputs are unchanged):
+unclassified-meta detection --em taxa_S_em --metadata meta.tsv --group condition --bleed-floor bleed_S -o det_S
+```
+
+`--counts` is a sealed `counts.tsv` of `taxa-table` or `panel-quant` (verified against its manifest). For sample s,
+taxon t, with `pooled_other[s,t]` the reads of t in the other samples of the same lane (`--lane`; default one lane):
+
+- implied rate `r[s,t] = count[s,t] / pooled_other[s,t]`. For a taxon absent from s every read of it came from the
+  other libraries, so r is the leak rate; for a taxon truly present r is far larger.
+- markers: the `--markers` (50) taxa with the most reads in total, each with at least `--min-marker-reads` (100000)
+  reads so that one read is a small rate. The sample's rate is the `--quantile` (0.10) of r over the markers with
+  count > 0 (at least `--min-markers`, 3); the median is reported next to it.
+- `--absent-markers` (TSV `feature_id`, `sample`): pairs known to be absent. Such a sample's rate is
+  sum(count) / sum(pooled_other) over its pairs, which needs no quantile.
+- floor `= k x rate x pooled_other[s,t]` (`--k`, 3); a cell with 0 < count <= floor is `below_bleed_floor`.
+
+The low quantile is the leak rate only when at least that share of the markers is absent from the sample. When
+nearly every marker is truly present it is a rate of real reads, the floor is too high and too many cells are
+flagged: check `n_markers` and `bleed_markers.tsv`, and give `--absent-markers` when taxa are known to be absent.
+
+| file | content |
+|---|---|
+| `bleed_rates.tsv` | sample, lane, method (`marker_quantile`, `absent_markers`, `none`), rate, quantile, n_markers, median_rate |
+| `bleed_markers.tsv` | sample, feature_id, label, count, pooled_other, implied_rate, used (count > 0) |
+| `bleed_flags.tsv` | feature_id, label, sample, level, lane, count, pooled_other, floor, flag (`zero`, `below_bleed_floor`, `above_bleed_floor`, `no_rate`) |
+| `bleed_by_group.tsv` | per feature and level: n_samples, n_nonzero, n_above_floor, n_no_rate, `structural_zero_ancombc2_rule` (no nonzero sample), `structural_zero_bleed_aware` (no sample above its floor), `bleed_only_zero` (bleed-aware zero while ANCOM-BC2's rule sees presence) |
+
+The reverse of `bleed_only_zero` cannot occur (a level with only zeros has no sample above the floor). With
+`detection --bleed-floor` (a folder made from the `--em` or `--lca` `counts.tsv`, matched by checksum) the
+detection tables gain `bleed_floor` and `bleed_flag` per sample, `<source>_above_bleed_floor_samples`,
+`struc_zero_bleed_aware` and `bleed_only_zero` per level, and `struc_zero_levels_bleed_aware` per feature. A
+`bleed_only_zero` level is one where an ANCOM-BC2 fold change rests on reads that leakage alone could explain;
+report it as such rather than as presence.
 
 ### One organism, one feature: `panel-taxonomy`
 

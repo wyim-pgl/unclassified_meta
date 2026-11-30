@@ -1,5 +1,5 @@
 """Command-line interface: run, extract, detect, download-refs, config, panel-build, panel-quant, taxa-table,
-control-reads, control-summary, da, detection, seal-refs, strain-evidence, em-uncertainty, da-robustness,
+control-reads, control-summary, da, detection, bleed-floor, seal-refs, strain-evidence, em-uncertainty, da-robustness,
 da-resolutions.
 
 Every command that writes runs `_guard` before its first write (log file and sample sheet included): it refuses
@@ -22,7 +22,8 @@ from .runner import StepError, setup_logging
 # arguments that never name an input file
 _NOT_INPUTS = {"cmd", "outdir", "group", "formula", "reference_level", "rand_formula", "p_adjust", "categories",
                "suffix", "rank", "namespace", "drop_lineage", "panel_lineage", "report_format", "preset",
-               "reads_scope", "prefix", "classifier", "n_reads", "mode", "subsample", "only", "feature"}
+               "reads_scope", "prefix", "classifier", "n_reads", "mode", "subsample", "only", "feature", "lane",
+               "markers", "min_marker_reads", "quantile", "k", "min_markers"}
 
 
 def _samples(args):
@@ -313,7 +314,32 @@ def build_parser() -> argparse.ArgumentParser:
     dt.add_argument("--group", required=True, help="metadata column that holds the groups")
     dt.add_argument("--feature", action="append", default=[],
                     help="feature ID or label to report (repeatable; default: every feature)")
+    dt.add_argument("--bleed-floor", metavar="DIR",
+                    help="folder of bleed-floor made from the --em (or --lca) counts.tsv: add each cell's "
+                         "cross-sample contamination floor and the bleed-aware structural-zero columns (evidence "
+                         "only; off by default, and without it the outputs are unchanged)")
     dt.add_argument("-o", "--outdir", default="detection")
+
+    bf = sub.add_parser("bleed-floor", help="cross-sample contamination (index hopping, carry-over) floor per "
+                                            "sample and cell, and bleed-aware structural-zero evidence")
+    bf.add_argument("--counts", required=True, help="sealed counts.tsv of taxa-table or panel-quant")
+    bf.add_argument("--metadata", required=True, help="TSV with a 'sample' column and the group column")
+    bf.add_argument("--group", required=True, help="metadata column that holds the groups")
+    bf.add_argument("--lane", help="metadata column naming the sequencing lane (default: every sample on one lane)")
+    bf.add_argument("--markers", type=int, default=50,
+                    help="number of taxa with the most reads in total used as markers (default 50)")
+    bf.add_argument("--min-marker-reads", type=float, default=100_000,
+                    help="a marker needs at least this many reads over all samples (default 100000), so that one "
+                         "read is a small rate")
+    bf.add_argument("--quantile", type=float, default=0.10,
+                    help="quantile of the markers' implied rates taken as the sample's leak rate (default 0.10)")
+    bf.add_argument("--min-markers", type=int, default=3,
+                    help="markers with reads a sample needs for a rate (default 3)")
+    bf.add_argument("--k", type=float, default=3.0, help="floor = k x rate x reads in the other samples (default 3)")
+    bf.add_argument("--absent-markers", metavar="TSV",
+                    help="TSV with columns feature_id and sample: pairs known to be absent; the rate of a sample "
+                         "with such pairs is estimated from them directly")
+    bf.add_argument("-o", "--outdir", default="bleed_floor")
 
     ptx = sub.add_parser("panel-taxonomy", help="taxID of each panel feature from the classifier's own taxonomy "
                                                "(for taxa-table --merge-panel --panel-taxonomy)")
@@ -526,9 +552,16 @@ def _dispatch(args, stack) -> int:
             from . import detection
             outdir = _guard(stack, "detection", args.outdir, _inputs(args))
             setup_logging(outdir / "detection.log")
-            out = detection.run(args.em, args.metadata, args.group, outdir, args.lca, args.feature)
+            out = detection.run(args.em, args.metadata, args.group, outdir, args.lca, args.feature, args.bleed_floor)
             print(f"detection: {out} (per group: {outdir / 'detection_by_group.tsv'}, per sample: "
                   f"{outdir / 'detection_by_sample.tsv'})")
+        elif args.cmd == "bleed-floor":
+            from . import bleed
+            outdir = _guard(stack, "bleed-floor", args.outdir, _inputs(args))
+            setup_logging(outdir / "bleed-floor.log")
+            out = bleed.run(args.counts, args.metadata, args.group, outdir, args.lane, args.markers,
+                            args.min_marker_reads, args.quantile, args.k, args.min_markers, args.absent_markers)
+            print(f"bleed-floor: {out} (rates: {outdir / 'bleed_rates.tsv'}, cells: {outdir / 'bleed_flags.tsv'})")
         elif args.cmd == "panel-taxonomy":
             from . import panel_taxonomy as ptx
             if bool(args.write_fasta) == bool(args.classified):

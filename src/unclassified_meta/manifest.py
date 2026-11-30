@@ -3,8 +3,10 @@ last; a consuming step verifies the manifest before it reads anything. An interr
 generation therefore has no valid manifest and is never used.
 
 Producers: `run` (MANIFEST.json in the output folder), `panel-build` and `panel-quant` (provenance.json),
-`taxa-table` (MANIFEST.json), `download-refs` (MANIFEST.json in each reference folder).
-Consumers: panel-build (run), panel-quant (panel), taxa-table --merge-panel and da (quant / taxa tables),
+`taxa-table` (MANIFEST.json), `download-refs` (MANIFEST.json in each reference folder), `detection` and
+`bleed-floor` (MANIFEST.json).
+Consumers: panel-build (run), panel-quant (panel), taxa-table --merge-panel, da and bleed-floor (quant / taxa
+tables), detection (taxa tables; bleed-floor with --bleed-floor),
 run (references), download-refs (reuse of an earlier download).
 """
 from __future__ import annotations

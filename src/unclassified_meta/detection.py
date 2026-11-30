@@ -21,6 +21,16 @@ Outputs (sealed with MANIFEST.json, written last):
                            source), [imputation_all_zero_frac (<group> = L) per level, inconsistent (some level is a
                            structural zero in some imputations and not in others)], interpretation
 
+With --bleed-floor DIR (a sealed `bleed-floor` folder made from the --em counts.tsv or the --lca counts.tsv; off by
+default, and without it the outputs are unchanged) the floor of every cell is set next to the source it was made
+from (em_expected or lca), as evidence only; no count and no structural-zero column above changes:
+
+  detection_by_sample.tsv  bleed_floor, bleed_flag (zero | below_bleed_floor | above_bleed_floor | no_rate)
+  detection_by_group.tsv   <source>_above_bleed_floor_samples, struc_zero_bleed_aware (no sample of the level above
+                           its floor; empty when a sample without a rate leaves it open), bleed_only_zero
+                           (bleed-aware zero while struc_zero_<source> is False)
+  detection_summary.tsv    struc_zero_levels_bleed_aware
+
 `level` holds the values of the metadata column given with --group. Columns in [] are written only when their
 source exists (--lca given; imputations sealed in the EM folder).
 
@@ -190,9 +200,22 @@ def interpretation(classes: dict) -> str:
     return " | ".join(parts)
 
 
+def _floors(bleed: dict, feats: list, samples: list) -> np.ndarray:
+    """features x samples floor of a bleed-floor flag table (NaN: no rate, or a feature it does not hold)."""
+    ft = bleed["flags"]
+    missing = [s for s in samples if s not in set(ft["sample"])]
+    if missing:
+        raise ValueError(f"--bleed-floor: samples without a floor: {', '.join(missing[:5])}; run bleed-floor with "
+                         "the same metadata")
+    wide = ft.pivot(index="feature_id", columns="sample", values="floor")
+    return wide.reindex(index=feats, columns=samples).to_numpy(dtype=float)
+
+
 def detection_tables(em: dict, lca: dict | None, samples: list, groups: list, features: list | None = None,
-                     group: str = "level") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list]:
-    """The three tables (by sample, by group, summary) and the group levels."""
+                     group: str = "level", bleed: dict | None = None
+                     ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list]:
+    """The three tables (by sample, by group, summary) and the group levels. `bleed` ({"source", "flags"}) adds
+    the bleed-floor columns; without it the tables are exactly the ones without the option."""
     ids = list(em["counts"].index)
     if lca is not None:
         ids += [f for f in lca["counts"].index if f not in set(ids)]
@@ -216,6 +239,14 @@ def detection_tables(em: dict, lca: dict | None, samples: list, groups: list, fe
     if draws is not None:
         by_sample["imputation_mean"] = draws.mean(axis=0).ravel()
         by_sample["imputation_nonzero_frac"] = (draws > 0).mean(axis=0).ravel()
+    if bleed is not None:
+        floor = _floors(bleed, feats, samples)
+        bx = src[bleed["source"]]
+        above = bx > np.nan_to_num(floor, nan=np.inf)
+        no_rate = (bx != 0) & np.isnan(floor)
+        by_sample["bleed_floor"] = floor.ravel()
+        by_sample["bleed_flag"] = np.where(bx == 0, "zero", np.where(no_rate, "no_rate", np.where(
+            above, "above_bleed_floor", "below_bleed_floor"))).ravel()
 
     rows, cls = [], {f: {} for f in feats}
     zero_frac = {}
@@ -230,6 +261,13 @@ def detection_tables(em: dict, lca: dict | None, samples: list, groups: list, fe
             part["imputation_all_zero_frac"] = zero_frac[lv] = (draws[:, :, idx] == 0).all(axis=2).mean(axis=0)
         for k in src:
             part[f"struc_zero_{k}"] = part[f"{k}_present_samples"] == 0
+        if bleed is not None:
+            n_above = above[:, idx].sum(axis=1)
+            part[f"{bleed['source']}_above_bleed_floor_samples"] = n_above
+            aware = pd.Series(n_above == 0, dtype="boolean")
+            aware[(n_above == 0) & no_rate[:, idx].any(axis=1)] = pd.NA
+            part["struc_zero_bleed_aware"] = aware
+            part["bleed_only_zero"] = aware & ~part[f"struc_zero_{bleed['source']}"]
         rows.append(part)
         for i, f in enumerate(feats):
             cls[f][lv] = _classify(sums["unique"][i], sums["em_expected"][i],
@@ -241,6 +279,10 @@ def detection_tables(em: dict, lca: dict | None, samples: list, groups: list, fe
         z = by_group[by_group[f"struc_zero_{k}"]]
         hit = z.groupby("feature_id", sort=False)["level"].agg(lambda s: ",".join(map(str, s)))
         summary[f"struc_zero_levels_{k}"] = [hit.get(f, "") for f in feats]
+    if bleed is not None:
+        z = by_group[by_group["struc_zero_bleed_aware"].fillna(False).astype(bool)]
+        hit = z.groupby("feature_id", sort=False)["level"].agg(lambda s: ",".join(map(str, s)))
+        summary["struc_zero_levels_bleed_aware"] = [hit.get(f, "") for f in feats]
     if draws is not None:
         for lv in levels:
             summary[f"imputation_all_zero_frac ({group} = {lv})"] = zero_frac[lv]
@@ -250,14 +292,28 @@ def detection_tables(em: dict, lca: dict | None, samples: list, groups: list, fe
     return by_sample, by_group, summary, levels
 
 
+def load_bleed(bleed_dir: str | Path, em: dict, lca: dict | None) -> dict:
+    """A sealed bleed-floor folder made from the --em or the --lca counts.tsv (matched by the recorded sha256)."""
+    from . import bleed
+    b = bleed.load(bleed_dir)
+    sha = (b["rec"].get("inputs_sha256") or {}).get("counts")
+    if sha == em["rec"]["artifacts"]["counts.tsv"]:
+        return {**b, "source": "em_expected"}
+    if lca is not None and sha == lca["rec"]["artifacts"]["counts.tsv"]:
+        return {**b, "source": "lca"}
+    raise ValueError(f"--bleed-floor {bleed_dir} was made from a different count table than the counts.tsv of --em"
+                     f"{' or --lca' if lca else ''}; run bleed-floor --counts on that counts.tsv")
+
+
 def run(em_dir: str | Path, metadata: str | Path, group: str, outdir: str | Path, lca_dir: str | Path | None = None,
-        features: list | None = None) -> Path:
+        features: list | None = None, bleed_dir: str | Path | None = None) -> Path:
     """Read and verify the sealed inputs, write the three tables and seal the output folder."""
     em = load_em(em_dir)
     lca = load_lca(lca_dir, em["rec"]) if lca_dir else None
+    bleed = load_bleed(bleed_dir, em, lca) if bleed_dir else None
     samples, groups = _samples(metadata, group, list(em["counts"].columns),
                                list(lca["counts"].columns) if lca else None)
-    by_sample, by_group, summary, levels = detection_tables(em, lca, samples, groups, features, group)
+    by_sample, by_group, summary, levels = detection_tables(em, lca, samples, groups, features, group, bleed)
     outdir = Path(outdir)
     manifest.begin(outdir, "detection")
     sources = "unique reads, EM expected counts" + (", LCA counts" if lca else "") + \
@@ -265,7 +321,8 @@ def run(em_dir: str | Path, metadata: str | Path, group: str, outdir: str | Path
     note = (f"# detection evidence ({sources}); level = values of metadata column '{group}' "
             f"({', '.join(map(str, levels))}); presence is count != 0, ANCOM-BC2's structural-zero rule, for every "
             "source; EM expected counts are reported as written (a fraction of a shared read is a nonzero count); "
-            "no threshold is applied\n")
+            "no threshold is applied" + (f"; bleed_* columns: bleed-floor of {bleed['source']} "
+                                         f"({Path(bleed_dir).name}), evidence only" if bleed else "") + "\n")
     for name, df in zip(OUTPUTS, (by_sample, by_group, summary)):
         with staged(outdir / name) as tmp:
             with open(tmp, "w") as fo:
@@ -277,6 +334,9 @@ def run(em_dir: str | Path, metadata: str | Path, group: str, outdir: str | Path
                              "em/unique_counts.tsv": em["rec"]["artifacts"]["unique_counts.tsv"],
                              **({"lca/counts.tsv": lca["rec"]["artifacts"]["counts.tsv"]} if lca else {}),
                              "metadata": manifest.sha256(metadata)}}
+    if bleed is not None:       # only with the option, so a record without it is unchanged
+        rec["bleed_floor"] = {"dir": str(Path(bleed_dir).resolve()), "source": bleed["source"],
+                              "manifest_sha256": manifest.sha256(Path(bleed_dir) / manifest.NAME)}
     manifest.seal(outdir, list(OUTPUTS), rec)
     log.info("detection: %d features x %d levels -> %s", len(summary), len(levels), outdir)
     return outdir / "detection_summary.tsv"
