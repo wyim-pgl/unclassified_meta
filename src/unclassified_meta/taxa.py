@@ -815,19 +815,32 @@ def merged_unique_counts(uniq_in: dict, pc: pd.DataFrame, tc: pd.DataFrame, plan
     - panel fragments: with --ambiguous em, every fragment class whose candidates all map to the row (a panel feature
       collapsed into a taxon row maps to that row; a decoy or a feature of another row breaks it), so a fragment
       shared by two features of the same organism counts; with the ledger policy the panel counts are the unique
-      fragments themselves (collapsed like the counts)."""
+      fragments themselves (collapsed like the counts).
+
+    The unique reads of a row may not exceed its expected count beyond the rounding of the written values summed into
+    it: each expected value is written with DECIMALS decimals (panel-quant's largest-remainder rounding moves a value
+    by less than one unit of the last decimal), so a row made of n written values may fall short by n units.
+    Raises ValueError when the tables do not fit together; the caller then leaves the side table out."""
     tu = uniq_in["taxa"].reindex(index=tc.index, columns=samples)
     if tu.isna().to_numpy().any():
         raise ValueError("the taxa table's unique_counts.tsv does not hold the rows and samples of its counts.tsv")
+    row_of = {f: f for f in pc.index}
+    if plan is not None:
+        row_of.update({r.feature_id: r.into for r in plan.itertuples() if r.status == "collapsed"})
     if ambiguous == "em":
-        row_of = {f: f for f in pc.index}
-        if plan is not None:
-            row_of.update({r.feature_id: r.into for r in plan.itertuples() if r.status == "collapsed"})
-        pu = pd.DataFrame(0, index=list(dict.fromkeys(row_of.values())), columns=samples, dtype="int64")
-        for s, cands, n in uniq_in["classes"][["sample", "candidates", "fragments"]].itertuples(index=False):
-            rows = {row_of.get(c) for c in cands.split(";")} if cands else set()
-            if s in pu.columns and len(rows) == 1 and None not in rows:
-                pu.loc[next(iter(rows)), s] += int(n)
+        pu_rows = list(dict.fromkeys(row_of.values()))
+        cls = uniq_in["classes"][["sample", "candidates", "fragments"]]
+        cls = cls[cls["sample"].isin(samples) & (cls["candidates"] != "")]
+        row_by_set = {}                                   # candidate set -> its one row, or None (decoy / >1 row)
+        for cands in cls["candidates"].unique():
+            rows = {row_of.get(c) for c in cands.split(";")}
+            row_by_set[cands] = next(iter(rows)) if len(rows) == 1 and None not in rows else None
+        rows = cls["candidates"].map(row_by_set)
+        keep = rows.notna()
+        pu = (pd.DataFrame({"row": rows[keep], "sample": cls.loc[keep, "sample"],
+                            "fragments": cls.loc[keep, "fragments"].astype("int64")})
+              .groupby(["row", "sample"])["fragments"].sum().unstack(fill_value=0)
+              .reindex(index=pu_rows, columns=samples, fill_value=0).astype("int64"))
     else:
         pu = uniq_in["panel"].reindex(index=pc.index, columns=samples)
         if pu.isna().to_numpy().any():
@@ -835,8 +848,17 @@ def merged_unique_counts(uniq_in: dict, pc: pd.DataFrame, tc: pd.DataFrame, plan
         pu = apply_collapse(pu, plan) if plan is not None else pu
     out = (tu.reindex(order).fillna(0) + pu.reindex(order).fillna(0)).round().astype("int64")
     out.index.name = "feature_id"
-    if (out.to_numpy(dtype=float) > counts[samples].apply(pd.to_numeric).to_numpy(dtype=float) + 1e-4).any():
-        raise AssertionError("a merged unique-read count exceeds the expected count of its row")
+    # written values summed into each merged row: its taxa row (if any) and every panel feature mapped to it
+    n_values = (pd.Series(1, index=tc.index).reindex(order, fill_value=0)
+                + pd.Series(list(row_of.values())).value_counts().reindex(order, fill_value=0)).to_numpy(dtype=float)
+    expected = counts.loc[order, samples].apply(pd.to_numeric).to_numpy(dtype=float)
+    bound = n_values[:, None] * 10.0 ** -DECIMALS + 1e-9 * (1.0 + np.abs(expected))
+    excess = out.to_numpy(dtype=float) - expected
+    if (excess > bound).any():
+        i, j = map(int, np.argwhere(excess > bound)[0])
+        raise ValueError(f"the merged unique reads of {order[i]} in {samples[j]} ({int(out.iat[i, j])}) exceed its "
+                         f"expected count ({expected[i, j]:.{DECIMALS}f}) by more than the rounding of its "
+                         f"{int(n_values[i])} written value(s)")
     return out
 
 
@@ -1088,8 +1110,18 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
                          f"{', '.join(extra[:3]) or '-'}); use the features.tsv of the same panel-quant run")
     order = list(feats["feature_id"])
     counts = counts.loc[order]
-    merged_unique = (merged_unique_counts(uniq_in, pc, tc, plan, samples, order, rec_pc.get("ambiguous"), counts)
-                     if uniq_in is not None else None)
+    merged_unique, unique_status = None, ("not written: the taxa table has no unique_counts.tsv (--assign em) or "
+                                          "the panel has no fragment classes")
+    if uniq_in is not None:
+        # an evidence side table: when it does not fit, the merge goes on without it (da-robustness handles that)
+        try:
+            merged_unique = merged_unique_counts(uniq_in, pc, tc, plan, samples, order, rec_pc.get("ambiguous"),
+                                                 counts)
+            unique_status = "written"
+        except ValueError as e:
+            unique_status = f"not written: {e}"
+            log.warning("taxa-table --merge-panel: unique_counts.tsv is not written (%s); the merge goes on without "
+                        "it", e)
     draws = []
     for m in range(n_imp):
         a = ip[m] if ip else pc
@@ -1156,6 +1188,7 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
         summary.to_csv(tmp, sep="\t", index=False)
     manifest.seal(outdir, written,
                   {"step": "taxa-table --merge-panel", "reads_scope": scope, "imputations": n_imp,
+                   "unique_counts": unique_status,
                    **({"panel_taxonomy": str(Path(panel_taxonomy).resolve()), "panel_taxonomy_sha256": taxonomy_sha}
                       if panel_taxonomy else {})})
     log.info("merged %d panel + %d background features (reads scope: %s) -> %s", len(pc), len(tc), scope, outdir)

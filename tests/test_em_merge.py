@@ -1,4 +1,8 @@
 """taxa-table --merge-panel with expected counts, imputations and --panel-taxonomy."""
+import logging
+import time
+
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -8,15 +12,18 @@ from test_em_taxa import em_file
 from test_ported_units import taxonomy_files
 
 
-def quant(tmp_path, counts, in_frag, imputations=(), classes=None, ambiguous=None):
+def quant(tmp_path, counts, in_frag, imputations=(), classes=None, ambiguous=None, ids=None):
     """A sealed panel-quant folder counted on the unclassified reads of sample s. classes: {candidates: fragments}
-    of sample s, written as panel-quant's equivalence_classes.tsv / unique_counts.tsv."""
+    of sample s, written as panel-quant's equivalence_classes.tsv / unique_counts.tsv. ids: the panel features
+    (default V1, V2, V3)."""
     q = tmp_path / "quant"
     q.mkdir()
-    ids = ["ns|V1|like", "ns|V2|same", "ns|V3|like"]
-    pd.DataFrame({"feature_id": ids, "s": counts}).to_csv(q / "counts.tsv", sep="\t", index=False)
-    pd.DataFrame({"feature_id": ids, "label": ["V1-like", "V2", "V3-like"],
-                  "identity_class": ["like", "same", "like"]}).to_csv(q / "features.tsv", sep="\t", index=False)
+    ids = ids or ["ns|V1|like", "ns|V2|same", "ns|V3|like"]
+    pd.DataFrame({"feature_id": ids, "s": counts}).to_csv(q / "counts.tsv", sep="\t", index=False,
+                                                         float_format="%.6f" if ambiguous == "em" else None)
+    pd.DataFrame({"feature_id": ids, "label": [f.split("|")[1] for f in ids],
+                  "identity_class": [f.split("|")[2] for f in ids]}).to_csv(q / "features.tsv", sep="\t",
+                                                                           index=False)
     pd.DataFrame({"sample": ["s"], "input_fragments": [in_frag]}).to_csv(q / "ledger.tsv", sep="\t", index=False)
     extra = []
     if imputations:
@@ -124,3 +131,100 @@ def test_merged_folder_has_no_unique_counts_without_panel_classes(tmp_path):
     pc = quant(tmp_path, [1, 0, 0], 1)
     taxa.merge_with_panel(out, pc, None, out / "merged")
     assert "unique_counts.tsv" not in manifest.verify(out / "merged")["artifacts"]
+
+
+def _salmonella_taxonomy(tmp_path, ids):
+    """A panel taxonomy that puts every panel feature in Salmonella enterica (no classified read of the taxa
+    table, so the merged row holds panel fragments only)."""
+    tx = tmp_path / "panel_taxonomy.tsv"
+    pd.DataFrame({"feature_id": ids, "taxid": "28901"}).to_csv(tx, sep="\t", index=False)
+    return tx
+
+
+def test_split_fragments_whose_written_shares_round_low_still_write_unique_counts(tmp_path):
+    # Arrange: 101 fragments shared by three Salmonella features, written as six-decimal shares (33.666667 * 2 +
+    # 33.666666 = 101); and 450 more Salmonella features, three per fragment, each share written low
+    # (0.333333 * 3 = 0.999999), so the merged Salmonella row holds 1.5e-4 fewer expected reads than its unique
+    # reads: a rounding deficit of 453 written values, not an inconsistency
+    nodes, names = taxonomy_files(tmp_path)
+    out = tmp_path / "taxa"
+    taxa.build_table_from_per_read({"s": em_file(tmp_path)}, out, nodes, names, "S", ("Viruses",), "t", 0, 0,
+                                   assign="em")
+    big = [f"ns|E{i}|like" for i in range(3)]
+    small = [f"ns|F{i}|like" for i in range(450)]
+    ids = big + small
+    counts = [33.666667, 33.666667, 33.666666] + [0.333333] * len(small)
+    classes = {";".join(big): 101, **{";".join(small[i:i + 3]): 1 for i in range(0, len(small), 3)}}
+    pc = quant(tmp_path, counts, 1, classes=classes, ambiguous="em", ids=ids)
+    # Act
+    taxa.merge_with_panel(out, pc, None, out / "merged", _salmonella_taxonomy(tmp_path, ids), nodes, names,
+                          ("Viruses",))
+    # Assert
+    seal = manifest.verify(out / "merged")
+    assert "unique_counts.tsv" in seal["artifacts"] and seal["unique_counts"] == "written"
+    u = pd.read_csv(out / "merged/unique_counts.tsv", sep="\t").set_index("feature_id")["s"]
+    c = pd.read_csv(out / "merged/counts.tsv", sep="\t").set_index("feature_id")["s"]
+    assert u["t|28901|S"] == 101 + len(small) // 3
+    assert c["t|28901|S"] == pytest.approx(101 + len(small) // 3 - 1.5e-4, abs=1e-9)
+
+
+def test_inconsistent_unique_table_warns_and_merges_without_unique_counts(tmp_path, caplog):
+    # Arrange: the fragment classes hold 5 fragments unique to V1, but the panel counts give V1 only 1
+    nodes, names = taxonomy_files(tmp_path)
+    out = tmp_path / "taxa"
+    taxa.build_table_from_per_read({"s": em_file(tmp_path)}, out, nodes, names, "S", ("Viruses",), "t", 0, 0,
+                                   assign="em")
+    pc = quant(tmp_path, [1.0, 0.0, 0.0], 1, classes={"ns|V1|like": 5}, ambiguous="em")
+    (out / "merged").mkdir()
+    (out / "merged/unique_counts.tsv").write_text("stale\n")
+    # Act
+    with caplog.at_level(logging.WARNING, logger="unclassified_meta"):
+        taxa.merge_with_panel(out, pc, None, out / "merged")
+    # Assert
+    seal = manifest.verify(out / "merged")
+    assert "unique_counts.tsv" not in seal["artifacts"]
+    assert seal["unique_counts"].startswith("not written: ") and "exceed its expected count" in seal["unique_counts"]
+    assert any("unique_counts.tsv" in r.getMessage() and "exceed its expected count" in r.getMessage() for r in caplog.records)
+    c = pd.read_csv(out / "merged/counts.tsv", sep="\t").set_index("feature_id")["s"]
+    assert c["ns|V1|like"] == 1
+
+
+def test_merge_without_panel_classes_records_why_unique_counts_is_absent(tmp_path):
+    nodes, names = taxonomy_files(tmp_path)
+    out = tmp_path / "taxa"
+    taxa.build_table_from_per_read({"s": em_file(tmp_path)}, out, nodes, names, "S", ("Viruses",), "t", 0, 0,
+                                   assign="em")
+    pc = quant(tmp_path, [1, 0, 0], 1)
+    taxa.merge_with_panel(out, pc, None, out / "merged")
+    assert manifest.verify(out / "merged")["unique_counts"].startswith("not written: ")
+
+
+def test_merged_unique_counts_of_a_large_class_table_take_seconds(tmp_path):
+    # Arrange: 2,000 panel features, 4 samples and 200,000 fragment classes; every second class has candidates
+    # in one feature only (unique to it), the others span two features (shared, not unique)
+    rng = np.random.default_rng(1)
+    feats = [f"ns|P{i}|like" for i in range(2000)]
+    samples = ["a", "b", "c", "d"]
+    n = 200_000
+    first = rng.integers(0, len(feats), n)
+    second = (first + 1 + rng.integers(0, len(feats) - 1, n)) % len(feats)
+    shared = np.arange(n) % 2 == 1
+    cands = [feats[i] + (";" + feats[j] if sh else "") for i, j, sh in zip(first, second, shared)]
+    frag = rng.integers(1, 5, n)
+    smp = np.array(samples)[rng.integers(0, len(samples), n)]
+    classes = pd.DataFrame({"sample": smp, "candidates": cands, "fragments": frag})
+    want = (classes[~shared].assign(row=[feats[i] for i in first[~shared]])
+            .groupby(["row", "sample"])["fragments"].sum().unstack(fill_value=0)
+            .reindex(index=feats, columns=samples, fill_value=0))
+    pc = pd.DataFrame(want.to_numpy() + 1.5, index=feats, columns=samples)
+    tc = pd.DataFrame(0, index=["t|1|S"], columns=samples)
+    order = feats + ["t|1|S"]
+    counts = pd.concat([pc, tc]).loc[order]
+    uniq_in = {"taxa": tc, "classes": classes, "panel": None}
+    # Act
+    t0 = time.perf_counter()
+    out = taxa.merged_unique_counts(uniq_in, pc, tc, None, samples, order, "em", counts)
+    elapsed = time.perf_counter() - t0
+    # Assert
+    assert elapsed < 5
+    assert (out.loc[feats].to_numpy() == want.to_numpy()).all() and (out.loc["t|1|S"] == 0).all()
