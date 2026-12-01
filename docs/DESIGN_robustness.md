@@ -135,10 +135,17 @@ Outputs:
   direction agreement, effects with their definitions, rank correlation summary in the header. No p-value pooling.
 - `replicate_sensitivity.tsv`: per left-out sample/unit and summary rows: direction and significance stability,
   `single_sample_driven`, group sizes, largest single-sample share of a group's abundance, minimal detectable
-  effect at 80 % power from the primary SE. A leave-one-out fit that returns no effect for a feature (ANCOM-BC2
-  when the left-out unit carried every non-zero count of one group) is listed in `loo_untestable` and excluded
-  from both stabilities and from `single_sample_driven`; it is not assessed, not a reversal. With no testable fit
-  the stabilities are NaN and `replicate_consistency` is false.
+  effect at 80 % power from the primary SE. Leave-one-out fits that return no effect for a feature (2026-11-30
+  user decision, conservative): when the left-out unit held every non-zero count of one group of the term (that
+  group is all zero without it; checked on the analysed counts of the fitted samples), the unit DRIVES the call:
+  it is listed in `drivers` and `loo_zero_group`, counts as not same direction and not significant, and makes
+  `single_sample_driven` true when the primary is significant. Any other fit without an effect is not assessed
+  (`loo_untestable`, `loo_n_untestable`; `significant` and `same_direction` NA in its row) and left out of both
+  stabilities and of `drivers`. Direction stability is computed over the fits with an effect, significance
+  stability over the fits with a q (a finite effect without q is not a lost call). Each stability needs at least
+  half of the leave-one-out fits eligible, else it is NaN and `replicate_consistency` is false.
+  `same_direction` and `significant` are True / False / NA columns. `robustness_summary.tsv` carries
+  `loo_n_untestable` (the largest count over the methods behind `replicate_consistency`).
 - `robustness_summary.tsv`: one row per feature × term with the four dimensions as separate columns
   (`assignment_confidence`, `abundance_stability`, `da_support`, `cross_method_agreement`), replicate
   consistency, `robustness_basis` (which of method agreement / effect-direction stability / read-assignment
@@ -155,20 +162,35 @@ rule (a recorded user decision); they are separate columns and report sections.
   log10(CPM + 1) and of the share (CPM over the sample total of the table), the within-unit effect; SUMMARY rows
   with `unit_effect_median`, `units_same_direction` (units on the side of the mean unit effect / units),
   `unit_exact_p` (exact two-sided sign-flip over the 2^n patterns, or label permutation over the C(n, n1)
-  labelings; Monte Carlo beyond 2^16), `unit_exact_p_min` (2 / 2^n paired; 2 / C(n, n1) for equal unpaired groups,
-  else 1 / C(n, n1)) and a paired / Welch t on the unit means (descriptive). 3 paired units: p >= 0.25.
+  labelings; Monte Carlo with 20000 draws beyond 2^16, `unit_p_method` = `exact` / `monte_carlo`),
+  `unit_exact_p_min` (2 / 2^n paired; 2 / C(n, n1) for equal unpaired groups, else 1 / C(n, n1); Monte Carlo:
+  max(that bound, 1 / (draws + 1))) and a paired / Welch t on the unit means (descriptive). Units without a finite
+  mean are left out of n, the t, its df and the exact test. 3 paired units: p >= 0.25.
+- Fitted cohort and contrast: the unit-level and share checks use the samples the R fits keep (no missing value
+  in a `--formula` / `--rand-formula` variable; recorded as `fitted_samples` in `MANIFEST.json` and in the table
+  headers). The reference level is resolved once (`--reference-level`, else as R codes the column: numeric labels
+  in numeric order, TRUE / FALSE as logical, text by the locale's collation; when collations could disagree on the
+  first text label the run stops and asks for `--reference-level`) and passed to every fit, leave-one-out,
+  resampled and rarefied fits included. A group term of the unit / share checks missing from a primary result
+  stops the run.
 - `share_check.tsv` and `sample_shares.tsv` (always): share = count / sample total of the table; the share change
   is the median per-unit log2 change (paired units), the change of the condition means of unit means (unpaired),
   else of the sample means. `share_direction_agrees_<method>` compares the primary effect sign;
   `share_direction_agrees` (summary) uses the significant methods, all tested methods when none;
   `share_change_lt_1.5x` flags small share changes.
 - `--feature-subset FILE` (one feature_id per line) restricts the table before the prevalence filter, so shares
-  and rarefaction use the subset total.
-- `--rarefy-depth N` (0 = off, default) / `--rarefy-seeds K` (20): the counts of the tested features are rounded
-  and rarefied without replacement to N per sample (`numpy.random.default_rng([seed, 17, k])`; samples below N left
-  out), the primary fit of every method is rerun per seed, and `rarefied_stability.tsv` gives the share of seeds
-  with q < alpha and the direction stability; summary column `rarefied_support`. Rarefied tables are resamples of
-  the same samples, not replicates.
+  and rarefaction use the subset total. A list inside a folder this program wrote must be listed, unchanged, in
+  that folder's manifest; a hand-made list elsewhere is accepted (its sha256 is recorded either way).
+- `--rarefy-depth N` (0 = off, default) / `--rarefy-seeds K` (20): the counts of the tested features are made
+  integer per sample with the total preserved (floor, then the remaining reads, column total rounded half up, to
+  the largest fractional parts; ties by `numpy.random.default_rng([seed, 19, k, sample index])`; cell-wise rounding
+  would turn four cells of 0.5 into zero reads) and rarefied without replacement to N per sample
+  (`numpy.random.default_rng([seed, 17, k])`; samples below N left out), the primary fit of every method is rerun
+  per seed with the primary reference level, and `rarefied_stability.tsv` gives the share of seeds with q < alpha
+  and the direction stability; summary column `rarefied_support`. A level left with fewer than 2 samples is dropped
+  from the rarefied fits and its term is not assessed; when the reference level is lost no rarefied fit is run and
+  every term is not assessed (otherwise C would silently be compared with B instead of A). Rarefied tables are
+  resamples of the same samples, not replicates.
 - Figures: bootstrap effect distributions, direction-stability heatmap, concordance plot, replicate-level
   abundance plot.
 

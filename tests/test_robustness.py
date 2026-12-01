@@ -100,24 +100,36 @@ class FakeR:
                            "samples": list(meta["sample"]), "cmd": cmd, "totals": counts.sum(axis=0).to_dict()})
         if (method, out.name.split("__", 1)[1]) in self.fail:
             return subprocess.CompletedProcess(cmd, 1, "", "Error: fake failure\n")
-        g = meta.set_index("sample")["condition"]
-        a = counts[[s for s in counts.columns if g.get(s) == "ctrl"]].mean(axis=1)
-        b = counts[[s for s in counts.columns if g.get(s) == "macho"]].mean(axis=1)
-        eff = np.log2((b + 0.5) / (a + 0.5))
-        eff = eff - eff.median()
-        p = np.where(eff.abs() > 1.5, 1e-4, 0.5)
-        res = pd.DataFrame({"feature_id": counts.index, "term": "conditionmacho", "effect": eff.to_numpy(),
-                            "se": 0.3, "ci_low": eff - 0.6, "ci_high": eff + 0.6, "stat": eff / 0.3, "p": p, "q": p,
-                            "effect_definition": method})
+        group, ref = arg("--group"), arg("--reference-level")
+        assert ref is not None, "every fit must get the resolved reference level"
+        g = meta.set_index("sample")[group].astype(str)
+        g = g[~g.str.strip().isin(["", "NA"])]
+        a = counts[[s for s in counts.columns if g.get(s) == ref]].mean(axis=1)
+        parts = []
+        for lv in sorted(set(g) - {ref}):
+            b = counts[[s for s in counts.columns if g.get(s) == lv]].mean(axis=1)
+            eff = np.log2((b + 0.5) / (a + 0.5))
+            eff = eff - eff.median()
+            p = np.where(eff.abs() > 1.5, 1e-4, 0.5)
+            parts.append(pd.DataFrame({"feature_id": counts.index, "term": f"{group}{lv}", "effect": eff.to_numpy(),
+                                       "se": 0.3, "ci_low": eff - 0.6, "ci_high": eff + 0.6, "stat": eff / 0.3,
+                                       "p": p, "q": p, "effect_definition": method}))
+        res = pd.concat(parts, ignore_index=True)
         if self.alter:
             res = self.alter(method, out.name.split("__", 1)[1], res)
         out.mkdir(parents=True, exist_ok=True)
         if method == "ancombc2":
             assert arg("--prv-cut") == "0" and arg("--lib-cut") == "0"
-            wide = pd.DataFrame({"feature_id": res["feature_id"], "label": "x", "lfc_(Intercept)": 0.0,
-                                 "lfc_conditionmacho": res["effect"] * np.log(2), "se_conditionmacho": 0.3,
-                                 "W_conditionmacho": res["stat"], "p_conditionmacho": res["p"],
-                                 "q_conditionmacho": res["q"], "diff_conditionmacho": res["q"] < 0.05})
+            wide = pd.DataFrame({"feature_id": list(dict.fromkeys(res["feature_id"])), "label": "x",
+                                 "lfc_(Intercept)": 0.0})
+            for t, r in res.groupby("term", sort=False):
+                r = r.set_index("feature_id").reindex(wide["feature_id"])
+                wide[f"lfc_{t}"] = (r["effect"] * np.log(2)).to_numpy()
+                wide[f"se_{t}"] = 0.3
+                wide[f"W_{t}"] = r["stat"].to_numpy()
+                wide[f"p_{t}"] = r["p"].to_numpy()
+                wide[f"q_{t}"] = r["q"].to_numpy()
+                wide[f"diff_{t}"] = (r["q"] < 0.05).to_numpy()
             with open(out / "ancombc2_results.tsv", "w") as fo:
                 fo.write("# ANCOM-BC2 fake\n")
                 wide.to_csv(fo, sep="\t", index=False)
@@ -237,7 +249,7 @@ def test_untestable_leave_one_out_fit_is_not_assessed_rather_than_a_reversal():
     assert s.loc["a", "loo_n_untestable"] == 1 and s.loc["a", "loo_untestable"] == "P2"
     assert s.loc["b", "loo_n_untestable"] == 0 and s.loc["b", "loo_direction_stability"] == 1.0
     row = out[(out["left_out"] == "P2") & (out["feature_id"] == "a")].iloc[0]
-    assert np.isnan(row["same_direction"]) and not bool(row["significant"])
+    assert pd.isna(row["same_direction"]) and pd.isna(row["significant"])
 
 
 def test_every_leave_one_out_fit_untestable_leaves_stability_not_assessed():
@@ -500,8 +512,8 @@ def test_without_unit_the_unit_columns_are_not_assessed(tmp_path, monkeypatch):
 
 # ------------------------------------------------------------------------------------------------ share / depth checks
 
-def sealed_counts(tmp_path, table: pd.DataFrame) -> tuple[Path, Path, Path]:
-    """A sealed count table (--counts), a sealed features table and a ctrl/macho metadata table."""
+def sealed_counts(tmp_path, table: pd.DataFrame, meta_df: pd.DataFrame | None = None) -> tuple[Path, Path, Path]:
+    """A sealed count table (--counts), a sealed features table and a ctrl/macho metadata table (or meta_df)."""
     folder = tmp_path / "cnt"
     folder.mkdir()
     write_counts(table, folder / "counts.tsv")
@@ -509,18 +521,20 @@ def sealed_counts(tmp_path, table: pd.DataFrame) -> tuple[Path, Path, Path]:
         folder / "features.tsv", sep="\t", index=False)
     manifest.seal(folder, ["counts.tsv", "features.tsv"], {"step": "panel-quant"})
     meta = tmp_path / "meta.tsv"
-    pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6}).to_csv(meta, sep="\t", index=False)
+    if meta_df is None:
+        meta_df = pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6})
+    meta_df.to_csv(meta, sep="\t", index=False)
     return folder / "counts.tsv", folder / "features.tsv", meta
 
 
-def run_counts(tmp_path, monkeypatch, table, fake=None, extra=()):
-    counts, feats, meta = sealed_counts(tmp_path, table)
+def run_counts(tmp_path, monkeypatch, table, fake=None, extra=(), meta_df=None, ref="ctrl"):
+    counts, feats, meta = sealed_counts(tmp_path, table, meta_df)
     fake = fake or FakeR()
     monkeypatch.setattr(da, "find_rscript", lambda x: "Rscript")
     monkeypatch.setattr(rb.subprocess, "run", fake)
     args = parse(["--counts", str(counts), "--features", str(feats), "--metadata", str(meta), "--group",
-                  "condition", "--reference-level", "ctrl", "-o", str(tmp_path / "rob"), "--prv-cuts", "",
-                  "--bootstrap-fits", "0", "--realization-fits", "0", *extra])
+                  "condition", *(["--reference-level", ref] if ref else []), "-o", str(tmp_path / "rob"),
+                  "--prv-cuts", "", "--bootstrap-fits", "0", "--realization-fits", "0", *extra])
     assert rb.main_robustness(args) == 0
     return tmp_path / "rob", fake
 
@@ -574,7 +588,7 @@ def test_feature_subset_restricts_the_table_and_the_share_denominator(tmp_path, 
 
 def test_rarefied_fits_see_exactly_n_reads_per_sample_and_drop_shallow_samples(tmp_path, monkeypatch):
     em = em_folder(tmp_path)
-    tot = rb.read_counts(em[0] / "em_expected_counts.tsv").drop(RARE).round().sum(axis=0)
+    tot = np.floor(rb.read_counts(em[0] / "em_expected_counts.tsv").drop(RARE).sum(axis=0) + 0.5)
     shallow = tot.idxmin()
     depth = int(tot.drop(shallow).min())                  # the shallowest sample falls below the depth
     out, fake = run_fake(tmp_path, monkeypatch, em=em,
@@ -816,3 +830,304 @@ def test_refuses_a_tampered_taxa_table_file(tmp_path, monkeypatch):
     with pytest.raises(manifest.ManifestError, match="changed after"):
         run_fake_taxa(tmp_path, monkeypatch, folder=folder)
     assert not (tmp_path / "rob_taxa" / "robustness_summary.tsv").exists()
+
+
+# ---------------------------------------------------------------- issues #1 #2 #3 #6 #8 #10 (review of `integrate`)
+
+def three_groups(labels) -> pd.DataFrame:
+    """Four samples per label, in SAMPLES order."""
+    return pd.DataFrame({"sample": SAMPLES, "condition": [labels[i // 4] for i in range(12)]})
+
+
+# #1 reference level -----------------------------------------------------------------------------------------
+
+def test_numeric_group_labels_take_the_numerically_smallest_level_as_reference():
+    ref, others = rb.resolve_reference(["10", "2", "3", "2", "10", "3"])
+    assert ref == "2" and others == ["3", "10"]
+
+
+def test_mixed_case_text_labels_without_reference_level_ask_for_one():
+    # C collation puts 'Treated' first, en_US puts 'beta' first: Python cannot know R's choice
+    with pytest.raises(rb.StepError, match="--reference-level"):
+        rb.resolve_reference(["control", "Treated", "beta"])
+
+
+def test_mixed_case_text_labels_with_reference_level_use_it():
+    ref, others = rb.resolve_reference(["control", "Treated", "beta"], "beta")
+    assert ref == "beta" and set(others) == {"control", "Treated"}
+
+
+def test_lowercase_text_labels_resolve_without_reference_level():
+    assert rb.resolve_reference(["macho", "healthy", "macho"]) == ("healthy", ["macho"])
+
+
+def test_numeric_labels_that_r_rewrites_are_refused():
+    with pytest.raises(rb.StepError, match="reads the group column as numbers"):
+        rb.resolve_reference(["01", "02", "03"], "01")
+
+
+def test_unknown_reference_level_is_refused():
+    with pytest.raises(rb.StepError, match="not a level"):
+        rb.resolve_reference(["ctrl", "macho"], "control")
+
+
+def test_numeric_labels_pin_one_reference_for_every_fit_and_the_unit_share_checks(tmp_path, monkeypatch):
+    out, fake = run_counts(tmp_path, monkeypatch, load_table(), meta_df=three_groups(["2", "3", "10"]), ref=None)
+    assert {c["cmd"][c["cmd"].index("--reference-level") + 1] for c in fake.calls} == {"2"}
+    terms_fit = set(read(out / "fits/linda__primary/results.tsv")["term"])
+    assert terms_fit == {"condition3", "condition10"}
+    sc = read(out / "share_check.tsv")
+    assert set(sc["term"]) == terms_fit
+    assert manifest.verify(out)["reference_level"] == "2"
+    summ = read(out / "robustness_summary.tsv")
+    assert summ["share_direction_agrees"].notna().any()
+
+
+def test_mixed_case_labels_without_reference_level_are_refused_before_fitting(tmp_path, monkeypatch):
+    with pytest.raises(rb.StepError, match="--reference-level"):
+        run_counts(tmp_path, monkeypatch, load_table(), meta_df=three_groups(["control", "Treated", "beta"]),
+                   ref=None)
+
+
+def test_mixed_case_labels_with_reference_level_fit_one_contrast(tmp_path, monkeypatch):
+    out, fake = run_counts(tmp_path, monkeypatch, load_table(), meta_df=three_groups(["control", "Treated", "beta"]),
+                           ref="beta")
+    assert {c["cmd"][c["cmd"].index("--reference-level") + 1] for c in fake.calls} == {"beta"}
+    assert set(read(out / "share_check.tsv")["term"]) == {"conditioncontrol", "conditionTreated"}
+
+
+def test_a_level_term_missing_from_the_primary_results_is_refused(tmp_path, monkeypatch):
+    def alter(method, analysis, res):            # the fit names the contrast differently from Python
+        res["term"] = res["term"].str.replace("conditionmacho", "conditionMACHO")
+        return res
+    with pytest.raises(rb.StepError, match="conditionmacho"):
+        run_counts(tmp_path, monkeypatch, load_table(), FakeR(alter=alter))
+
+
+@pytest.mark.skipif(not _rscript(), reason="Rscript not available")
+def test_python_reference_matches_r_factor_order_for_numeric_labels(tmp_path):
+    meta = tmp_path / "m.tsv"
+    three_groups(["10", "2", "3"]).to_csv(meta, sep="\t", index=False)
+    expr = (f"m <- read.delim('{meta}', check.names = FALSE, stringsAsFactors = FALSE, "
+            "colClasses = c(sample = 'character'), na.strings = character(0)); cat(levels(factor(m$condition))[1])")
+    r_ref = subprocess.run([_rscript(), "-e", expr], capture_output=True, text=True).stdout.strip()
+    assert rb.resolve_reference(three_groups(["10", "2", "3"])["condition"])[0] == r_ref == "2"
+
+
+# #2 rarefaction ---------------------------------------------------------------------------------------------
+
+def test_integerization_preserves_each_sample_total():
+    t = pd.DataFrame({"s1": [0.5, 0.5, 0.5, 0.5], "s2": [1.3, 2.4, 0.3, 7.0], "s3": [3.0, 0.0, 1.0, 2.0]},
+                     index=list("abcd"))
+    out = rb.integerize_counts(t, seed=1)
+    assert (out == np.floor(out)).all().all()
+    assert out.sum().tolist() == [2.0, 11.0, 6.0]
+    assert (out["s3"] == t["s3"]).all()                                   # integer counts unchanged
+    assert out["s2"].tolist() == [1.0, 3.0, 0.0, 7.0]                     # largest fractional part gets the read
+    assert out.equals(rb.integerize_counts(t, seed=1))                    # seeded
+
+
+def test_fractional_counts_at_the_depth_keep_the_sample(tmp_path, monkeypatch):
+    table = load_table()
+    table["A1"] = 0.0
+    table.loc[["t01", "t02", "t03", "t04"], "A1"] = 0.5          # two reads in all, cell-wise rounding gives zero
+    out, fake = run_counts(tmp_path, monkeypatch, table, extra=["--rarefy-depth", "2", "--rarefy-seeds", "2"])
+    rare = [c for c in fake.calls if c["analysis"].startswith("rare_")]
+    assert rare and all("A1" in c["samples"] and c["totals"]["A1"] == 2.0 for c in rare)
+    assert manifest.verify(out)["rarefaction"]["dropped_samples"] == []
+
+
+def shallow(table: pd.DataFrame, samples) -> pd.DataFrame:
+    t = table.copy()
+    t[list(samples)] = np.floor(t[list(samples)] / 50)
+    return t
+
+
+def test_reference_group_lost_to_rarefaction_leaves_the_rarefied_check_not_assessed(tmp_path, monkeypatch):
+    meta = three_groups(["ctrl", "mid", "macho"])
+    ctrl = list(meta["sample"][meta["condition"] == "ctrl"])
+    out, fake = run_counts(tmp_path, monkeypatch, shallow(load_table(), ctrl), meta_df=meta,
+                           extra=["--rarefy-depth", "500", "--rarefy-seeds", "2"])
+    assert not any(c["analysis"].startswith("rare_") for c in fake.calls)       # no C-vs-B contrast fitted
+    summ = read(out / "robustness_summary.tsv")
+    assert summ["rarefied_support"].str.startswith("not_assessed").all()
+    assert "reference level ctrl" in summ["rarefied_support"].iloc[0]
+    rs = read(out / "rarefied_stability.tsv")
+    assert rs["rare_direction_stability"].isna().all() and rs["rare_significance_stability"].isna().all()
+
+
+def test_tested_level_lost_to_rarefaction_is_not_assessed_for_its_term_only(tmp_path, monkeypatch):
+    meta = three_groups(["ctrl", "mid", "macho"])
+    mid = list(meta["sample"][meta["condition"] == "mid"])
+    out, fake = run_counts(tmp_path, monkeypatch, shallow(load_table(), mid), meta_df=meta,
+                           extra=["--rarefy-depth", "500", "--rarefy-seeds", "2"])
+    rare = [c for c in fake.calls if c["analysis"].startswith("rare_")]
+    assert rare and all(not set(mid) & set(c["samples"]) for c in rare)
+    assert {c["cmd"][c["cmd"].index("--reference-level") + 1] for c in rare} == {"ctrl"}
+    rs = read(out / "rarefied_stability.tsv")
+    assert rs.loc[rs["term"] == "conditionmid", "rare_direction_stability"].isna().all()
+    load = rs[(rs["term"] == "conditionmacho") & (rs["feature_id"] == "load")]
+    assert (load["rare_direction_stability"] == 1.0).all()
+    summ = read(out / "robustness_summary.tsv")
+    assert summ.loc[summ["term"] == "conditionmid", "rarefied_support"].str.contains("level mid").all()
+
+
+# #3 leave-one-out ---------------------------------------------------------------------------------------------
+
+def test_unit_holding_every_nonzero_count_of_a_group_drives_the_call():
+    # significant with 3 units; leaving P1 or P2 out gives no effect, but only P1 held the group's reads; P3 agrees
+    prim = pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [-6.0], "se": [0.5], "q": [1e-6]})
+    loo = [(u, pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [np.nan if u != "P3" else -5.0],
+                             "q": [np.nan if u != "P3" else 1e-4]})) for u in ("P1", "P2", "P3")]
+    idx = pd.MultiIndex.from_tuples([("a", "g")], names=["feature_id", "term"])
+    zero = {"P1": pd.Series([True], index=idx), "P2": pd.Series([False], index=idx),
+            "P3": pd.Series([False], index=idx)}
+    out = rb.replicate_rows("ancombc2", prim, loo, 0.05, {}, zero_group=zero)
+    s = out.query("left_out == 'SUMMARY'").iloc[0]
+    assert bool(s["single_sample_driven"]) and s["drivers"] == "P1"
+    assert s["loo_zero_group"] == "P1" and s["loo_untestable"] == "P2" and s["loo_n_untestable"] == 1
+    assert s["loo_direction_stability"] == pytest.approx(0.5)            # P1 counts as not same direction
+    row = out.query("left_out == 'P1'").iloc[0]
+    assert row["same_direction"] is False and row["significant"] is False
+
+
+def test_fewer_than_half_testable_leave_one_out_fits_leave_stability_not_assessed():
+    prim = pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [2.0], "se": [0.5], "q": [0.001]})
+    loo = [(u, pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [1.8 if u == "P4" else np.nan],
+                             "q": [0.01 if u == "P4" else np.nan]})) for u in ("P1", "P2", "P3", "P4")]
+    s = rb.replicate_rows("ancombc2", prim, loo, 0.05, {}).query("left_out == 'SUMMARY'").iloc[0]
+    assert np.isnan(s["loo_direction_stability"]) and np.isnan(s["loo_significance_stability"])
+    assert s["loo_n_untestable"] == 3
+
+
+def test_effect_without_q_is_not_significance_evidence_nor_a_driver():
+    prim = pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [2.0], "se": [0.5], "q": [0.001]})
+    loo = [("S1", pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [1.9], "q": [np.nan]})),
+           ("S2", pd.DataFrame({"feature_id": ["a"], "term": "g", "effect": [1.7], "q": [0.01]}))]
+    out = rb.replicate_rows("linda", prim, loo, 0.05, {})
+    s = out.query("left_out == 'SUMMARY'").iloc[0]
+    assert not bool(s["single_sample_driven"]) and s["drivers"] == ""
+    assert s["loo_direction_stability"] == 1.0 and s["loo_significance_stability"] == 1.0   # 1 of 1 with a q
+    row = out.query("left_out == 'S1'").iloc[0]
+    assert pd.isna(row["significant"]) and row["same_direction"] is True
+
+
+def test_zero_group_after_leaving_out_a_unit():
+    counts = pd.DataFrame({"A1": [5.0, 1.0], "A2": [0.0, 1.0], "B1": [3.0, 0.0], "B2": [4.0, 2.0]}, index=["a", "b"])
+    groups = pd.Series({"A1": "ctrl", "A2": "ctrl", "B1": "macho", "B2": "macho"})
+    z = rb.zero_group_after_leaving_out(counts, groups, "ctrl", {"gmacho": "macho"}, ["A1"])
+    assert bool(z[("a", "gmacho")]) and not bool(z[("b", "gmacho")])
+    z = rb.zero_group_after_leaving_out(counts, groups, "ctrl", {"gmacho": "macho"}, ["B2"])
+    assert not bool(z[("a", "gmacho")]) and bool(z[("b", "gmacho")])      # b's macho reads are all in B2
+
+
+def test_pipeline_counts_a_unit_carrying_one_group_as_driver(tmp_path, monkeypatch):
+    table = load_table()
+    table.loc["t01"] = [40.0, 30.0, 0, 0, 0, 0] + [400.0] * 6       # ctrl reads of t01 only in plant P1 (A1, A2)
+    def alter(method, analysis, res):            # ANCOM-BC2-like: no effect when the ctrl group is all zero
+        if analysis == "loo_P1":
+            res.loc[res["feature_id"] == "t01", ["effect", "q", "p"]] = np.nan
+        return res
+    meta = pd.read_csv(paired_meta(tmp_path), sep="\t")
+    out, _ = run_counts(tmp_path, monkeypatch, table, FakeR(alter=alter), meta_df=meta,
+                        extra=["--unit", "plant"])
+    rep = read(out / "replicate_sensitivity.tsv")
+    s = rep[(rep["left_out"] == "SUMMARY") & (rep["feature_id"] == "t01")].set_index("method")
+    assert s["single_sample_driven"].astype(str).eq("True").all() and (s["drivers"] == "P1").all()
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    assert str(summ.loc["t01", "replicate_consistency"]) == "False"
+    assert "loo_n_untestable" in summ.columns
+    raw = pd.read_csv(out / "replicate_sensitivity.tsv", sep="\t", comment="#", dtype=str, keep_default_na=False)
+    loo_rows = raw[raw["left_out"] != "SUMMARY"]
+    assert set(loo_rows["same_direction"]) <= {"True", "False", "NA"}
+    assert set(loo_rows["significant"]) <= {"True", "False", "NA"}
+
+
+# #6 unit / share checks -----------------------------------------------------------------------------------------
+
+def test_unit_and_share_checks_use_the_fitted_cohort(tmp_path, monkeypatch):
+    table = load_table()
+    table.loc["t01", "B1"] = 50000.0                     # B1 is dropped by the fit (blank batch) and must not count
+    meta = pd.DataFrame({"sample": SAMPLES, "condition": ["ctrl"] * 6 + ["macho"] * 6,
+                         "batch": ["b1", "b2"] * 3 + ["", "b2", "b1", "b2", "b1", "b2"]})
+    out, _ = run_counts(tmp_path, monkeypatch, table, meta_df=meta, extra=["--formula", "condition + batch"])
+    rec = manifest.verify(out)
+    assert "B1" not in rec["fitted_samples"] and len(rec["fitted_samples"]) == 11
+    cohort = [s for s in SAMPLES if s != "B1"]
+    share = table[cohort] / table[cohort].sum()
+    sc = read(out / "share_check.tsv").set_index("feature_id")
+    macho = [s for s in cohort if s.startswith("B")]
+    assert sc.loc["t01", "mean_share_level"] == pytest.approx(share.loc["t01", macho].mean(), rel=1e-5)
+    assert "B1" in (out / "share_check.tsv").read_text().split("feature_id")[0]       # header names the left-out
+
+
+def test_paired_unit_t_uses_the_finite_pairs_only():
+    samples = ["c1", "m1", "c2", "m2", "c3", "m3"]
+    counts = pd.DataFrame({"c1": [10.0, 90], "m1": [30.0, 70], "c2": [10.0, 90], "m2": [40.0, 60],
+                           "c3": [10.0, 90], "m3": [0.0, 0]}, index=["x", "y"])
+    meta = pd.DataFrame({"sample": samples, "condition": ["ctrl", "macho"] * 3, "plant": ["P1", "P1", "P2", "P2",
+                                                                                        "P3", "P3"]})
+    long, _ = rb.unit_level(counts, ["x", "y"], meta, "condition", "plant", "ctrl", ["macho"], {})
+    s = long[(long["unit"] == "SUMMARY") & (long["feature_id"] == "x")].iloc[0]
+    d = np.log10(np.array([0.3, 0.4]) * 1e6 + 1) - np.log10(0.1 * 1e6 + 1)
+    assert s["n_units"] == 2 and s["unit_t_df"] == 1 and s["units_same_direction"] == "2/2"
+    assert s["unit_t"] == pytest.approx(d.mean() / (d.std(ddof=1) / np.sqrt(2)))
+    assert s["unit_exact_p_min"] == pytest.approx(0.5)                    # 2 / 2^2 with two finite pairs
+
+
+def test_many_units_switch_to_monte_carlo_and_report_its_resolution():
+    p, p_min, kind = rb.unit_exact_test_detail(np.linspace(0.1, 1.7, 17), paired=True)
+    assert kind == "monte_carlo" and p_min == pytest.approx(1 / (rb.EXACT_MC_DRAWS + 1))
+    assert p == pytest.approx(1 / (rb.EXACT_MC_DRAWS + 1))
+    assert rb.unit_exact_test_detail(np.array([0.5, 1.0, 2.0]), paired=True)[2] == "exact"
+
+
+def test_unit_level_labels_the_monte_carlo_branch():
+    n = 17
+    samples = [f"{c}{i}" for i in range(n) for c in ("c", "m")]
+    counts = pd.DataFrame({s: [10.0 if s[0] == "c" else 20.0 + int(s[1:]), 100.0] for s in samples},
+                          index=["x", "y"])
+    meta = pd.DataFrame({"sample": samples, "condition": ["ctrl", "macho"] * n,
+                         "plant": [f"P{i}" for i in range(n) for _ in range(2)]})
+    long, info = rb.unit_level(counts, ["x", "y"], meta, "condition", "plant", "ctrl", ["macho"], {})
+    s = long[(long["unit"] == "SUMMARY") & (long["feature_id"] == "x")].iloc[0]
+    assert s["unit_p_method"] == "monte_carlo" and "Monte Carlo" in s["exact_test"]
+    assert s["unit_exact_p_min"] == pytest.approx(1 / (rb.EXACT_MC_DRAWS + 1))
+
+
+# #8 feature subset ----------------------------------------------------------------------------------------------
+
+def test_tampered_feature_subset_in_a_sealed_folder_is_refused(tmp_path, monkeypatch):
+    folder = tmp_path / "subsets"
+    folder.mkdir()
+    (folder / "bacteria.txt").write_text("\n".join(f"t{i:02d}" for i in range(1, 11)) + "\n")
+    manifest.seal(folder, ["bacteria.txt"], {"step": "taxa-table"})
+    with open(folder / "bacteria.txt", "a") as fo:
+        fo.write("load\n")
+    with pytest.raises(manifest.ManifestError):
+        run_counts(tmp_path, monkeypatch, load_table(), extra=["--feature-subset", str(folder / "bacteria.txt")])
+    assert not (tmp_path / "rob" / "robustness_summary.tsv").exists()
+
+
+def test_feature_subset_in_a_sealed_folder_is_accepted_when_unchanged(tmp_path, monkeypatch):
+    folder = tmp_path / "subsets"
+    folder.mkdir()
+    (folder / "bacteria.txt").write_text("\n".join(f"t{i:02d}" for i in range(1, 11)) + "\n")
+    manifest.seal(folder, ["bacteria.txt"], {"step": "taxa-table"})
+    out, _ = run_counts(tmp_path, monkeypatch, load_table(), extra=["--feature-subset", str(folder / "bacteria.txt")])
+    assert any(k.endswith("bacteria.txt") for k in manifest.verify(out)["inputs_sha256"])
+
+
+# #10 bootstrap message ----------------------------------------------------------------------------------------
+
+def test_taxa_table_default_bootstrap_fits_does_not_warn(tmp_path, monkeypatch, caplog):
+    caplog.set_level("INFO", logger="unclassified_meta")
+    run_fake_taxa(tmp_path, monkeypatch, extra=["--realization-fits", "1"])
+    msgs = [r for r in caplog.records if "no read-bootstrap tables" in r.getMessage()]
+    assert msgs and all(r.levelname == "INFO" for r in msgs)
+
+
+def test_taxa_table_explicit_bootstrap_fits_warns(tmp_path, monkeypatch, caplog):
+    caplog.set_level("INFO", logger="unclassified_meta")
+    run_fake_taxa(tmp_path, monkeypatch, extra=["--realization-fits", "1", "--bootstrap-fits", "5"])
+    assert any(r.levelname == "WARNING" and "no read-bootstrap tables" in r.getMessage() for r in caplog.records)

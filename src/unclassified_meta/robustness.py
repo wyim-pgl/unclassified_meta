@@ -38,15 +38,19 @@ Statistics and limits
   (log10(CPM + 1), CPM over the sample total of the table), the unit effect is the within-unit difference (paired:
   every unit has both conditions) or the difference of the condition means of the unit means (unpaired: every
   unit has one condition), and an exact two-sided sign-flip (paired) or label-permutation (unpaired) test over the
-  units gives unit_exact_p with its minimum attainable value (3 paired units: 2/2^3 = 0.25). A t test on the unit
-  means is a descriptive extra. None of this enters the conclusion rule (a recorded user decision).
+  units gives unit_exact_p with its minimum attainable value (3 paired units: 2/2^3 = 0.25; Monte Carlo beyond
+  2^16 patterns, labelled in unit_p_method). A t test on the unit means is a descriptive extra. None of this enters the conclusion rule (a recorded user decision).
 * Shares and depth. share = count / sample total of the table (after --feature-subset, so the subset total is the
   denominator). When one condition carries far more reads of the table per sample (more bacteria per host read),
   compositional methods with pseudo-counts can call features "up" whose share fell; share_check.tsv compares the
   sign of each method's primary effect with the share change. --rarefy-depth N refits the primary analysis on
-  tables rarefied without replacement to N reads (of the tested features; counts rounded first) per sample, once
-  per seed (--rarefy-seeds), samples below N left out; rarefied_stability.tsv gives the share of seeds significant
-  and the direction stability. Rarefied fits are resamples of the same samples, not replicates.
+  tables rarefied without replacement to N reads (of the tested features; counts integerized per sample with the
+  total preserved) per sample, once per seed (--rarefy-seeds), samples below N left out, the primary reference
+  level pinned (a term whose reference or tested level is lost is not assessed); rarefied_stability.tsv gives the
+  share of seeds significant and the direction stability. Rarefied fits are resamples of the same samples, not
+  replicates.
+* One contrast. The reference level is resolved once (resolve_reference: --reference-level, else as R codes the
+  column) and passed to every fit; the unit / share checks use it and the samples the fits keep (fitted_cohort).
 """
 from __future__ import annotations
 
@@ -110,6 +114,7 @@ UNIT_PSEUDO_CPM = 1.0             # log10(CPM + 1) for the unit-level means
 SHARE_SMALL_FOLD = 1.5            # share_change_lt_1.5x
 EXACT_ENUM_MAX = 1 << 16          # sign patterns / labelings enumerated exactly; beyond: Monte Carlo
 EXACT_MC_DRAWS = 20000
+BOOTSTRAP_FITS_DEFAULT = 20
 UNIT_NOTE = ("replicate-level p-values (every method) treat the replicates of one unit as independent "
              "observations; with few units they are descriptive. The unit-level exact test permutes whole units, "
              "so its p-value cannot go below the minimum attainable p printed with it")
@@ -293,8 +298,9 @@ def taxa_inputs(args, folder: Path) -> Inputs:
     if "unique_counts.tsv" not in arts:
         log.warning("da-robustness: %s has no unique_counts.tsv (made with --assign lca, or by an older version); "
                     "no unique-only analysis and no assignment confidence", folder)
-    if args.bootstrap_fits:
-        log.warning("da-robustness: --taxa-table has no read-bootstrap tables; bootstrap stabilities are not assessed")
+    if args.bootstrap_fits:                 # a warning only when the user asked for bootstrap fits
+        (log.warning if getattr(args, "bootstrap_fits_set", True) else log.info)(
+            "da-robustness: --taxa-table has no read-bootstrap tables; bootstrap stabilities are not assessed")
     inp = Inputs(primary=str(folder / "counts.tsv"), features=str(folder / "features.tsv"),
                  metadata=str(args.metadata),
                  unique=str(folder / "unique_counts.tsv") if "unique_counts.tsv" in arts else None,
@@ -336,7 +342,16 @@ def _numbered(arts: dict, sub: str) -> list[str]:
     return [k for _, k in sorted(found)]
 
 
+def _bootstrap_default(args) -> None:
+    """--bootstrap-fits left out: the default, and remember that the user did not set it (bootstrap_fits_set)."""
+    if not hasattr(args, "bootstrap_fits_set"):
+        args.bootstrap_fits_set = args.bootstrap_fits is not None
+    if args.bootstrap_fits is None:
+        args.bootstrap_fits = BOOTSTRAP_FITS_DEFAULT
+
+
 def collect_inputs(args) -> Inputs:
+    _bootstrap_default(args)
     unsealed = bool(getattr(args, "unsealed_input", False))
     taxa_dir = getattr(args, "taxa_table", None)
     if sum(bool(x) for x in (args.em_uncertainty, args.counts, taxa_dir)) != 1:
@@ -381,8 +396,18 @@ def collect_inputs(args) -> Inputs:
         inp.expected[inp.resolution] = _sealed_sha(inp.resolution, True, "resolution tables")
     if getattr(args, "feature_subset", None):
         inp.subset = str(args.feature_subset)
-        inp.expected[inp.subset] = None                  # a hand-made list, like the metadata; checksum recorded
+        inp.expected[inp.subset] = subset_sha(inp.subset)
     return inp
+
+
+def subset_sha(path) -> str | None:
+    """--feature-subset: a list inside a folder this program wrote (a manifest, or a producer marker) is used only
+    as sealed there (the manifest must list it with an unchanged checksum); a hand-made list elsewhere is accepted
+    as it is, like the metadata (its sha256 is recorded in inputs_sha256 either way)."""
+    folder = Path(path).parent
+    if any((folder / n).exists() for n in ("provenance.json", manifest.NAME)) or manifest.is_generated(folder):
+        return _sealed_sha(path, False, "feature lists")
+    return None
 
 
 def read_feature_subset(path) -> list[str]:
@@ -443,8 +468,11 @@ def group_sizes(meta: pd.DataFrame, group: str) -> dict:
     return {k: int(v) for k, v in g.value_counts().sort_index().items()}
 
 
-def _command(rscript: str, job: Job, features: Path, args) -> list[str]:
+def _command(rscript: str, job: Job, features: Path, args, reference: str | None = None) -> list[str]:
+    """The R call of one fit. reference: the resolved reference level (resolve_reference), passed to EVERY fit so
+    that all analyses estimate the same contrast (default: --reference-level)."""
     m, a = job.method, job.analysis
+    reference = reference if reference is not None else args.reference_level
     cmd = [rscript, str(SCRIPTS[m]), "--counts", str(a.counts), "--metadata", str(a.metadata), "--group", args.group,
            "--outdir", str(job.outdir), "--alpha", str(args.alpha), "--p-adjust", args.p_adjust, "--threads", "1"]
     if m == "ancombc2":           # the shared filter is done; ANCOM-BC2's own prevalence / library filters are off
@@ -455,21 +483,22 @@ def _command(rscript: str, job: Job, features: Path, args) -> list[str]:
         cmd += ["--mc-samples", str(args.mc_samples)]
     if args.formula:
         cmd += ["--formula", args.formula]
-    if args.reference_level:
-        cmd += ["--reference-level", args.reference_level]
+    if reference:
+        cmd += ["--reference-level", str(reference)]
     if args.rand_formula:         # aldex2.R notes that it ignores it (fixed effects only)
         cmd += ["--rand-formula", args.rand_formula]
     return cmd
 
 
-def run_job(job: Job, rscript: str, features: Path, args, stage: Path, outdir: Path) -> tuple[dict, pd.DataFrame | None]:
+def run_job(job: Job, rscript: str, features: Path, args, stage: Path, outdir: Path,
+            reference: str | None = None) -> tuple[dict, pd.DataFrame | None]:
     """One method on one analysis table. Returns its fit_status row and its standard table (None when it failed)."""
     job.outdir.mkdir(parents=True, exist_ok=True)
     status = {"method": job.method, "analysis": job.analysis.name, "kind": job.analysis.kind,
               "left_out": job.analysis.left_out, "features_in": job.analysis.n_features, "status": "failed",
               "rows": 0, "message": ""}
     try:
-        p = subprocess.run(_command(rscript, job, features, args), capture_output=True, text=True)
+        p = subprocess.run(_command(rscript, job, features, args, reference), capture_output=True, text=True)
     except OSError as e:
         status["message"] = f"could not start Rscript: {e}"
         return status, None
@@ -609,48 +638,89 @@ def max_single_sample_share(abund: pd.DataFrame, groups: pd.Series) -> pd.Series
     return out
 
 
-def replicate_rows(method: str, primary: pd.DataFrame, loo: list, alpha: float, labels: dict) -> pd.DataFrame:
+def zero_group_after_leaving_out(counts: pd.DataFrame, groups: pd.Series, ref: str, term_levels: dict,
+                                 gone) -> pd.Series:
+    """Per (feature, term): True when one group of the term (the reference or the term's level) has reads of the
+    feature in `counts` but none once the samples `gone` are left out, i.e. the left-out samples held every
+    non-zero count of that group. counts: feature x sample (the fitted samples); groups: sample -> level;
+    term_levels: {term: level}."""
+    gone = set(gone)
+    keys, vals = [], []
+    for term, lv in term_levels.items():
+        z = pd.Series(False, index=counts.index)
+        for g in (ref, lv):
+            ss = [s for s in counts.columns if groups.get(s) == g]
+            rest = [s for s in ss if s not in gone]
+            before = counts[ss].sum(axis=1) > 0
+            after = counts[rest].sum(axis=1) > 0 if rest else pd.Series(False, index=counts.index)
+            z |= before & ~after
+        keys += [(f, term) for f in counts.index]
+        vals += z.tolist()
+    return pd.Series(vals, index=pd.MultiIndex.from_tuples(keys, names=["feature_id", "term"]), dtype=bool)
+
+
+def _flags(values: pd.Series, assessed: pd.Series) -> list:
+    """True / False where assessed, None (written NA) elsewhere: an object column, never 1.0 / 0.0."""
+    return [bool(v) if a else None for v, a in zip(values, assessed)]
+
+
+def replicate_rows(method: str, primary: pd.DataFrame, loo: list, alpha: float, labels: dict,
+                   zero_group: dict | None = None) -> pd.DataFrame:
     """Long leave-one-out rows plus one SUMMARY row per (feature, term). loo: [(left_out, standard table)] of the
-    successful leave-one-out fits. A leave-one-out fit that returns no effect for a feature (e.g. ANCOM-BC2 when
-    leaving a unit out makes one group all zero) is untestable for that feature: it is listed in loo_untestable and
-    left out of both stabilities and of drivers, instead of being counted as a reversal or a lost call."""
+    successful leave-one-out fits; zero_group: {left_out: bool Series by (feature_id, term)} from
+    zero_group_after_leaving_out.
+
+    A fit with no effect for a feature whose left-out sample/unit held every non-zero count of one group of the
+    term (zero_group) is that unit DRIVING the call: it is listed in drivers and loo_zero_group, counts as not same
+    direction and not significant, and makes single_sample_driven true when the primary is significant. A fit with
+    no effect for any other reason is untestable, not assessed: listed in loo_untestable and left out of the
+    stabilities and drivers. Direction is assessed where the fit has an effect, significance where it has a q
+    (each stability over its own eligible fits); a stability needs at least half of the leave-one-out fits
+    eligible, else it is NaN (and replicate_consistency false). Untestable rows export significant and
+    same_direction as NA."""
     p = _index(primary)
     s0 = np.sign(p["effect"])
-    psig = p["q"].lt(alpha)
-    long, same_cols, sig_cols, test_cols = [], [], [], []
+    psig = p["q"].lt(alpha) & p["q"].notna()
+    no = pd.Series(False, index=p.index)
+    long, cols = [], {k: [] for k in ("same", "sig", "dir_ok", "sig_ok", "zero", "untest")}
     for left, res in loo:
         r = _index(res).reindex(p.index)
-        testable = r["effect"].notna()
-        same = (np.sign(r["effect"]) == s0) & testable & (s0 != 0)
-        sig = r["q"].lt(alpha) & r["q"].notna() & testable
-        same_cols.append(same.rename(left))
-        sig_cols.append(sig.rename(left))
-        test_cols.append(testable.rename(left))
+        eff_ok, q_ok = r["effect"].notna(), r["q"].notna()
+        z = (zero_group or {}).get(left)
+        zero = (z.reindex(p.index, fill_value=False).astype(bool) if z is not None else no) & ~eff_ok
+        same = (np.sign(r["effect"]) == s0) & eff_ok & (s0 != 0)
+        sig = r["q"].lt(alpha) & q_ok
+        dir_ok, sig_ok = eff_ok | zero, q_ok | zero
+        for k, v in (("same", same), ("sig", sig), ("dir_ok", dir_ok), ("sig_ok", sig_ok), ("zero", zero),
+                     ("untest", ~eff_ok & ~zero)):
+            cols[k].append(v.rename(left))
         long.append(pd.DataFrame({"method": method, "feature_id": p.index.get_level_values(0),
                                   "term": p.index.get_level_values(1), "left_out": left,
                                   "effect": r["effect"].to_numpy(), "q": r["q"].to_numpy(),
-                                  "significant": sig.to_numpy(),
-                                  "same_direction": same.astype(float).where(testable).to_numpy()}))
+                                  "significant": _flags(sig, sig_ok), "same_direction": _flags(same, dir_ok)}))
     n = len(loo)
     summ = pd.DataFrame({"method": method, "feature_id": p.index.get_level_values(0),
                          "term": p.index.get_level_values(1), "left_out": "SUMMARY",
-                         "effect": p["effect"].to_numpy(), "q": p["q"].to_numpy(), "significant": psig.to_numpy(),
-                         "same_direction": np.nan, "loo_n": n})
+                         "effect": p["effect"].to_numpy(), "q": p["q"].to_numpy(),
+                         "significant": _flags(psig, p["q"].notna()), "same_direction": None, "loo_n": n})
     if n:
-        same_m, sig_m, test_m = (pd.concat(c, axis=1) for c in (same_cols, sig_cols, test_cols))
-        n_test = test_m.sum(axis=1)
-        denom = n_test.where(n_test > 0)
-        summ["loo_n_untestable"] = (n - n_test).to_numpy()
-        summ["loo_untestable"] = [",".join(c for c in test_m.columns if not test_m.loc[k, c]) for k in p.index]
-        summ["loo_direction_stability"] = (same_m.sum(axis=1) / denom).where(p["effect"].notna()).to_numpy()
-        summ["loo_significance_stability"] = (sig_m.sum(axis=1) / denom).to_numpy()
-        drivers = [",".join(c for c in sig_m.columns if test_m.loc[k, c] and not sig_m.loc[k, c]) if psig[k] else ""
-                   for k in p.index]
+        m = {k: pd.concat(v, axis=1) for k, v in cols.items()}
+        n_dir, n_sig = m["dir_ok"].sum(axis=1), m["sig_ok"].sum(axis=1)
+        enough = lambda k: k.where((k > 0) & (2 * k >= n))                 # at least half of the fits eligible
+        listed = lambda frame: [",".join(c for c in frame.columns if frame.loc[k, c]) for k in p.index]
+        summ["loo_n_untestable"] = m["untest"].sum(axis=1).to_numpy()
+        summ["loo_untestable"] = listed(m["untest"])
+        summ["loo_zero_group"] = listed(m["zero"])
+        summ["loo_direction_stability"] = (m["same"].sum(axis=1) / enough(n_dir)).where(p["effect"].notna()).to_numpy()
+        summ["loo_significance_stability"] = (m["sig"].sum(axis=1) / enough(n_sig)).to_numpy()
+        lost = (m["sig_ok"] & ~m["sig"]) | m["zero"]
+        drivers = [",".join(c for c in lost.columns if lost.loc[k, c]) if psig[k] else "" for k in p.index]
         summ["single_sample_driven"] = [bool(psig[k]) and bool(d) for k, d in zip(p.index, drivers)]
         summ["drivers"] = drivers
     else:
         summ["loo_n_untestable"] = 0
         summ["loo_untestable"] = ""
+        summ["loo_zero_group"] = ""
         summ["loo_direction_stability"] = np.nan
         summ["loo_significance_stability"] = np.nan
         summ["single_sample_driven"] = False
@@ -714,57 +784,141 @@ def _labelings(n: int, n1: int) -> np.ndarray:
 
 
 def unit_exact_test(values, paired: bool, labels=None, seed: int = 1) -> tuple[float, float]:
-    """Two-sided exact test over units. Returns (p, minimum attainable p).
+    """(p, minimum attainable p) of unit_exact_test_detail."""
+    p, p_min, _ = unit_exact_test_detail(values, paired, labels, seed)
+    return p, p_min
+
+
+def unit_exact_test_detail(values, paired: bool, labels=None, seed: int = 1) -> tuple[float, float, str]:
+    """Two-sided permutation test over units. Returns (p, minimum attainable p, 'exact' / 'monte_carlo' / '').
+    Units whose value is not finite are left out (the finite pairs / unit means only).
 
     paired: values = per-unit differences (condition - reference); statistic |mean|; every one of the 2^n sign
     flips is equally likely under H0 (no effect within units); minimum p = 2 / 2^n (the all-flipped pattern is as
     extreme as the observed one). Unpaired: values = unit means, labels 1 = condition, 0 = reference; statistic
     |mean(1) - mean(0)| over all C(n, n1) relabelings; minimum p = 2 / C(n, n1) for equal groups (the mirror
-    labeling ties), else 1 / C(n, n1). Beyond EXACT_ENUM_MAX patterns: Monte Carlo, p = (1 + k) / (1 + draws)."""
+    labeling ties), else 1 / C(n, n1). Beyond EXACT_ENUM_MAX patterns: Monte Carlo with EXACT_MC_DRAWS draws,
+    p = (1 + k) / (1 + draws), whose minimum is max(design minimum, 1 / (draws + 1))."""
     v = np.asarray(values, dtype=float)
+    ok = np.isfinite(v)
+    lab = np.asarray(labels).astype(bool)[ok] if labels is not None else None
+    v = v[ok]
     n = len(v)
-    if n == 0 or not np.isfinite(v).all():
-        return float("nan"), float("nan")
+    if n == 0:
+        return float("nan"), float("nan"), ""
     tol = 1e-9 * max(1.0, float(np.abs(v).max()))
     rng = np.random.default_rng([seed, 23, n])
+    mc_min = 1.0 / (EXACT_MC_DRAWS + 1)
     if paired:
         total = 2.0 ** n
         obs = abs(v.mean())
+        p_min = min(1.0, 2.0 / total)
         if total <= EXACT_ENUM_MAX:
-            p = float(np.mean(np.abs(_sign_patterns(n) @ v) / n >= obs - tol))
-        else:
-            s = rng.choice((1.0, -1.0), size=(EXACT_MC_DRAWS, n))
-            p = (1 + int(np.sum(np.abs(s @ v) / n >= obs - tol))) / (1 + EXACT_MC_DRAWS)
-        return p, min(1.0, 2.0 / total)
-    lab = np.asarray(labels).astype(bool)
+            return float(np.mean(np.abs(_sign_patterns(n) @ v) / n >= obs - tol)), p_min, "exact"
+        s = rng.choice((1.0, -1.0), size=(EXACT_MC_DRAWS, n))
+        p = (1 + int(np.sum(np.abs(s @ v) / n >= obs - tol))) / (1 + EXACT_MC_DRAWS)
+        return p, max(p_min, mc_min), "monte_carlo"
     n1 = int(lab.sum())
     n0 = n - n1
     if n1 == 0 or n0 == 0:
-        return float("nan"), float("nan")
+        return float("nan"), float("nan"), ""
     obs = abs(v[lab].mean() - v[~lab].mean())
     total = math.comb(n, n1)
     tot = v.sum()
+    p_min = min(1.0, (2.0 if n1 == n0 else 1.0) / total)
     if total <= EXACT_ENUM_MAX:
         s1 = v[_labelings(n, n1)].sum(axis=1)
-        p = float(np.mean(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol))
-    else:
-        idx = np.argsort(rng.random((EXACT_MC_DRAWS, n)), axis=1)[:, :n1]
-        s1 = v[idx].sum(axis=1)
-        p = (1 + int(np.sum(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol))) / (1 + EXACT_MC_DRAWS)
-    return p, min(1.0, (2.0 if n1 == n0 else 1.0) / total)
+        return float(np.mean(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol)), p_min, "exact"
+    idx = np.argsort(rng.random((EXACT_MC_DRAWS, n)), axis=1)[:, :n1]
+    s1 = v[idx].sum(axis=1)
+    p = (1 + int(np.sum(np.abs(s1 / n1 - (tot - s1) / n0) >= obs - tol))) / (1 + EXACT_MC_DRAWS)
+    return p, max(p_min, mc_min), "monte_carlo"
 
 
 def _blank(x) -> bool:
     return str(x).strip() in ("", "NA", "nan")
 
 
-def group_levels(meta: pd.DataFrame, group: str, reference_level: str | None) -> tuple[str | None, list]:
-    """(reference level, other levels) as the R scripts order them: sorted, the reference first when given."""
-    levels = sorted({str(x) for x in meta[group] if not _blank(x)})
-    if not levels:
-        return None, []
-    ref = reference_level if reference_level in levels else levels[0]
-    return ref, [lv for lv in levels if lv != ref]
+R_LOGICAL = {"T", "F", "TRUE", "FALSE", "true", "false", "True", "False"}
+_R_NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
+
+
+def _r_missing(x) -> bool:
+    """The R scripts' is_missing(): NA or, after trimming, '' / 'NA'."""
+    return x is None or (isinstance(x, float) and np.isnan(x)) or str(x).strip() in ("", "NA")
+
+
+def _r_number_label(text: str) -> str:
+    """as.character() of the number R's read.delim makes of `text` (15 significant digits)."""
+    v = float(text)
+    return str(int(v)) if v.is_integer() and abs(v) < 1e15 else format(v, ".15g")
+
+
+def resolve_reference(values, reference_level: str | None = None, column_values=None) -> tuple[str, list]:
+    """(reference level, other levels) as the R scripts code the group: read.delim converts a column whose
+    non-blank values are all numbers to numeric (levels ordered numerically) and one of T/F/TRUE/FALSE values to
+    logical; any other column stays text and factor() orders it by the locale's collation, which Python cannot
+    know. values: the group values of the fitted samples; column_values: the whole column as R reads it (type
+    conversion looks at every row; default `values`). Raises when R would rename the labels (the model terms would
+    not match), when reference_level is not a level, and when no reference_level is given and the collations
+    disagree on the first text level."""
+    levels = list(dict.fromkeys(str(x).strip() for x in values if not _r_missing(x)))
+    if len(levels) < 2:
+        raise StepError(f"the group column has {len(levels)} level(s) in the fitted samples; it needs at least two")
+    col = [str(x).strip() for x in (values if column_values is None else column_values) if str(x).strip()]
+    if col and all(v in R_LOGICAL for v in col):
+        if not set(levels) <= {"TRUE", "FALSE"}:
+            raise StepError(f"R reads the group labels {', '.join(levels)} as logical TRUE / FALSE, so its model terms "
+                            "would not match them; relabel the groups (e.g. 'yes' / 'no')")
+        order = sorted(levels)                                         # FALSE < TRUE, as R's factor of a logical
+    elif col and all(_R_NUMBER.fullmatch(v) for v in col):
+        bad = [v for v in levels if _r_number_label(v) != v]
+        if bad:
+            raise StepError(f"R reads the group column as numbers, so the label(s) {', '.join(bad[:3])} become "
+                            f"{', '.join(_r_number_label(v) for v in bad[:3])} and the model terms would not match; "
+                            "relabel the groups (e.g. with a letter prefix)")
+        order = sorted(levels, key=float)
+    else:
+        order = sorted(levels)
+        if reference_level is None:
+            firsts = {min(levels),                                                   # C / codepoint collation
+                      min(levels, key=lambda s: (s.casefold(), s.swapcase())),       # case-insensitive (en_US)
+                      min(levels, key=lambda s: (re.sub(r"[^0-9A-Za-z]", "", s).casefold(), s.swapcase(), s))}
+            if len(firsts) > 1:
+                raise StepError(f"R orders the text group labels ({', '.join(levels)}) by the locale's collation, "
+                                f"which may put {' or '.join(sorted(firsts))} first; give --reference-level so that "
+                                "every fit and the unit / share checks use the same contrast")
+    if reference_level is None:
+        ref = order[0]
+    else:
+        ref = str(reference_level).strip()
+        if ref not in levels:
+            raise StepError(f"--reference-level {reference_level} is not a level of the group column in the fitted "
+                            f"samples ({', '.join(order)})")
+    return ref, [lv for lv in order if lv != ref]
+
+
+def model_variables(columns, group: str, formula: str | None, rand_formula: str | None) -> list[str]:
+    """Metadata columns named in --formula (default: the group) and --rand-formula, as R's all.vars() finds them:
+    identifiers or `backquoted` names that are metadata columns."""
+    cols = set(columns)
+    found = [group]
+    for text in (formula or group, rand_formula or ""):
+        for quoted, name in re.findall(r"`([^`]+)`|([A-Za-z.][A-Za-z0-9._]*)", str(text)):
+            v = quoted or name
+            if v in cols:
+                found.append(v)
+    return list(dict.fromkeys(found))
+
+
+def fitted_cohort(meta: pd.DataFrame, variables) -> list[str]:
+    """Samples the R scripts keep: every model variable non-missing (ALDEx2 ignores --rand-formula and may keep a
+    sample with a missing random-effect variable; the unit / share checks follow ANCOM-BC2 and LinDA)."""
+    keep = pd.Series(True, index=meta.index)
+    for v in variables:
+        if v in meta.columns:
+            keep &= ~meta[v].map(_r_missing)
+    return list(meta["sample"][keep])
 
 
 def unit_design(meta: pd.DataFrame, group: str, unit: str, ref: str, level: str) -> str:
@@ -841,11 +995,12 @@ def unit_level(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: 
             summ["unit_effect_median"] = D.median(axis=1)
             sign0 = np.sign(eff_mean)
             same = np.sign(D).eq(sign0, axis=0).sum(axis=1).where(sign0 != 0, 0)
-            tests = [unit_exact_test(D.loc[f].to_numpy(), True, seed=seed) for f in share.index]
-            sd = D.std(axis=1, ddof=1) if n > 1 else nan_s
-            t = (eff_mean / (sd / math.sqrt(n))).where(sd > 0)
-            summ["unit_t"], summ["unit_t_df"] = t, float(n - 1) if n > 1 else np.nan
-            summ["unit_t_p"] = [em.two_sided_p(x, n - 1) if np.isfinite(x) else np.nan for x in t]
+            tests = [unit_exact_test_detail(D.loc[f].to_numpy(), True, seed=seed) for f in share.index]
+            n_f = D.notna().sum(axis=1)                      # finite pairs: SD, t, df and denominators alike
+            sd = D.std(axis=1, ddof=1)
+            t = (eff_mean / (sd / np.sqrt(n_f.where(n_f > 1)))).where((sd > 0) & (n_f > 1))
+            summ["unit_t"], summ["unit_t_df"] = t, (n_f - 1).where(n_f > 1).astype(float)
+            summ["unit_t_p"] = [em.two_sided_p(x, k - 1) if np.isfinite(x) else np.nan for x, k in zip(t, n_f)]
             test_name = "sign-flip over units (paired)"
             share_lfc = SF.median(axis=1)
             share_basis = f"median over {unit} of the per-{unit} log2 share change (paired)"
@@ -862,9 +1017,11 @@ def unit_level(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: 
             up_r = np.sign(-Lr[ru].sub(ml, axis=0)).eq(sign0, axis=0).sum(axis=1)
             same = (up_l + up_r).where(sign0 != 0, 0)
             lab = np.array([0] * len(ru) + [1] * len(lu))
-            tests = [unit_exact_test(np.r_[Lr.loc[f, ru].to_numpy(), Ll.loc[f, lu].to_numpy()], False, lab, seed)
-                     for f in share.index]
-            w = [_welch(Lr.loc[f, ru].to_numpy(), Ll.loc[f, lu].to_numpy()) for f in share.index]
+            tests = [unit_exact_test_detail(np.r_[Lr.loc[f, ru].to_numpy(), Ll.loc[f, lu].to_numpy()], False, lab,
+                                            seed) for f in share.index]
+            n_f = Lr[ru].notna().sum(axis=1) + Ll[lu].notna().sum(axis=1)
+            fin = lambda a: a[np.isfinite(a)]
+            w = [_welch(fin(Lr.loc[f, ru].to_numpy()), fin(Ll.loc[f, lu].to_numpy())) for f in share.index]
             summ["unit_t"], summ["unit_t_df"], summ["unit_t_p"] = ([x[i] for x in w] for i in range(3))
             test_name = "label permutation over units (unpaired)"
             share_lfc = pd.Series(_log2_ratio(Sl[lu].mean(axis=1), Sr[ru].mean(axis=1)), index=share.index)
@@ -874,11 +1031,14 @@ def unit_level(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: 
             unit_slfc = unit_effect
         summ["unit_effect_mean"] = eff_mean
         summ["n_units_same_direction"] = same.astype(int)
-        summ["n_units"] = n
-        summ["units_same_direction"] = [f"{k}/{n}" for k in summ["n_units_same_direction"]]
-        summ["unit_exact_p"] = [p for p, _ in tests]
-        summ["unit_exact_p_min"] = [m for _, m in tests]
-        summ["exact_test"] = test_name
+        summ["n_units"] = n_f.astype(int)
+        summ["units_same_direction"] = [f"{k}/{m}" for k, m in zip(summ["n_units_same_direction"], summ["n_units"])]
+        summ["unit_exact_p"] = [p for p, _, _ in tests]
+        summ["unit_exact_p_min"] = [m for _, m, _ in tests]
+        summ["unit_p_method"] = [k for _, _, k in tests]
+        summ["exact_test"] = [test_name + ("; Monte Carlo, %d draws (not exact)" % EXACT_MC_DRAWS
+                                           if k == "monte_carlo" else "; exact enumeration" if k == "exact" else "")
+                              for _, _, k in tests]
         base = lambda u: {"feature_id": list(share.index), "label": [labels.get(f, f) for f in share.index],
                           "term": term, "design": design, "unit": u}
         for u, (r, l) in per.items():
@@ -891,8 +1051,12 @@ def unit_level(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group: 
                                    "n_level": sum(len(l) for _, l in per.values()),
                                    "share_log2fc": share_lfc.to_numpy(),
                                    **{c: summ[c].to_numpy() for c in summ.columns}}))
+        mc = bool((summ["unit_p_method"] == "monte_carlo").any())
         info[term] = {"design": design, "n_units": n, "p_min": float(np.nanmin(summ["unit_exact_p_min"]))
-                      if len(summ) else float("nan"), "test": test_name, "share_log2fc": share_lfc,
+                      if summ["unit_exact_p_min"].notna().any() else float("nan"),
+                      "test": test_name + (f"; Monte Carlo ({EXACT_MC_DRAWS} draws) where the patterns exceed "
+                                           f"{EXACT_ENUM_MAX}" if mc else "; exact enumeration"),
+                      "monte_carlo": mc, "share_log2fc": share_lfc,
                       "share_basis": share_basis, "unit_share": unit_share}
     if not parts:
         return pd.DataFrame(), info
@@ -954,6 +1118,30 @@ def share_check(counts: pd.DataFrame, selected: list, meta: pd.DataFrame, group:
     return pd.DataFrame(rows)
 
 
+def integer_totals(table: pd.DataFrame) -> pd.Series:
+    """Per sample the read total integerize_counts keeps: the column sum rounded half up."""
+    return np.floor(table.sum(axis=0) + 0.5)
+
+
+def integerize_counts(table: pd.DataFrame, seed: int, stream: int = 0) -> pd.DataFrame:
+    """Integer counts with each sample's total preserved (integer_totals): every count is floored, and the reads
+    left over go one each to the cells with the largest fractional parts, ties broken at random with
+    numpy.random.default_rng([seed, 19, stream, column index]). Integer tables come back unchanged. Unlike
+    cell-wise rounding, many small EM shares (four cells of 0.5) keep their reads (two)."""
+    out = {}
+    target = integer_totals(table)
+    for j, s in enumerate(table.columns):
+        x = table[s].to_numpy(dtype=float)
+        fl = np.floor(x)
+        r = int(target[s] - fl.sum())
+        if r > 0:
+            rng = np.random.default_rng([int(seed), 19, int(stream), j])
+            order = np.lexsort((rng.random(len(x)), -(x - fl)))
+            fl[order[:r]] += 1
+        out[s] = fl
+    return pd.DataFrame(out, index=table.index)
+
+
 def rarefy(table: pd.DataFrame, depth: int, rng: np.random.Generator) -> pd.DataFrame:
     """Every column (sample) drawn without replacement down to `depth` reads (integer counts, total >= depth)."""
     out = {}
@@ -998,7 +1186,8 @@ def add_arguments_robustness(p) -> None:
                         "of the primary table (the methods' own filters are off)")
     p.add_argument("--prv-cuts", default="0.25,0.5", help="alternative prevalence cuts refitted on the primary table "
                                                           "('' for none)")
-    p.add_argument("--bootstrap-fits", type=int, default=20, help="bootstrap tables refitted (<= available)")
+    p.add_argument("--bootstrap-fits", type=int, default=None,
+                   help=f"bootstrap tables refitted (<= available; default {BOOTSTRAP_FITS_DEFAULT})")
     p.add_argument("--realization-fits", type=int, default=10, help="posterior realizations refitted (<= available)")
     p.add_argument("--resolution-table", help="multi_resolution_robustness.tsv from da-resolutions")
     p.add_argument("--feature-subset", metavar="FILE",
@@ -1082,6 +1271,7 @@ def run_robustness(args) -> Path:
     cuts = _parse_cuts(args.prv_cuts)
     if not 0 <= args.prv_cut <= 1:
         raise StepError("--prv-cut must be a share between 0 and 1")
+    _bootstrap_default(args)
     if args.threads < 1 or args.mc_samples < 1 or args.bootstrap_fits < 0 or args.realization_fits < 0:
         raise StepError("--threads and --mc-samples must be >= 1; --bootstrap-fits / --realization-fits >= 0")
     if getattr(args, "rarefy_depth", 0) < 0 or (getattr(args, "rarefy_depth", 0) > 0
@@ -1144,6 +1334,17 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     if extra:
         log.warning("da-robustness: samples with counts but not in the metadata left out: %s", ", ".join(extra))
     sizes = group_sizes(meta, args.group)
+    # the samples the R fits keep (no missing model variable) and ONE reference level, passed to every fit
+    model_vars = model_variables(meta.columns, args.group, args.formula, args.rand_formula)
+    cohort = fitted_cohort(meta, model_vars)
+    if len(cohort) < len(samples):
+        log.warning("da-robustness: the fits leave out %d sample(s) with a missing value in %s: %s; the unit-level "
+                    "and share checks use the fitted samples only", len(samples) - len(cohort), ", ".join(model_vars),
+                    ", ".join(s for s in samples if s not in set(cohort)))
+    cmeta = meta[meta["sample"].isin(cohort)].reset_index(drop=True)
+    ref, other_levels = resolve_reference(cmeta[args.group], args.reference_level, meta[args.group])
+    log.info("da-robustness: reference level %s for every fit (%s)", ref,
+             ", ".join(f"{args.group}{lv}" for lv in other_levels))
     selected = prevalence_filter(primary[samples], args.prv_cut)
     if len(selected) < 2:
         raise StepError(f"{len(selected)} feature(s) pass --prv-cut {args.prv_cut}; nothing to test")
@@ -1184,8 +1385,9 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         drop = [(u, list(meta["sample"][meta[args.unit] == u])) for u in units]
     else:
         drop = [(s, [s]) for s in samples]
-    seen = set()
+    seen, loo_gone = set(), {}
     for left, gone in drop:
+        loo_gone[left] = gone
         name = f"loo_{_safe(left)}"
         while name in seen:
             name += "_"
@@ -1209,26 +1411,46 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     rare_record = None
     depth = int(getattr(args, "rarefy_depth", 0) or 0)
     if depth > 0:                      # depth-robust check: the primary fit on rarefied tables, one per seed
-        base = primary.loc[selected, samples].round()
-        tot = base.sum(axis=0)
+        base = primary.loc[selected, samples]
+        tot = integer_totals(base)     # integerize_counts keeps these totals, so the check does not depend on k
         dropped = [s for s in samples if tot[s] < depth]
         if dropped:
             log.warning("da-robustness: --rarefy-depth %d leaves out %d sample(s) with fewer reads of the tested "
                         "features: %s", depth, len(dropped), ", ".join(dropped))
         rkeep = meta[~meta["sample"].isin(dropped)]
-        rsizes = group_sizes(rkeep, args.group)
-        if len(rkeep) < 4 or len(rsizes) < 2 or min(rsizes.values()) < 2:
-            raise StepError(f"--rarefy-depth {depth} leaves {len(rkeep)} sample(s) ({rsizes}); lower the depth")
-        rmeta = work / "rare.metadata.tsv"
-        rkeep.to_csv(rmeta, sep="\t", index=False)
+        rsizes = group_sizes(rkeep[rkeep["sample"].isin(cohort)], args.group)
+        # the primary contrast is pinned (reference passed to every fit): a level left with < 2 samples is
+        # dropped from the rarefied fits and its term is not assessed; without the reference none is
+        lost = [lv for lv in [ref, *other_levels] if rsizes.get(lv, 0) < 2]
+        lost_terms = {}
+        for lv in lost:
+            why = (f"reference level {ref} lost to rarefaction" if lv == ref else f"level {lv} lost to rarefaction")
+            for t in ([f"{args.group}{x}" for x in other_levels] if lv == ref else [f"{args.group}{lv}"]):
+                lost_terms.setdefault(t, why)
+        if lost:
+            log.warning("da-robustness: --rarefy-depth %d leaves fewer than 2 samples in %s; not assessed: %s", depth,
+                        ", ".join(lost), ", ".join(f"{t} ({w})" for t, w in lost_terms.items()))
+        rkeep = rkeep[~rkeep[args.group].astype(str).str.strip().isin(lost)]
         n_seeds = int(args.rarefy_seeds)
-        for k in range(1, n_seeds + 1):
-            rng = np.random.default_rng([int(args.seed), 17, k])
-            add(f"rare_{k:03d}", "rare", rarefy(base[list(rkeep["sample"])], depth, rng), rmeta,
-                list(rkeep["sample"]))
-        rare_record = {"depth": depth, "seeds": n_seeds, "dropped_samples": dropped,
+        fitted = ref not in lost and len(lost_terms) < len(other_levels) and len(rkeep) >= 4
+        if not fitted:
+            lost_terms = {f"{args.group}{x}": lost_terms.get(f"{args.group}{x}", f"{len(rkeep)} sample(s) left at the "
+                                                             "depth") for x in other_levels}
+        else:
+            rmeta = work / "rare.metadata.tsv"
+            rkeep.to_csv(rmeta, sep="\t", index=False)
+            for k in range(1, n_seeds + 1):
+                rng = np.random.default_rng([int(args.seed), 17, k])
+                cols = list(rkeep["sample"])
+                add(f"rare_{k:03d}", "rare", rarefy(integerize_counts(base[cols], int(args.seed), k), depth, rng),
+                    rmeta, cols)
+        rare_record = {"depth": depth, "seeds": n_seeds if fitted else 0, "dropped_samples": dropped,
                        "seed_rule": "numpy.random.default_rng([seed, 17, k]) for rarefied table k",
-                       "samples_per_group": rsizes}
+                       "integerization": "per sample: floor, then the remaining reads (column total rounded half up) "
+                                         "to the largest fractional parts, ties by numpy.random.default_rng([seed, "
+                                         "19, k, sample index])",
+                       "samples_per_group": group_sizes(rkeep, args.group), "levels_dropped": lost,
+                       "not_assessed_terms": lost_terms}
 
     # ---- fits
     jobs = [Job(m, a, stage / "fits" / f"{m}__{a.name}") for m in methods for a in analyses]
@@ -1236,7 +1458,7 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
              len(analyses), args.threads)
     features_path = stage / "features.used.tsv"
     with ThreadPoolExecutor(max_workers=args.threads) as ex:
-        done = list(ex.map(lambda j: run_job(j, rscript, features_path, args, stage, outdir), jobs))
+        done = list(ex.map(lambda j: run_job(j, rscript, features_path, args, stage, outdir, ref), jobs))
     status = pd.DataFrame([s for s, _ in done])
     results = {(j.method, j.analysis.name): r for j, (s, r) in zip(jobs, done) if r is not None}
     levels = [str(x) for x in meta[args.group].dropna().unique()]
@@ -1248,6 +1470,13 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     prim = {m: results[(m, "primary")] for m in methods if (m, "primary") in results}
     if not prim:
         raise StepError("every method failed on the primary table; see the warnings above")
+    level_terms = {f"{args.group}{lv}": lv for lv in other_levels}
+    for m, r in prim.items():          # the unit / share checks name the terms the same way as the fits
+        missing_t = [t for t in level_terms if t not in set(r["term"].astype(str))]
+        if missing_t:
+            raise StepError(f"{m}: the primary results have no term {', '.join(missing_t)} (reference level {ref}; "
+                            f"terms fitted: {', '.join(sorted(set(r['term'].astype(str)))) or 'none'}); the group "
+                            "levels in R differ from the metadata, so the contrasts cannot be matched")
 
     # ---- per-method stability
     stab_rows, rare_rows = [], []
@@ -1286,6 +1515,10 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
             stability_lookup[(m, r["feature_id"], r["term"])] = r
         if rare_record:
             ra = resample_stability(p, ok("rare"), alpha)
+            na_terms = rare_record["not_assessed_terms"]
+            gone_t = p.index.get_level_values(1).isin(list(na_terms))
+            for c in ("effect_median", "effect_p2_5", "effect_p97_5", "direction_stability", "significance_stability"):
+                ra.loc[gone_t, c] = np.nan     # the contrast was not estimated: not assessed, never 'not tested'
             rare_rows.append(pd.DataFrame({
                 "method": m, "feature_id": p.index.get_level_values(0),
                 "label": [labels.get(f, f) for f in p.index.get_level_values(0)],
@@ -1294,7 +1527,8 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
                 "rare_n": ra["n"].to_numpy(), "rare_effect_median": ra["effect_median"].to_numpy(),
                 "rare_effect_p2_5": ra["effect_p2_5"].to_numpy(), "rare_effect_p97_5": ra["effect_p97_5"].to_numpy(),
                 "rare_direction_stability": ra["direction_stability"].to_numpy(),
-                "rare_significance_stability": ra["significance_stability"].to_numpy()}))
+                "rare_significance_stability": ra["significance_stability"].to_numpy(),
+                "rare_not_assessed": [na_terms.get(t, "") for t in p.index.get_level_values(1)]}))
     stability = pd.concat(stab_rows, ignore_index=True)
     rarefied = pd.concat(rare_rows, ignore_index=True) if rare_rows else None
     rare_lookup = ({(r["method"], r["feature_id"], r["term"]): r for _, r in rarefied.iterrows()}
@@ -1308,12 +1542,15 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     abund = abund.reindex(index=selected, columns=[s for s in samples if s in abund.columns])
     share = max_single_sample_share(abund, groups)
     n_per_group = ";".join(f"{k}={v}" for k, v in sizes.items())
+    cgroups = cmeta.set_index("sample")[args.group].astype(str).str.strip()
+    zero_group = {left: zero_group_after_leaving_out(primary.loc[selected, cohort], cgroups, ref, level_terms, gone)
+                  for left, gone in loo_gone.items()}
     rep_parts = []
     for m in methods:
         if m not in prim:
             continue
         loo = [(a.left_out, results[(m, a.name)]) for a in by_kind.get("loo", []) if (m, a.name) in results]
-        rep_parts.append(replicate_rows(m, prim[m], loo, alpha, labels))
+        rep_parts.append(replicate_rows(m, prim[m], loo, alpha, labels, zero_group))
     replicate = pd.concat(rep_parts, ignore_index=True)
     replicate["n_per_group"] = np.where(replicate["left_out"] == "SUMMARY", n_per_group, "")
     replicate["max_single_sample_share"] = np.where(replicate["left_out"] == "SUMMARY",
@@ -1321,15 +1558,16 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     summ_rep = replicate[replicate["left_out"] == "SUMMARY"].set_index(["method", "feature_id", "term"])
 
     # ---- unit-level evidence and the share (load / depth) check; neither enters the conclusion rule
-    ref, other_levels = group_levels(meta, args.group, args.reference_level)
-    table = primary[samples]
-    unit_long, unit_info = (unit_level(table, selected, meta, args.group, args.unit, ref, other_levels, labels,
-                                       int(args.seed)) if args.unit and ref is not None else (pd.DataFrame(), {}))
+    # on the fitted samples (cohort), with the reference level every fit used
+    table = primary[cohort]
+    umeta = cmeta.assign(**{args.group: cgroups.reindex(cmeta["sample"]).to_numpy()})
+    unit_long, unit_info = (unit_level(table, selected, umeta, args.group, args.unit, ref, other_levels, labels,
+                                       int(args.seed)) if args.unit else (pd.DataFrame(), {}))
     unit_summary = ({(r["feature_id"], r["term"]): r for _, r in unit_long[unit_long["unit"] == "SUMMARY"].iterrows()}
                     if len(unit_long) else {})
     shares = sample_shares(table)
-    share_tab = share_check(table, selected, meta, args.group, ref, other_levels, unit_info, prim, methods, alpha,
-                            labels) if ref is not None else pd.DataFrame()
+    share_tab = share_check(table, selected, umeta, args.group, ref, other_levels, unit_info, prim, methods, alpha,
+                            labels)
     share_lookup = ({(r["feature_id"], r["term"]): r for _, r in share_tab.iterrows()} if len(share_tab) else {})
 
     # ---- the separate dimensions and the rule
@@ -1387,7 +1625,9 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
                             for m in sig) or "none"
         u = unit_summary.get((f, t))
         sc = share_lookup.get((f, t))
-        if rare_record:
+        if rare_record and t in rare_record["not_assessed_terms"]:
+            rare_support = f"not_assessed ({rare_record['not_assessed_terms'][t]})"
+        elif rare_record:
             share2 = lambda x: f"{x:.2f}" if np.isfinite(x) else "NA"
             rare_support = "; ".join(
                 f"{m}: sig {share2(rare_lookup[(m, f, t)]['rare_significance_stability'])}, "
@@ -1399,13 +1639,16 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
                      "units_same_direction": u["units_same_direction"] if u is not None else "",
                      "unit_exact_p": u["unit_exact_p"] if u is not None else np.nan,
                      "unit_exact_p_min": u["unit_exact_p_min"] if u is not None else np.nan,
+                     "unit_p_method": u["unit_p_method"] if u is not None else "",
                      "share_direction_agrees": sc["share_direction_agrees"] if sc is not None else None,
                      "share_change_lt_1.5x": sc["share_change_lt_1.5x"] if sc is not None else None,
                      "rarefied_support": rare_support}
         summary_rows.append({"feature_id": f, "label": c["label"], "term": t, "assignment_confidence": assign,
                              "abundance_stability": ab, "abundance_boot_cv_median": med_cv, "da_support": support,
                              "n_methods_significant": len(sig), "cross_method_agreement": c["concordance"],
-                             "replicate_consistency": rep_ok, "resolution_stability": rs,
+                             "replicate_consistency": rep_ok,
+                             "loo_n_untestable": (max(int(r["loo_n_untestable"]) for r in reps) if reps else np.nan),
+                             "resolution_stability": rs,
                              "robustness_basis": ";".join(basis), "conclusion": conclusion,
                              "unmet_conditions": "; ".join(why) if conclusion == "exploratory" else "",
                              **unit_cols})
@@ -1428,9 +1671,15 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         f"left-out {'unit (' + args.unit + ')' if args.unit else 'sample'} per row; SUMMARY rows: leave-one-out "
         "direction / significance stability over the successful fits, single_sample_driven = significant at the "
         "primary analysis but not after leaving out some single sample/unit (listed in drivers)",
-        "loo_untestable = left-out samples/units whose fit returned no effect for the feature (e.g. one group all "
-        "zero); they are excluded from both leave-one-out stabilities and from drivers (not assessed, not a "
-        "reversal); with no testable fit the stabilities are NaN and replicate_consistency is false",
+        "loo_zero_group = left-out samples/units that held every non-zero count of one group of the term for the "
+        "feature (that group is all zero without them) and whose fit returned no effect: the unit DRIVES the call, "
+        "so it is listed in drivers, counts as not same direction and not significant, and makes "
+        "single_sample_driven true when the primary is significant",
+        "loo_untestable / loo_n_untestable = other left-out samples/units whose fit returned no effect for the "
+        "feature: not assessed (excluded from both stabilities and from drivers); significant / same_direction are "
+        "NA in their rows. Direction stability is computed over the fits with an effect, significance stability "
+        "over the fits with a q (plus loo_zero_group in both); each needs at least half of the leave-one-out fits, "
+        "else it is NaN and replicate_consistency is false",
         "max_single_sample_share = largest share of one group's normalized abundance contributed by one sample; "
         f"mde_80 = (z(1 - alpha/2) + z(0.80)) x primary SE = {z_mde80(alpha):.3f} x SE: the effect a single "
         f"two-sided test at UNADJUSTED alpha {alpha} detects with 80 % power, on the method's own scale; after "
@@ -1438,25 +1687,36 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
     write_tsv(stage / "robustness_summary.tsv", summary, [
         "one row per feature x term; the dimensions are separate columns", CONCLUSION_RULE,
         f"replicate_consistency: no method single_sample_driven and leave-one-out direction stability >= "
-        f"{LOO_DIRECTION_MIN} in the significant methods (all tested methods when none is significant)",
+        f"{LOO_DIRECTION_MIN} in the significant methods (all tested methods when none is significant); a unit "
+        "that held every non-zero count of one group counts as a driver; the stability is NaN (not met) when fewer "
+        "than half of the leave-one-out fits are testable. loo_n_untestable: the largest number of not-assessed "
+        "leave-one-out fits over those methods (replicate_sensitivity.tsv)",
         f"abundance_stability: median bootstrap CV over samples <= {CV_STABLE} stable, <= {CV_MODERATE} moderate, "
         "else unstable", AGREEMENT_NOTE,
-        "unit_effect_median, units_same_direction, unit_exact_p, unit_exact_p_min: unit_level.tsv (with --unit; "
-        "NA without). " + UNIT_NOTE + "; they do not enter the conclusion rule",
+        "unit_effect_median, units_same_direction, unit_exact_p, unit_exact_p_min, unit_p_method: unit_level.tsv "
+        "(with --unit; NA without); unit_p_method exact = full enumeration, monte_carlo = "
+        f"{EXACT_MC_DRAWS} random draws (p not exact; unit_exact_p_min >= 1 / {EXACT_MC_DRAWS + 1}). " + UNIT_NOTE
+        + "; they do not enter the conclusion rule",
         "share_direction_agrees: the primary effect sign of the significant methods (all tested methods when none "
         f"is significant) equals the sign of the share change (share_check.tsv); share_change_lt_1.5x: the share "
         f"changed by less than {SHARE_SMALL_FOLD}-fold. " + SHARE_NOTE,
         "rarefied_support: per significant method (all tested when none), share of rarefied fits with q < alpha "
-        "(sig) and with the primary direction (dir); not_assessed without --rarefy-depth"])
+        "(sig) and with the primary direction (dir); not_assessed without --rarefy-depth, or (reason) when the "
+        "reference level or the term's level kept fewer than 2 samples at the depth (the contrast is pinned to the "
+        f"primary reference level {ref})"])
+    left_out_fit = [x for x in samples if x not in set(cohort)]
+    cohort_note = (f"computed on the {len(cohort)} samples the fits keep (no missing value in "
+                   f"{', '.join(model_vars)}); left out: {', '.join(left_out_fit) or 'none'}; reference level {ref}")
     made_extra = ["share_check.tsv", "sample_shares.tsv"]
     write_tsv(stage / "share_check.tsv", share_tab, [
-        "one row per feature x term; " + SHARE_NOTE,
+        "one row per feature x term; " + SHARE_NOTE, cohort_note,
         f"share_log2fc = log2 share change, condition vs reference ({ref}); basis in share_basis; "
         f"share_change_lt_1.5x = |share change| < {SHARE_SMALL_FOLD}-fold",
         "share_direction_agrees_<method> = sign of that method's primary effect equals the share direction (NA when "
         "either is missing or zero); share_direction_agrees uses the significant methods (all tested when none)"])
     write_tsv(stage / "sample_shares.tsv", shares.reset_index(), [
-        "feature x sample: count / sample total of the table" + (" (the --feature-subset)" if n_subset else "")])
+        "feature x sample: count / sample total of the table" + (" (the --feature-subset)" if n_subset else ""),
+        cohort_note])
     if len(unit_long):
         write_tsv(stage / "unit_level.tsv", unit_long, [
             f"per feature x term x unit ({args.unit}): replicates averaged as log10(CPM + {UNIT_PSEUDO_CPM:g}) and as "
@@ -1464,15 +1724,22 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
             "(paired); SUMMARY rows: unit_effect_median (paired: median of the unit effects; unpaired: difference of "
             "the condition means of the unit means), units_same_direction = units on the side of the mean unit "
             "effect / units", "unit_exact_p: exact two-sided sign-flip (paired) or label-permutation (unpaired) test "
-            "over units; unit_exact_p_min = the smallest p the test can reach with these units; unit_t / unit_t_p: "
-            "paired t (paired) or Welch t (unpaired) on the unit means, descriptive", UNIT_NOTE])
+            "over units (unit_p_method exact: every pattern enumerated; monte_carlo: more than "
+            f"{EXACT_ENUM_MAX} patterns, {EXACT_MC_DRAWS} random draws, p = (1 + k) / (1 + draws)); unit_exact_p_min "
+            "= the smallest p the test can reach with these units (Monte Carlo: at least 1 / (draws + 1)); unit_t / "
+            "unit_t_p: paired t (paired) or Welch t (unpaired) on the unit means, descriptive; units without a "
+            "finite mean (e.g. no reads of the table) are left out of n_units, the t, its df and the exact test",
+            cohort_note, UNIT_NOTE])
         made_extra.append("unit_level.tsv")
     if rarefied is not None:
         write_tsv(stage / "rarefied_stability.tsv", rarefied, [
             f"primary analysis refitted on {rare_record['seeds']} tables rarefied without replacement to "
-            f"{rare_record['depth']} reads of the tested features per sample (counts rounded first; "
-            f"{rare_record['seed_rule']})",
+            f"{rare_record['depth']} reads of the tested features per sample (counts integerized first, sample "
+            f"totals preserved: {rare_record['integerization']}; {rare_record['seed_rule']})",
             "left-out samples (fewer reads than the depth): " + (", ".join(rare_record["dropped_samples"]) or "none"),
+            f"every rarefied fit uses the primary reference level {ref}; levels left with fewer than 2 samples are "
+            "dropped from the rarefied fits and their terms are not assessed (NaN, reason in rare_not_assessed): "
+            + ("; ".join(f"{t}: {w}" for t, w in rare_record["not_assessed_terms"].items()) or "none"),
             f"rare_significance_stability = share of rarefied fits with q < {alpha}; rare_direction_stability = share "
             f"with the primary's sign; {NOT_TESTED_NOTE}",
             "rarefied tables subsample the same samples: they show whether a call survives equal depth, they are "
@@ -1496,8 +1763,10 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
               "taxa_table": inp.taxa_record or None,
               "versions": versions, "features_tested": len(selected), "samples": len(samples),
               "fits": status[["method", "analysis", "status"]].to_dict("records"),
-              "feature_subset": n_subset, "rarefaction": rare_record,
-              "unit_level": {t: {k: v for k, v in i.items() if k in ("design", "n_units", "p_min", "test")}
+              "feature_subset": n_subset, "rarefaction": rare_record, "reference_level": ref,
+              "fitted_samples": cohort, "model_variables": model_vars,
+              "unit_level": {t: {k: v for k, v in i.items() if k in ("design", "n_units", "p_min", "test",
+                                                                      "monte_carlo")}
                              for t, i in unit_info.items()}}
     extra = {"unit_info": unit_info, "unit_long": unit_long, "share": share_tab, "rare": rare_record, "ref": ref}
     (stage / "robustness_report.md").write_text(
@@ -1684,8 +1953,9 @@ def _unit_section(args, summary, extra) -> list:
             out.append(f"- {term}: not computed (design by {args.unit} is {i.get('design')}: an exact unit-level "
                        "test needs every unit to carry both conditions, or every unit one condition)")
             continue
+        kind = "Monte Carlo" if i.get("monte_carlo") else "exact"
         out.append(f"- {term}: {i['design']} design, {i['n_units']} units, {i['test']}; "
-                   f"minimum attainable exact p = {_fmt(i['p_min'])}. With {i['n_units']} units no unit-level test "
+                   f"minimum attainable {kind} p = {_fmt(i['p_min'])}. With {i['n_units']} units no unit-level test "
                    f"can give a smaller p, whatever the replicate-level q values say.")
     out.append("")
     if len(ul):
@@ -1694,7 +1964,8 @@ def _unit_section(args, summary, extra) -> list:
         tab = pd.DataFrame([{"feature": s["label"], "term": s["term"], "methods significant": s["n_methods_significant"],
                              "units same direction": s["units_same_direction"],
                              "unit effect (log10 CPM)": _fmt(s["unit_effect_median"]),
-                             "unit exact p": _fmt(s["unit_exact_p"]),
+                             "unit permutation p": _fmt(s["unit_exact_p"]),
+                             "p method": str(s["unit_p_method"]).replace("_", " "),
                              "unit t p (descriptive)": _fmt(tp.get((s["feature_id"], s["term"])))}
                             for _, s in sig.iterrows()])
         out += ["Features significant in at least one method (replicate level), at the unit level:", "",
@@ -1731,9 +2002,12 @@ def _rare_section(args, summary, extra) -> list:
                         for _, s in sig.iterrows()])
     return ["## Rarefied (equal-depth) fits", "",
             f"The primary analysis was refitted on {r['seeds']} tables rarefied without replacement to {r['depth']} "
-            "reads of the tested features per sample (counts rounded first). Left-out samples: "
-            f"{', '.join(r['dropped_samples']) or 'none'}. Rarefied tables subsample the same samples; they are not "
-            "replicates. sig = share of rarefied fits with q < alpha, dir = share with the primary direction.", "",
+            "reads of the tested features per sample (counts integerized first with the sample totals preserved), "
+            f"with the primary reference level {extra.get('ref')}. Left-out samples: "
+            f"{', '.join(r['dropped_samples']) or 'none'}. Not assessed: "
+            f"{'; '.join(f'{t} ({w})' for t, w in r['not_assessed_terms'].items()) or 'none'}. Rarefied tables "
+            "subsample the same samples; they are not replicates. sig = share of rarefied fits with q < alpha, dir = "
+            "share with the primary direction.", "",
             _md_table(tab)]
 
 
