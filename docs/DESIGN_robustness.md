@@ -175,6 +175,44 @@ rule (a recorded user decision); they are separate columns and report sections.
 `da-resolutions --run 97=DIR --run 98=DIR --run 99=DIR` → `multi_resolution_robustness.tsv`: per parent feature,
 significance and direction at each resolution, consistent or not.
 
+## 4. `da-robustness --taxa-table` (the full taxa table, 2026-11-30)
+
+**Gap.** The chain above (`panel-quant --ambiguous em` → `em-uncertainty` → `da-robustness --em-uncertainty`)
+quantifies only the reads given to `panel-quant`, which are the reads the classifier did not assign. For OSD18 RNA
+tobamovirus the classifier assigned 11.16 M reads, and the robustness run quantified the 66,764 (0.6 %) left
+unassigned. Its conclusions describe that remainder, not the organism. `taxa-table --per-read --assign em
+--imputations M --merge-panel Q --panel-taxonomy T` already builds the table over all reads (classified + panel,
+panel features collapsed into their taxon rows).
+
+**What the taxa-table EM provides compared with what da-robustness needs**
+
+| da-robustness input | em-uncertainty folder | taxa-table folder (`merged/`, or the unmerged `--assign em` folder) |
+|---|---|---|
+| primary (EM expected counts) | `em_expected_counts.tsv` | `counts.tsv` |
+| unique-only table | `unique_counts.tsv` | unmerged: `unique_counts.tsv`. merged: **new**, written by the merge when the taxa side has `unique_counts.tsv` and the panel-quant folder seals `equivalence_classes.tsv` + `unique_counts.tsv`: taxa unique reads + panel fragments whose candidates all map to the row (`--ambiguous em`; a decoy or a feature of another row breaks it), or the collapsed panel counts (ledger policy, where counts are unique by construction). The two sides hold disjoint reads, so the sum is exact |
+| realizations (posterior draws) | `realizations/counts_NNN.tsv` | `imputations/counts_NNN.tsv` (`em.imputations`; taxa stream 1, panel stream 2, merged per imputation) |
+| read-bootstrap tables | `bootstrap/counts_NNN.tsv` | **none** |
+| assignment confidence | `viral_unique_read_support.tsv` | derived in da-robustness: `uncertainty.classify` on unique_total and em_total summed over the analysed samples, CV undefined, `identity_class` from features.tsv. This is the em-uncertainty rule, so the result is at most `moderate` (`high` needs a bootstrap CV ≤ 0.2). Written to `assignment_support.tsv` |
+| bootstrap abundance CV | `em_bootstrap_abundance.tsv` | **none**, so `abundance_stability` is `not_assessed` |
+| normalized abundance | `normalized_abundance.tsv` | from the primary table (per million of the table's column sum), as for `--counts` |
+| features | `--features` | the folder's `features.tsv` (`--features` is refused) |
+
+**Why there is no bootstrap.** A pair-preserving read bootstrap of the whole sample would need, per sample, the
+taxa side's candidate classes (token tuples, including the dropped / unresolved / unknown tokens), the reads
+dropped whole for the panel lineage, the unclassified + below-threshold count, the panel's classes for exactly
+those reads, and the collapse plan. Each replicate would draw one multinomial over all of them, refit both EMs and
+then merge and collapse. `build_table_from_per_read` holds the taxa classes only in memory (`rep.em["classes"]`)
+and writes none of them, and the merged manifest does not record which panel-quant folder it used. A
+`taxa-uncertainty` step therefore needs `taxa-table` to write its own `equivalence_classes.tsv` and the merge to
+record its panel folder. That is the follow-up. Until then the bootstrap stabilities are NaN, i.e. not assessed.
+The conclusion rule is unchanged (not assessed = not met), so **no feature of a `--taxa-table` run can be
+`high_confidence`**. The report and the `unmet_conditions` column say this. The rule is not weakened for this mode.
+
+**Interface.** `--taxa-table DIR` is mutually exclusive with `--em-uncertainty` and `--counts`. The folder must
+carry a manifest whose step is `taxa-table` or `taxa-table --merge-panel`, and every file read is copied privately
+and checked against that manifest, so a changed table is refused. The run records `taxa_table` (folder, step,
+imputations, reads scope, unique table present) in its `MANIFEST.json`.
+
 ## Reproducibility
 
 Every new folder is sealed with `MANIFEST.json` (parameters, seeds, input checksums, Python package versions,
