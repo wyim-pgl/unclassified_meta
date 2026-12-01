@@ -1315,17 +1315,22 @@ the within-plant difference (or, when each plant has one condition, the differen
 plant means) and runs an exact sign-flip (paired) or label-permutation (unpaired) test over plants. With 3 plants
 in a paired design that test cannot go below p = 0.25 (2 of 2³ sign patterns); the report section *Unit-level
 evidence* prints this minimum and calls the replicate-level p-values descriptive. `robustness_summary.tsv` gains
-`unit_effect_median`, `units_same_direction` (`k/n`), `unit_exact_p` and `unit_exact_p_min`; the
-`high_confidence` rule is unchanged. `share_check.tsv` (always written) compares each method's effect sign with
+`unit_effect_median`, `units_same_direction` (`k/n`), `unit_exact_p`, `unit_exact_p_min` and `unit_p_method`
+(`exact`, or `monte_carlo` above 2^16 patterns, whose minimum is at least 1/20001); the `high_confidence` rule is
+unchanged. The unit and share checks use the samples the fits keep (no missing model variable) and the same
+reference level as every fit: give `--reference-level` when the group labels are text whose order depends on the
+locale (e.g. `control`, `Treated`, `beta`); numeric labels are ordered numerically, as R does. `share_check.tsv` (always written) compares each method's effect sign with
 the change of the feature's share of the table (count / sample total; `sample_shares.tsv`): when one condition
 carries far more reads of the table (e.g. more bacterial reads per host read), compositional methods with
 pseudo-counts can call a genus *up* although its share fell. Such calls are listed under *Share direction check*
 ("call likely driven by total load / depth"); `share_change_lt_1.5x` flags small share changes.
 `--feature-subset bacteria.txt` (one `feature_id` per line) restricts the table first, so the subset total is the
-share denominator. `--rarefy-depth N --rarefy-seeds 20` refits the primary analysis on tables rarefied without
-replacement to N reads per sample (samples below N are left out with a warning) and writes
-`rarefied_stability.tsv` and the summary column `rarefied_support` (share of seeds significant, direction
-stability per method).
+share denominator (a list inside a folder this program sealed must match its manifest). `--rarefy-depth N
+--rarefy-seeds 20` refits the primary analysis on tables rarefied without replacement to N reads per sample (EM
+counts are made integer per sample with the total preserved; samples below N are left out with a warning) and
+writes `rarefied_stability.tsv` and the summary column `rarefied_support` (share of seeds significant, direction
+stability per method; `not_assessed` for a term whose reference or tested level keeps fewer than 2 samples, since
+the contrast is pinned to the primary reference level).
 
 ```bash
 unclassified-meta da-robustness --em-uncertainty unc98 --features quant98/features.tsv --metadata meta.tsv \
