@@ -23,7 +23,7 @@ from .runner import StepError, setup_logging
 _NOT_INPUTS = {"cmd", "outdir", "group", "formula", "reference_level", "rand_formula", "p_adjust", "categories",
                "suffix", "rank", "namespace", "drop_lineage", "panel_lineage", "report_format", "preset",
                "reads_scope", "prefix", "classifier", "n_reads", "mode", "subsample", "only", "feature", "lane",
-               "markers", "min_marker_reads", "quantile", "k", "min_markers"}
+               "markers", "min_marker_reads", "quantile", "k", "min_markers", "poisson_level", "max_rate"}
 
 
 def _samples(args):
@@ -327,15 +327,24 @@ def build_parser() -> argparse.ArgumentParser:
     bf.add_argument("--group", required=True, help="metadata column that holds the groups")
     bf.add_argument("--lane", help="metadata column naming the sequencing lane (default: every sample on one lane)")
     bf.add_argument("--markers", type=int, default=50,
-                    help="number of taxa with the most reads in total used as markers (default 50)")
+                    help="number of taxa with the most reads on a lane used as that lane's markers (default 50)")
     bf.add_argument("--min-marker-reads", type=float, default=100_000,
-                    help="a marker needs at least this many reads over all samples (default 100000), so that one "
-                         "read is a small rate")
+                    help="a marker needs at least this many reads on the lane, and is used in a sample only when "
+                         "the other samples of its lane hold at least this many (default 100000), so that a leak "
+                         "is expected to leave a read")
     bf.add_argument("--quantile", type=float, default=0.10,
-                    help="quantile of the markers' implied rates taken as the sample's leak rate (default 0.10)")
+                    help="quantile of the exposed markers' (count + 0.5) / pooled_other, zeros included, taken as "
+                         "the sample's leak rate (default 0.10; strictly between 0 and 1)")
     bf.add_argument("--min-markers", type=int, default=3,
-                    help="markers with reads a sample needs for a rate (default 3)")
-    bf.add_argument("--k", type=float, default=3.0, help="floor = k x rate x reads in the other samples (default 3)")
+                    help="exposed markers a sample needs for a rate (default 3)")
+    bf.add_argument("--k", type=float, default=3.0,
+                    help="floor = max(k x lambda, Poisson quantile of lambda), lambda = rate x reads in the other "
+                         "samples (default 3)")
+    bf.add_argument("--poisson-level", type=float, default=0.999,
+                    help="level of the Poisson upper quantile of the expected leak in the floor (default 0.999)")
+    bf.add_argument("--max-rate", type=float, default=0.05,
+                    help="a marker quantile above this is a rate of real reads, not leakage: the sample is left "
+                         "unassessed (default 0.05)")
     bf.add_argument("--absent-markers", metavar="TSV",
                     help="TSV with columns feature_id and sample: pairs known to be absent; the rate of a sample "
                          "with such pairs is estimated from them directly")
@@ -557,10 +566,13 @@ def _dispatch(args, stack) -> int:
                   f"{outdir / 'detection_by_sample.tsv'})")
         elif args.cmd == "bleed-floor":
             from . import bleed
+            bleed.check_options(args.markers, args.min_marker_reads, args.quantile, args.k, args.min_markers,
+                                args.poisson_level, args.max_rate)          # before anything is written
             outdir = _guard(stack, "bleed-floor", args.outdir, _inputs(args))
             setup_logging(outdir / "bleed-floor.log")
             out = bleed.run(args.counts, args.metadata, args.group, outdir, args.lane, args.markers,
-                            args.min_marker_reads, args.quantile, args.k, args.min_markers, args.absent_markers)
+                            args.min_marker_reads, args.quantile, args.k, args.min_markers, args.absent_markers,
+                            args.poisson_level, args.max_rate)
             print(f"bleed-floor: {out} (rates: {outdir / 'bleed_rates.tsv'}, cells: {outdir / 'bleed_flags.tsv'})")
         elif args.cmd == "panel-taxonomy":
             from . import panel_taxonomy as ptx
