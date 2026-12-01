@@ -31,6 +31,10 @@ from (em_expected or lca), as evidence only; no count and no structural-zero col
                            (bleed-aware zero while struc_zero_<source> is False)
   detection_summary.tsv    struc_zero_levels_bleed_aware
 
+A feature of the other source that the bleed-floor table does not hold has no floor (empty bleed_floor): its
+bleed_flag is zero, since its count in the source the floor was made from is 0. The bleed-floor MANIFEST.json is
+read once; the flags are verified against those bytes and their sha256 is the one sealed in the record.
+
 `level` holds the values of the metadata column given with --group. Columns in [] are written only when their
 source exists (--lca given; imputations sealed in the EM folder).
 
@@ -336,7 +340,7 @@ def run(em_dir: str | Path, metadata: str | Path, group: str, outdir: str | Path
                              "metadata": manifest.sha256(metadata)}}
     if bleed is not None:       # only with the option, so a record without it is unchanged
         rec["bleed_floor"] = {"dir": str(Path(bleed_dir).resolve()), "source": bleed["source"],
-                              "manifest_sha256": manifest.sha256(Path(bleed_dir) / manifest.NAME)}
+                              "manifest_sha256": bleed["manifest_sha256"]}   # the bytes the flags were verified by
     manifest.seal(outdir, list(OUTPUTS), rec)
     log.info("detection: %d features x %d levels -> %s", len(summary), len(levels), outdir)
     return outdir / "detection_summary.tsv"

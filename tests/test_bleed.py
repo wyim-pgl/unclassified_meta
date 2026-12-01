@@ -254,3 +254,287 @@ def test_bleed_floor_refuses_an_unsealed_count_table(tmp_path):
     # Act / Assert
     with pytest.raises(manifest.ManifestError):
         bleed.run(loose / "counts.tsv", metadata(tmp_path), "condition", tmp_path / "bleed")
+
+
+# ---------------------------------------------------------------- estimator (#4), lanes and options (#5)
+
+def lane_meta(samples, lanes=None) -> pd.DataFrame:
+    """The metadata frame bleed.estimate takes: sample, level, lane."""
+    return pd.DataFrame({"sample": list(samples), "level": ["g"] * len(samples),
+                         "lane": lanes or ["all"] * len(samples)})
+
+
+def table(rows: dict, samples) -> pd.DataFrame:
+    df = pd.DataFrame(rows, index=list(samples)).T.astype(float)
+    df.index.name = "feature_id"
+    return df
+
+
+def alone_metadata(tmp_path) -> Path:
+    """d3 is the only library of lane B; the other five share lane A."""
+    meta = tmp_path / "meta_alone.tsv"
+    meta.write_text("sample\tcondition\trun\n" + "".join(
+        f"{s}\t{'healthy' if s in HEALTHY else 'diseased'}\t{'B' if s == 'd3' else 'A'}\n" for s in SAMPLES))
+    return meta
+
+
+def test_absent_markers_with_zero_reads_keep_the_rate_low_so_truly_present_markers_are_above_the_floor():
+    # Arrange: in s, 7 well-exposed markers are absent (0 reads) and 3 are truly present at an implied rate of 0.2
+    rows = {f"absent{i}": [0, 1_000_000] for i in range(7)}
+    rows.update({f"present{i}": [200_000, 1_000_000] for i in range(3)})
+    counts = table(rows, ["s", "donor"])
+    meta = lane_meta(["s", "donor"])
+
+    # Act
+    est = bleed.estimate(counts, meta, n_markers=50, min_marker_reads=100_000, quantile=0.10, min_markers=3)
+    ft = bleed.flags(est, counts, meta, k=3.0)
+
+    # Assert
+    s = est["rates"].set_index("sample").loc["s"]
+    assert s["method"] == "marker_quantile" and s["n_markers"] == 10 and s["n_zero_markers"] == 7
+    assert s["rate"] < 1e-5                                          # the zeros count: not 0.2
+    cells = ft[(ft["sample"] == "s") & ft["feature_id"].str.startswith("present")]
+    assert (cells["flag"] == "above_bleed_floor").all()
+
+
+def test_sub_read_em_fractions_do_not_move_the_rate():
+    # Arrange: the same table with the absent cells at 0 and at an EM fraction of a read (0.002)
+    rng = np.random.default_rng(3)
+    samples = [f"s{i}" for i in range(6)]
+    rows = {}
+    for i in range(12):
+        own = [0.0] * 6
+        own[i % 6] = 300_000.0
+        rows[f"m{i:02d}"] = [v if v else float(rng.poisson(150)) for v in own]
+    for i in range(6):
+        own = [0.0] * 6
+        own[i] = 400_000.0
+        rows[f"z{i}"] = own                                          # absent elsewhere, no leaked read
+    whole = table(rows, samples)
+    frac = whole.where(whole != 0, 0.002)
+    meta = lane_meta(samples)
+
+    # Act
+    a = bleed.estimate(whole, meta, n_markers=50, min_marker_reads=100_000)
+    b = bleed.estimate(frac, meta, n_markers=50, min_marker_reads=100_000)
+
+    # Assert
+    pd.testing.assert_series_equal(a["rates"]["rate"], b["rates"]["rate"])
+    fr = b["markers"][b["markers"]["count"] == 0.002]
+    assert len(fr) > 0 and (fr["rate_count"] == 0).all()
+
+
+def test_unique_counts_of_an_em_folder_give_the_rate_and_the_floor_applies_to_the_expected_counts(tmp_path):
+    # Arrange: expected counts carry 0.3 of a shared read in every cell; the unique counts are whole reads
+    counts = bleed_counts()
+    em = counts.astype(float) + 0.3
+    folder = tmp_path / "em"
+    manifest.begin(folder, "taxa-table")
+    em.reset_index().to_csv(folder / "counts.tsv", sep="\t", index=False)
+    counts.reset_index().to_csv(folder / "unique_counts.tsv", sep="\t", index=False)
+    manifest.seal(folder, ["counts.tsv", "unique_counts.tsv"], {"step": "taxa-table", "assignment": "em",
+                                                                "rank": "S", "namespace": "t", "imputations": 0})
+
+    # Act
+    out = run_bleed(tmp_path, folder, metadata(tmp_path))
+
+    # Assert
+    rates = da.read_results(out / "bleed_rates.tsv")
+    assert (rates["rate_counts"] == "unique_counts").all()
+    assert ((rates["rate"] > LEAK / 2) & (rates["rate"] < LEAK * 2)).all()
+    flags = da.read_results(out / "bleed_flags.tsv").set_index(["feature_id", "sample"])
+    assert flags.loc[("virus", "d1"), "count"] == pytest.approx(counts.loc["virus", "d1"] + 0.3)
+    markers = da.read_results(out / "bleed_markers.tsv").set_index(["feature_id", "sample"])
+    assert markers.loc[("virus", "d1"), "rate_count"] == counts.loc["virus", "d1"]
+
+
+def test_the_poisson_floor_flags_a_one_or_two_read_leak_when_the_expected_leak_is_0_3_reads():
+    # Arrange: rate 1e-6 and 300000 reads in the other library: lambda = 0.3, k x lambda = 0.9
+    counts = table({"one": [1, 300_000], "two": [2, 300_000], "four": [4, 300_000]}, ["s", "donor"])
+    meta = lane_meta(["s", "donor"])
+    x = counts.to_numpy()
+    est = {"x": x, "pooled_other": bleed.pooled_other(x, meta["lane"].to_numpy()),
+           "rates": pd.DataFrame({"sample": ["s", "donor"], "rate": [1e-6, np.nan]})}
+
+    # Act
+    ft = bleed.flags(est, counts, meta, k=3.0, level=0.999).set_index(["feature_id", "sample"])
+
+    # Assert
+    assert ft.loc[("one", "s"), "expected_leak"] == pytest.approx(0.3)
+    assert ft.loc[("one", "s"), "floor"] == 3                       # Poisson(0.3) 0.999 quantile
+    assert ft.loc[("one", "s"), "flag"] == "below_bleed_floor"
+    assert ft.loc[("two", "s"), "flag"] == "below_bleed_floor"
+    assert ft.loc[("four", "s"), "flag"] == "above_bleed_floor"
+    assert ft.loc[("one", "s"), "tail_p"] == pytest.approx(1 - np.exp(-0.3))
+    assert ft.loc[("two", "s"), "tail_p"] == pytest.approx(1 - np.exp(-0.3) * 1.3)
+    assert ft.loc[("one", "donor"), "flag"] == "no_rate" and np.isnan(ft.loc[("one", "donor"), "tail_p"])
+
+
+def test_a_library_alone_on_its_lane_has_floor_zero_so_its_reads_are_above_the_floor(tmp_path):
+    # Arrange
+    folder = sealed_counts(tmp_path, bleed_counts())
+
+    # Act
+    out = run_bleed(tmp_path, folder, alone_metadata(tmp_path), "--lane", "run")
+
+    # Assert
+    flags = da.read_results(out / "bleed_flags.tsv")
+    alone = flags[(flags["sample"] == "d3") & (flags["count"] > 0)]
+    assert len(alone) > 0 and (alone["floor"] == 0).all() and (alone["flag"] == "above_bleed_floor").all()
+    rates = da.read_results(out / "bleed_rates.tsv").set_index("sample")
+    assert rates.loc["d3", "method"] == "unassessed"
+
+
+def test_markers_are_chosen_within_each_lane(tmp_path):
+    # Arrange: lane A markers are much larger than lane B markers, and each set exists only in its own lane
+    rng = np.random.default_rng(11)
+    lane_a, lane_b = ["h1", "h2", "h3"], ["d1", "d2", "d3"]
+    rows = {}
+    for prefix, members, size in (("A", lane_a, 2_000_000), ("B", lane_b, 300_000)):
+        for i in range(12):
+            vals = dict.fromkeys(SAMPLES, 0)
+            for j, s in enumerate(members):
+                vals[s] = size if j == i % 3 else int(rng.poisson(LEAK * size))
+            rows[f"{prefix}{i:02d}"] = [vals[s] for s in SAMPLES]
+    folder = sealed_counts(tmp_path, table(rows, SAMPLES).astype(int))
+    meta = tmp_path / "meta_lanes.tsv"
+    meta.write_text("sample\tcondition\trun\n" + "".join(
+        f"{s}\t{'healthy' if s in HEALTHY else 'diseased'}\t{'A' if s in lane_a else 'B'}\n" for s in SAMPLES))
+
+    # Act
+    out = run_bleed(tmp_path, folder, meta, "--lane", "run", "--markers", "12")
+
+    # Assert
+    rates = da.read_results(out / "bleed_rates.tsv").set_index("sample")
+    assert (rates["method"] == "marker_quantile").all()
+    assert ((rates["rate"] > LEAK / 3) & (rates["rate"] < LEAK * 3)).all()
+    markers = da.read_results(out / "bleed_markers.tsv")
+    assert set(markers.loc[markers["sample"] == "d1", "feature_id"].str[0]) == {"B"}
+
+
+@pytest.mark.parametrize("option, value", [("--markers", "0"), ("--markers", "-3"), ("--min-markers", "0"),
+                                           ("--min-marker-reads", "-1"), ("--quantile", "0"), ("--quantile", "1"),
+                                           ("--k", "0"), ("--poisson-level", "1"), ("--max-rate", "0")])
+def test_bleed_floor_refuses_an_option_out_of_range_before_writing(tmp_path, capsys, option, value):
+    # Arrange
+    folder = sealed_counts(tmp_path, bleed_counts())
+    out = tmp_path / "bleed_bad"
+
+    # Act
+    rc = main(["bleed-floor", "--counts", str(folder / "counts.tsv"), "--metadata", str(metadata(tmp_path)),
+               "--group", "condition", option, value, "-o", str(out)])
+
+    # Assert
+    assert rc == 1
+    assert option in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_a_library_with_too_few_exposed_markers_is_unassessed_and_its_reads_are_no_rate(tmp_path):
+    # Arrange
+    folder = sealed_counts(tmp_path, bleed_counts())
+
+    # Act
+    out = run_bleed(tmp_path, folder, metadata(tmp_path), "--min-markers", "40")
+
+    # Assert
+    rates = da.read_results(out / "bleed_rates.tsv")
+    assert (rates["method"] == "unassessed").all() and rates["rate"].isna().all()
+    flags = da.read_results(out / "bleed_flags.tsv")
+    assert set(flags.loc[flags["count"] > 0, "flag"]) == {"no_rate"}
+    group = da.read_results(out / "bleed_by_group.tsv").set_index(["feature_id", "level"])
+    assert pd.isna(group.loc[("virus", "diseased"), "structural_zero_bleed_aware"])
+
+
+def test_a_rate_above_max_rate_is_taken_as_real_reads_and_left_unassessed():
+    # Arrange: every marker is truly present in s
+    counts = table({f"m{i}": [500_000, 1_000_000] for i in range(5)}, ["s", "donor"])
+    meta = lane_meta(["s", "donor"])
+
+    # Act
+    est = bleed.estimate(counts, meta, min_marker_reads=100_000, max_rate=0.05)
+
+    # Assert
+    s = est["rates"].set_index("sample").loc["s"]
+    assert s["method"] == "unassessed" and np.isnan(s["rate"]) and s["n_markers"] == 5
+
+
+def test_known_absent_pairs_without_reads_in_other_libraries_are_warned_about(tmp_path, caplog):
+    # Arrange: d3 is alone on its lane, so its known-absent pair has no exposure
+    folder = sealed_counts(tmp_path, bleed_counts())
+    absent = tmp_path / "absent.tsv"
+    absent.write_text("feature_id\tsample\nvirus\td3\n")
+
+    # Act
+    with caplog.at_level("WARNING", logger="unclassified_meta"):
+        run_bleed(tmp_path, folder, alone_metadata(tmp_path), "--lane", "run", "--absent-markers", str(absent))
+
+    # Assert
+    assert any("absent" in r.getMessage() and "d3" in r.getMessage() for r in caplog.records)
+
+
+# ---------------------------------------------------------------- detection --bleed-floor (#9, #10)
+
+def test_detection_seals_the_digest_of_the_bleed_manifest_it_verified_the_flags_against(tmp_path, monkeypatch):
+    # Arrange: the bleed manifest is replaced right after detection has read and verified it
+    from unclassified_meta import detection
+    counts = bleed_counts()
+    em = sealed_em(tmp_path, counts)
+    meta = metadata(tmp_path)
+    out = run_bleed(tmp_path, em, meta)
+    used = manifest.sha256(out / manifest.NAME)
+    real_load = bleed.load
+
+    def load_then_rerun(path):
+        b = real_load(path)
+        mf = out / manifest.NAME
+        mf.write_text(mf.read_text() + " ")                       # a concurrent rerun reseals the folder
+        return b
+
+    monkeypatch.setattr(bleed, "load", load_then_rerun)
+
+    # Act
+    detection.run(em, meta, "condition", tmp_path / "det", bleed_dir=out)
+
+    # Assert
+    rec = manifest.verify(tmp_path / "det")
+    assert manifest.sha256(out / manifest.NAME) != used
+    assert rec["bleed_floor"]["manifest_sha256"] == used
+
+
+def test_bleed_load_refuses_flags_that_differ_from_the_manifest_it_read(tmp_path):
+    # Arrange
+    out = run_bleed(tmp_path, sealed_counts(tmp_path, bleed_counts()), metadata(tmp_path))
+    f = out / "bleed_flags.tsv"
+    f.write_text(f.read_text() + "\n")
+
+    # Act / Assert
+    with pytest.raises(manifest.ManifestError):
+        bleed.load(out)
+
+
+def test_detection_with_a_bleed_floor_made_from_the_lca_table_and_features_missing_from_it(tmp_path):
+    # Arrange: the LCA table lacks `common` and holds `lca_only`, which the EM table lacks
+    counts = bleed_counts()
+    em = sealed_em(tmp_path, counts)
+    lca_counts = counts.drop(index="common")
+    lca_counts.loc["lca_only"] = [7, 0, 0, 0, 0, 0]
+    lca = sealed_counts(tmp_path, lca_counts, name="lca")
+    meta = metadata(tmp_path)
+    out = run_bleed(tmp_path, lca, meta)
+
+    # Act
+    rc = main(["detection", "--em", str(em), "--lca", str(lca), "--metadata", str(meta), "--group", "condition",
+               "--bleed-floor", str(out), "-o", str(tmp_path / "det")])
+
+    # Assert
+    assert rc == 0
+    rec = manifest.verify(tmp_path / "det")
+    assert rec["bleed_floor"]["source"] == "lca"
+    s = da.read_results(tmp_path / "det/detection_by_sample.tsv").set_index(["feature_id", "sample"])
+    assert s.loc[("virus", "d1"), "bleed_flag"] == "below_bleed_floor"
+    assert s.loc[("common", "d1"), "bleed_flag"] == "zero" and pd.isna(s.loc[("common", "d1"), "bleed_floor"])
+    assert s.loc[("lca_only", "h1"), "bleed_flag"] == "above_bleed_floor"   # nothing of it on the lane to leak
+    g = da.read_results(tmp_path / "det/detection_by_group.tsv").set_index(["feature_id", "level"])
+    assert g.loc[("virus", "diseased"), "lca_above_bleed_floor_samples"] == 0
+    assert bool(g.loc[("virus", "diseased"), "struc_zero_bleed_aware"])

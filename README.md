@@ -1197,24 +1197,47 @@ unclassified-meta detection --em taxa_S_em --metadata meta.tsv --group condition
 `--counts` is a sealed `counts.tsv` of `taxa-table` or `panel-quant` (verified against its manifest). For sample s,
 taxon t, with `pooled_other[s,t]` the reads of t in the other samples of the same lane (`--lane`; default one lane):
 
-- implied rate `r[s,t] = count[s,t] / pooled_other[s,t]`. For a taxon absent from s every read of it came from the
-  other libraries, so r is the leak rate; for a taxon truly present r is far larger.
-- markers: the `--markers` (50) taxa with the most reads in total, each with at least `--min-marker-reads` (100000)
-  reads so that one read is a small rate. The sample's rate is the `--quantile` (0.10) of r over the markers with
-  count > 0 (at least `--min-markers`, 3); the median is reported next to it.
+- model: the reads of t in s that leaked from the other libraries are Poisson with mean
+  `lambda[s,t] = rate[s] x pooled_other[s,t]`. For a taxon absent from s every read of it is leak; for a taxon truly
+  present the count is far larger.
+- rate counts: the rate is estimated from whole reads, the `unique_counts.tsv` sealed next to the `counts.tsv`
+  (`taxa-table --assign em`) when there is one, otherwise the counts with values below 1 set to 0, so that a
+  fraction of a shared EM read cannot pull the rate towards zero. The floor applies to `--counts` as written.
+- markers, per lane: the `--markers` (50) taxa with the most rate-count reads on the lane, each with at least
+  `--min-marker-reads` (100000) of them. In sample s a marker is *exposed* when the other samples of its lane hold
+  at least `--min-marker-reads` of its reads, so that a leak at a rate of 1 / 100000 or more leaves a read.
+- rate: the `--quantile` (0.10) of `(count + 0.5) / pooled_other` over the exposed markers, **zeros included**
+  (an exposed marker with no read is evidence of a low rate; leaving zeros out let truly present markers set the
+  rate). The median is reported next to it. A sample with fewer than `--min-markers` (3) exposed markers, or whose
+  quantile is above `--max-rate` (0.05, a rate of real reads rather than of leakage), is `unassessed`: no rate,
+  and its nonzero counts are `no_rate`.
 - `--absent-markers` (TSV `feature_id`, `sample`): pairs known to be absent. Such a sample's rate is
-  sum(count) / sum(pooled_other) over its pairs, which needs no quantile.
-- floor `= k x rate x pooled_other[s,t]` (`--k`, 3); a cell with 0 < count <= floor is `below_bleed_floor`.
+  sum(count) / sum(pooled_other) over its pairs, which needs no quantile. Pairs with pooled_other 0 carry no
+  information; they are left out with a warning.
+- floor `= max(k x lambda, Poisson upper quantile of lambda at --poisson-level)` (`--k` 3, level 0.999), and 0
+  where pooled_other is 0 (a library alone on its lane: nothing can leak into it, so every read is above the
+  floor). A cell with 0 < count <= floor is `below_bleed_floor`. `tail_p` is `P(X >= count | lambda)`.
 
-The low quantile is the leak rate only when at least that share of the markers is absent from the sample. When
-nearly every marker is truly present it is a rate of real reads, the floor is too high and too many cells are
-flagged: check `n_markers` and `bleed_markers.tsv`, and give `--absent-markers` when taxa are known to be absent.
+The Poisson quantile matters when the expected leak is below a few reads: at lambda 0.3, k x lambda is 0.9 but a
+leak leaves 1-2 reads in about 3.6 % of libraries; the 0.999 quantile (3 reads) keeps such cells below the floor.
+
+Assumptions: at least a share `--quantile` of the exposed markers is absent from the sample, and the leak rate is
+the same for every taxon of a sample. When the true rate is far below 1 / pooled_other the zeros put the estimate
+near 0.5 / pooled_other, an upper bound, which raises that sample's floor slightly. When nearly every marker is
+truly present the quantile is a rate of real reads: above `--max-rate` the sample is left unassessed; below it the
+floor is too high. Check `n_markers`, `n_zero_markers` and `bleed_markers.tsv`, and give `--absent-markers` when
+taxa are known to be absent.
+
+Changed output values (issues #4, #5): earlier versions left zero-count markers out of the quantile, chose markers
+on totals over all lanes, used floor = k x lambda, gave a library alone on its lane `no_rate`, and called a sample
+without a rate `none`. Rates and floors of folders made by those versions differ; run `bleed-floor` again. No count
+and no ANCOM-BC2 input or structural-zero call is affected.
 
 | file | content |
 |---|---|
-| `bleed_rates.tsv` | sample, lane, method (`marker_quantile`, `absent_markers`, `none`), rate, quantile, n_markers, median_rate |
-| `bleed_markers.tsv` | sample, feature_id, label, count, pooled_other, implied_rate, used (count > 0) |
-| `bleed_flags.tsv` | feature_id, label, sample, level, lane, count, pooled_other, floor, flag (`zero`, `below_bleed_floor`, `above_bleed_floor`, `no_rate`) |
+| `bleed_rates.tsv` | sample, lane, method (`marker_quantile`, `absent_markers`, `unassessed`), rate, quantile, n_markers, n_zero_markers, median_rate, rate_counts (`unique_counts`, `counts`) |
+| `bleed_markers.tsv` | sample, feature_id, label, count, rate_count, pooled_other (of the rate counts), implied_rate ((rate_count + 0.5) / pooled_other), used (exposed) |
+| `bleed_flags.tsv` | feature_id, label, sample, level, lane, count, pooled_other, expected_leak (lambda), floor, tail_p, flag (`zero`, `below_bleed_floor`, `above_bleed_floor`, `no_rate`) |
 | `bleed_by_group.tsv` | per feature and level: n_samples, n_nonzero, n_above_floor, n_no_rate, `structural_zero_ancombc2_rule` (no nonzero sample), `structural_zero_bleed_aware` (no sample above its floor), `bleed_only_zero` (bleed-aware zero while ANCOM-BC2's rule sees presence) |
 
 The reverse of `bleed_only_zero` cannot occur (a level with only zeros has no sample above the floor). With
