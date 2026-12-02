@@ -1,44 +1,52 @@
-# ISSUE — em-imputation
+# ISSUE — unclassified_meta
 
-_최종 갱신: 2026-11-30. 작업 항목은 [TODO.md](TODO.md). 현재 상태는 [resume.md](resume.md)._
+_최종 갱신: 2026-12-02. 작업 항목은 [TODO.md](TODO.md), 현재 상태는 [resume.md](resume.md)._
 
 ## Blocker
-- 없음.
+- 없음 (`integrate` `3da9578` 푸시는 아래 `REPORT.md` 28행 수정 커밋 및 사용자 승인 대기).
 
-## In Progress
-1. **OSD18 robustness 확장 실행(TODO 2)** — 코드 `unclassified_meta_test/em_code_v3/` = `734c77e`. strain-evidence RNA 6328728·DNA 6328733 완료. 97/98/99 % 단계 첫 제출(6328729–31, 6328734–36)은 host genome 경로가 바뀌어 실패(Resolved 참고) → 2026-11-25 재제출: RNA 6331075–77 → final 6331078, DNA 6331079–81 → final 6331082(afterok). 로그 `OSD18/logs/rob_<T>_<P>_<id>.log`. 확인할 것: Tobamovirus·Ophiobolus가 `high_confidence`로 남는지.
+## In Progress / Awaiting Action
+1. **로컬 `integrate` (`3da9578`) 푸시 및 `REPORT.md` 28행 수정 (TODO 1–2)**
+   - `deff507`이 추가한 [docs/reports/osd18_caveats/REPORT.md](docs/reports/osd18_caveats/REPORT.md) 28행이 "SPAdes 300 bp 절단 기준 때문에 viroid 서열이 빠진다"는 식으로 남아 있음. 실제로는 *Opuntia viroid 2*(392 nt)가 기준을 통과했고 단백질 기반 주석 + panel reference 부재로 누락·오명명됨(후속 보고서 `followup_20261130/REPORT.md` 45행은 정상). 수정 시 `docs/reports/osd18_caveats/MANIFEST.json` sha256 정합성도 함께 확인 후 별도 커밋.
+   - `integrate` 푸시 시 `12575df`·`078556a`·`e067a27`의 `Fixes #N`으로 GitHub 이슈 `#1`–`#9`가 자동 종료됨.
+2. **Pronghorn `phyto_bact/10_rarefied` (Slurm `6334185`) 결과 수집 (TODO 3)**
+   - 깊이 차이 보정 rarefied bacterial DA(43개 run) 결과 미수집 (`s10_collect.py` 실행/수집 필요).
+3. **OSD18 robustness 및 bleed-floor 재실행 (TODO 4)**
+   - 기존 `rob/da98_res`(`6331075–82`)는 unclassified read만 포함(Tobamovirus의 ~0.6%)하며 `5c0b3d9`..`e067a27` 반영 전 결과임.
+   - Pronghorn `em_code`를 최신 `integrate`/`main`으로 동기화한 뒤 `da-robustness --taxa-table` + `bleed-floor`(`078556a` 출력 스키마 변경, `--absent-markers` 활용) + `detection --bleed-floor` 재실행 필요.
 
 ## To Go
-2d. **unclassified assembly 패널과 classified 배경의 중복·분할 점검** — 질문: unclassified 리드로 만든 패널 contig에 이미 분류된 생물이 들어가 리드 카운트가 틀어지는가.
-   - 확인된 것(OSD18 RNA): `panel-quant` reads_scope = unclassified(mode A), `merged/reconciliation.tsv` 18 샘플 모두 ok → 한 리드가 두 번 세어지지는 않음(분류 리드와 패널 리드는 서로 겹치지 않는 집합).
-   - 남은 위험: (1) 같은 생물이 배경 taxon 행과 `X-like` 패널 행으로 **나뉨** — EM 종 수준 collapse 결과 collapsed 40개(7.76 M 리드), above_rank 3개(41.3만 리드, 1개가 40.1만), no_taxid 39개(5.2만), dropped_lineage 12개(1.5만). 예: Citrus yellow vein-associated virus는 nr 행(4,180) 외에 YV920-like(9,038)·protein-only(1,189) 패널 행이 따로 남음. (2) 패널 contig의 taxon 판정이 틀리거나 chimeric contig면 다른 생물 행에 합쳐짐(collapse 7.76 M 리드의 대형 항목 확인 필요). (3) OSD18 LCA 표는 `--panel-taxonomy` 없이 병합되어 Rattail cactus necrosis virus 패널 행이 따로 남고 EM 표는 Tobamovirus muricaudae로 합쳐짐 → LCA vs EM 비교에 collapse 차이가 섞임.
-   - 2026-11-20: LCA 표를 `--panel-taxonomy`로 다시 병합(`taxa_{S,G}_lca_ptx`)해 v2 비교에 사용함(조건 통일 완료).
-   - 다음: above_rank·no_taxid 상위 특징과 대형 collapse 항목의 contig 판정(동일성·커버리지·chimera) 점검; 구조적 0 분석(2b)에 패널 행 포함. 출처: 이 세션(`RNA/taxa_S_em/merged/collapsed.tsv`, `quant*/provenance.json`).
-3a. **da --imputations가 fit을 순차 실행** — 종 수준 EM DA가 8.5–9시간(fit 10개 × 약 45분). fit 병렬화 검토.
-3c. **MI 결합 df가 매우 작음** — RNA 종 결합 특징의 df 중앙값 1.04(DNA 속 5.58). 완전데이터 df 복원값(ANCOM-BC2 특징별 dof)이 희소 특징에서 작은 것으로 보이나 확인하지 않음.
-4. **round-11 수정분 미검토** — Codex round 11은 "READY AFTER FIXES", 그 수정(링크된 imputations 폴더 거부, dropped_lineages 기록, round_preserving, 정수 추출)은 재검토 안 받음.
+- **GitHub `#10` — robustness / bleed-floor 저심각도 및 테스트 공백 (TODO 6)**:
+  - `--bootstrap-fits` 경고 조건화는 `e067a27`로 반영 완료.
+  - 남은 테스트 공백: `--taxa-table` + `--feature-subset`/`--rarefy-depth`, unpaired/mixed unit 설계 E2E, unequal-group `unit_exact_p_min`, Monte Carlo 분기, R vs Python group 정렬 E2E, 부분 untestable LOO, `bleed-floor`의 `no_rate`/min-markers/단일 lane/0-count absent markers/EM 소수 count, `--lca` 기반 bleed 폴더·누락 feature를 입력으로 받는 `detection --bleed-floor`.
+- **`taxa-uncertainty` 부재 (`docs/DESIGN_robustness.md` §4, TODO 5)**:
+  - `taxa-table`이 `equivalence_classes.tsv`를 저장하지 않고 `--merge-panel`이 `panel-quant` 폴더를 기록하지 않아 전체 테이블 pair-preserving read bootstrap이 없음. 현재 `--taxa-table`에서는 `abundance_stability = not_assessed`이며 어떤 feature도 `high_confidence`에 도달할 수 없음.
+- **Eli caveat 잔여 파이프라인 기능 검토 (TODO 7)**:
+  - `--host` 인간 T2T decoy 가이드/기본 지원 및 샘플별 사람 read 과다 경고 자동화(DNA S23, RNA 29/30).
+  - 비암호화 RNA(viroid/satellite)용 nucleotide BLASTN + 원형성 판정, `< 1 kb` contig 종 명명 제한 규칙.
+  - 관심 taxon(예: phytoplasma) 경쟁 참조 BLAST 재검증 단계.
+- **2d. unclassified assembly 패널과 classified 배경의 중복·분할 점검 (TODO 9)**:
+  - 확인된 것: `merged/reconciliation.tsv` 18 샘플 모두 ok(한 리드 이중 계수 없음), LCA 표 `--panel-taxonomy` 재병합(`taxa_{S,G}_lca_ptx`) 완료.
+  - 남은 위험: EM 종 수준 collapse 40개(7.76 M 리드), above_rank 3개(41.3만 리드), no_taxid 39개(5.2만), dropped_lineage 12개(1.5만); 같은 생물이 배경 row와 패널 row로 나뉘는 경우(예: CYVaV) 목록화 및 대형 collapse contig 판정·chimera 확인.
+- **3a. `da --imputations`가 fit을 순차 실행 (TODO 7)**: 종 수준 EM DA가 8.5–9시간(fit 10개 × 약 45분). fit 병렬화 검토.
+- **3c. MI 결합 df가 매우 작음 (TODO 9)**: RNA 종 결합 특징 df 중앙값 1.04(DNA 속 5.58). `combine_imputations` 복원 완전데이터 df와 ANCOM-BC2 특징별 dof 비교 필요.
+- **4. 코드 재검토 미완료 (TODO 9)**: round-11 수정분(링크 폴더 거부, `dropped_lineages`, `round_preserving`, 정수 추출)과 `5c0b3d9`..`e067a27` 전체 통합본의 Codex 재검토(round 12).
 
 ## Waiting
-6. **시뮬레이션 `runs/` 23 GB 보존 여부** — 잡 임시폴더에만 있어 잡 정리 시 사라짐. 요약·스크립트·결과표는 `docs/reports/simulation_em_mi_20261119/`에 보존됨.
-7. **MaAsLin 3 추가 여부와 prevalence "있음" 기준** — 2026-11-20 제안, 사용자 답 없음. 걸리는 점: EM 분수 배정이 prevalence를 부풀림, 식물 3개 설계에서 logistic 성분 검정력 거의 없음, 효과 척도가 다름. 상세 INTENTION.md.
+- **5. `integrate` → `origin/main` 푸시 승인** (및 `REPORT.md` L28 수정 커밋).
+- **6. 시뮬레이션 `runs/` 23 GB 보존 여부** — 잡 임시폴더(`/home/wyim/.claude/jobs/d4415b8c/tmp/sim/runs`)에만 있음. 요약·스크립트·결과표는 `docs/reports/simulation_em_mi_20261119/`에 보존됨.
+- **7. MaAsLin 3 추가 여부와 prevalence "있음" 기준** — 2026-11-20 제안, 사용자 답 없음. 상세 [INTENTION.md](INTENTION.md).
+- **8. LOO `#3` 보수적 규칙 유지 여부** — `e067a27`에서 엄격한 쪽(`zero_group_after_leaving_out` → `single_sample_driven`)으로 구현; 반대 방향 원하면 변경 필요.
+- **9. Pilot 데이터 병합·재시퀀싱 및 DB 구축 수치 확정 (TODO 8)** — NL4CGS 37–45 재시퀀싱 여부, 10·21·22 raw read 중복 제거 병합 착수, custom DB 통과 기준/decoy/3단계 reconciliation 결정.
+- **10. 저장소 잡파일 정책** — `.ignore` 미추적 유지, `docs/reports/osd18_caveats/followup_20261130/tables/dna_all_genus_matched_counts.tsv.gz`(2.6 MB) 보관 여부.
 
 ## Resolved
-- 2026-11-26: **새 EM 표와 이전 EM 표가 다름(구 3b)** — 원인은 EM 정지 규칙 변경(그룹당 0.5 nat → 1e-4 nat)이다. RNA 종 샘플별 최대 차이가 벤치마크 기준판 대 최적화판과 18개 모두 같다. 0.1 리드 넘게 바뀐 칸 687개 중 638개는 재시작해도 0.1 리드 안으로 같은 값이 나온다(이전 fit이 덜 수렴). 0.5 리드 넘게 바뀐 taxon 칸 43개는 모두 이 경우다. 49개 칸(taxon 34, 버전 간 변화 최대 0.325 리드)은 재시작마다 달라진다. 그중 20개는 같은 equivalence class에만 들어 있는 taxon 10쌍(정확히 평평한 방향, 두 버전 모두 균등 분할)이고, 29개는 거의 평평한 방향이다. EM 기대값 DA에만 유의한 RNA 종 7개 taxon은 0.1 리드 넘게 바뀐 칸이 없다. 행 수 차이는 imputation이 뽑은 값 0인 행 때문이고, 샘플 합 차이는 kept·dropped·unresolved ledger 사이 이동 때문이다. 상세 `docs/reports/em_table_diff_20261123/REPORT.md`(Pronghorn 잡 6328726).
-- 2026-11-25: **robustness 97/98/99 % 잡이 2–12초 만에 실패** — `panel-build`가 run에 기록된 host genome `/data/gpfs/assoc/pgl/Eli/OSD/kraken2/input/Ococh_genome/Ococh_noHighGC.fa`를 못 찾음. Eli가 `Eli/OSD/input/Ococh_noHighGC.fa`로 옮겼고 sha256(e8524c48…)은 기록과 같음. `rob_res.sbatch`에 `--host ococh=<새 경로>` 추가 후 재제출(In Progress 1). 원본 스크립트 `OSD18/logs/rob_res.sbatch.bak_20261125`.
-- 2026-11-23: **main 병합·푸시(구 Waiting 5)** — 사용자 승인. 문서 커밋 `734c77e` 후 main을 fast-forward, `main`·`em-imputation`을 origin에 푸시(둘 다 `734c77e`). 전체 테스트 366 passed(`7c6ae6d`, 2026-11-24, 29분).
-- 2026-11-20: **OSD18 실데이터 실행(구 In Progress #1)** — v2 실행 완료(resume.md, REPORT.md 'v2 실행 결과'). 이전 배치와 고친 코드 재결합 결과는 `OSD18/<T>/repool_fix/`.
-- 2026-11-20: **EM 분수 배정이 완전 분리를 깸(구 2b)** — 안전장치 적용 결과: RNA 종에서 EM 기대값에만 유의한 7개가 MI에서 모두 유의하지 않음; T. cacti는 imputation 8/10, CYVaV 3/10에서 구조적 0 → MI `incomplete`, p = 1.
-- 2026-11-20: **EM의 한 종 집중(구 2c)** — Sclerotinia nivalis는 EM 기대값에서만 유의, MI에서 유의하지 않음.
-- 2026-11-20: **시뮬레이션(구 2)** — 완료, `docs/reports/simulation_em_mi_20261119/`. 결과 요약은 resume.md.
-- 2026-11-20: **Barnard–Rubin 자유도(구 2e)** — 사용자 결정: 표준 공식(mice `barnard.rubin`) 유지, docstring 정정, FMI = 0에서도 같은 공식을 써서 불연속 제거(`em.rubin`). 일치하는 imputation도 ν_com(ν_com+1)/(ν_com+3) 사용. 테스트 `tests/test_em.py` 3개(수정 전 실패 확인). README에 보수성과 시뮬레이션 검정력(LCA 12 % → MI 5 %) 기록.
-- 2026-11-20: **구조적 0 안전장치** — ANCOM-BC2 규칙(count != 0)은 그대로 두고 문턱·값 변경 없음. `structural_zeros.tsv`에 그룹별 samples·present_samples·reads·max_count 열; `da --imputations --struc-zero`가 fit별 `imputations/structural_zeros_NNN.tsv`와 서술용 `mi_structural_zeros.tsv`(n_fits_absent, frac, inconsistent; p 값과 결합 안 함)를 봉인; `taxa-table --assign em`이 `unique_counts.tsv`(고유 리드, 정수) 봉인; 새 명령 `detection`(LCA·고유·EM 기대값·imputation 근거와 규칙 기반 interpretation). 테스트 `tests/test_struc_zero_em.py` 8개. 전체 테스트 246 통과 + DIAMOND 정지로 오류난 `test_panel_e2e.py` 9개 재실행 통과(255 전부 통과).
-- 2026-11-20: 전체 테스트가 12시간 정지 — 제3자 DIAMOND 2.1.10 `blastx` 교착(futex 대기, CPU 0 %; 상류 bbuchfink/diamond #943·#849와 같은 증상, 랩 위키 항목 없음). 해당 프로세스만 종료하고 영향받은 9개 테스트 재실행 통과. 재발 시 같은 조치.
-- 2026-11-19: **taxa-table EM이 느림**(RNA 종 수준 2시간 42분, LCA 5분) — 원인: (1) 접평면 gap ≤ 0.5 정지 규칙이 작은 몫의 target 하나 때문에 최대 147,634회 반복(로그우도는 1e-4 수준에서 이미 정지), (2) imputation의 SIR 시작(트리 재귀 256회/체인)과 Gibbs 배정(np.add.at, 체인·성분별 순차). 해결: 라그랑주 쌍대 인증(_dual_gap, 그룹당 1e-4 nat), 배치 Dirichlet-tree 추출, 모든 crossing 성분·M 체인 동시 진행, 클래스 단위 다항 추출. 18 샘플 EM 3,299→432 s, imputation 4,300→551 s; 기대값은 기준보다 최대우도에 더 가까움(+0.17–1.88 nat), imputation 분포 동등(M=200, 3 샘플). 보고서 docs/BENCHMARK_em.md.
-- 2026-11-20: **다중검정 보정을 BH로** — 사용자 결정. `da --p-adjust` 기본값을 holm → BH로 바꿈(CLI, `ancombc2.R`). 속 수준 재결합 BH 결과 `OSD18/RNA/repool_fix/mi_results_G_BH.tsv`: q<0.05 5개(Tobamovirus·Ampelomyces robust, Ophiobolus, Potexvirus·Carlavirus 0.04999). 저장된 fit의 diff_robust는 holm 기준이라 robust 판정은 보수적.
-- 2026-11-19: **MI 결합 감사(audit)** — 537f358의 판정은 W가 NA이거나 W 열이 없으면 p=1(검정 불가) fit을 유효로 보고 다시 검정해 유의하게 만들었다(합성 예: p 2e-9). 해결: W가 없으면 lfc/se로 판단, |W| ≤ 1e-12만 진짜 p=1, df는 집계된 fit에서만 복원, fit 2개 미만·계수 열 불일치는 거부, `status_`/`n_untestable_` 열 추가. 저장된 OSD18 RNA 속 fit 재결합은 기준(`repool_fix/mi_results_G.tsv`)과 4e-16 이내로 같음. 기준의 q는 **Holm**이다(BH 아님; BH면 q<0.05 5개). `fmi`는 λ다. 상세 `docs/MI_POOLING_AUDIT.md`, 테스트 `tests/test_mi_pooling.py`.
-- 2026-11-19: ccloop 런 `unclassified-meta-p257-20261118`(round 4에서 blocked)을 사용자 지시로 종료(`stop`, phase stopped). P257 목표는 이 worktree에서 수동으로 이어 진행됨. 기록 `~/.local/state/ccloop/unclassified-meta-p257-20261118/ccloop.md`.
-- 2026-11-19: **MI 결합이 ANCOM-BC2의 p=1(검정 불가)을 무시함** — ANCOM-BC2는 특징의 dof가 NA면 W가 커도 p=1을 준다(`.ancombc2_core`: `p_hat[is.na(p_hat)] = 1`). `combine_imputations`는 df를 복원하지 못하면 ∞로 두고 p를 다시 계산해, 각 fit에서 검정 불가였던 특징이 유의해졌다(OSD18 RNA 속 수준 q<0.05 70개; Aedoeadaptatus는 모든 fit p=1인데 MI q 9e-57). 해결: p ≥ 1이고 W가 0이 아닌 유한값인 fit은 실패로 처리(`da.py` `combine_imputations`), 회귀 테스트 `test_a_fit_ancombc2_could_not_test_stays_untested_after_pooling`. 재결합 결과 q<0.05 70 → 2(Tobamovirus robust, Ophiobolus).
-- 2026-11-19: EM 실데이터 비수렴(샘플 20, 10만 반복) — 원인: 수치 잡음 step, 평평한 방향, `dominated()` 반복 호출. 해결: 성분별 닫힌 해(Dirichlet tree), 지배 후보 제거, 인증된 likelihood gap(0.5 nat) 정지, projected SQUAREM. 샘플 20: 95초 수렴.
-- 2026-11-19: 이전 OSD18 배치가 큐에 남아 있었음 — `scancel -n a,b,...`(쉼표 목록)이 아무것도 취소하지 않음. ID로 취소해 해결.
-- 2026-11-19: centrifuger 단일 입력 옵션을 `-U`로 써서 실패 — 올바른 옵션은 `-u`.
-- 2026-11-19: 서브에이전트(Agent) 호출이 auto mode에서 거부 — context-mode 훅이 입력을 바꿈. 대신 `codex exec`로 위임.
+- 2026-12-01: **GitHub 이슈 `#1`–`#9` 로컬 수정 및 `integrate` (`3da9578`) 병합** — `#1` `resolve_reference`, `#2` rarefaction 기준 그룹 고정·정수화, `#3` LOO 엄격 규칙·`loo_n_untestable`, `#4`/`#5` `bleed-floor` 0-marker 포함·`unique_counts`·Poisson 상한·lane별 기준·`unassessed`, `#6` fitted cohort 단위/share 점검·`unit_p_method`, `#7` `merged_unique_counts` 허용 오차·비중단·groupby 속도, `#8` `--feature-subset` manifest 검증, `#9` `detection` manifest digest 선캡처. 로컬 전체 테스트 457 passed(17분 51초, 이전 세션 기록).
+- 2026-11-30: **파이프라인 4대 결함 수정 구현 (`5c0b3d9`, `0ae2764`, `02ea235`)** — `bleed-floor`, `da-robustness --taxa-table`, `--unit` 식물 단위 exact 검정·`share_check.tsv`·`--rarefy-depth`·`--feature-subset`.
+- 2026-11-30: **OSD18 caveat·주장 심층 검증 및 `followup_20261130` (`deff507`, Opus, `caveat_check`, `phyto_bact`)** — Tobamovirus 감소 확정, Umbra-like 기각, Phytoplasma 미검출(분모 착시), DNA 36개 속 DA 철회(깊이/CLR 착시), *Opuntia viroid 2*(392-nt 원형) 발견, `s09_composition.py`로 RNA `kreport` 누락 0→`NA` 복구, S23(19.05%)·RNA 29/30 사람 오염 및 host 제외 영향 검증, *Aureobasidium* 지지 vs *Paramecium* 297쌍 보류, 합성 대조 검증.
+- 2026-11-30: **Eli pilot NL4CGS / KYZMNB QC 완료** — NL4CGS 45 샘플(24·37–45 실패, 10·21 1/4 깊이) 및 KYZMNB 10/21/22 내 원본 read 39–54% 중복 확인.
+- 2026-11-26: **OSD18 robustness 확장 1차 완료 (구 In Progress 1, 잡 `6331075–82`)** — host 경로 변경 수정(`--host ococh=...`) 후 완료 및 요약됨(RNA 5 high_confidence = *Opuntia potexvirus A*, DNA 4 high_confidence). 단, unclassified 전용 한계로 Phase 2 재실행 대상.
+- 2026-11-24: **Centrifuger fork `plantgenomicslab/centrifuger` `v1.2.0-pgl.1` (`59b231f`, `f8f60e3`)** — Pronghorn 빌드, quant 테스트 17개·custom taxon 테스트 16개·doc check 통과, PR #114·lab wiki·website 문서 반영.
+- 2026-11-26: **새 EM 표와 이전 EM 표 차이 원인 확인(구 3b)** — EM 정지 규칙(0.5 → 1e-4 nat), `docs/reports/em_table_diff_20261123/REPORT.md`, 잡 6328726.
+- 2026-11-20–23: **OSD18 v2 실행·구조적 0 안전장치·Barnard–Rubin df(`4319f64`)·EM 속도 개선(`3a3c95e`)·BH 기본값(`06a4ecd`)·MI 결합 감사(`537f358`, `MI_POOLING_AUDIT.md`)·시뮬레이션(`simulation_em_mi_20261119`)·EM 수렴 개선** 모두 완료.
+- 운영 메모: Slurm `scancel`은 잡 ID로 취소; `centrifuger` 단일 입력 옵션은 `-u`; DIAMOND 2.1.10 `blastx` 교착 시 해당 프로세스만 종료 후 재실행.
