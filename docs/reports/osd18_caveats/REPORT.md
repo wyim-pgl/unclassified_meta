@@ -25,7 +25,7 @@ RNA 18개 모두에 동일하게 genus 수준 LCA를 적용한 count table(샘�
 ## Index와 assembly의 검출 범위
 
 - Eli의 **계획된 custom Centrifuger index**에는 fungi(진균), protists(원생생물), host capture(숙주 서열을 분류할 참조)가 빠져 있다. OSD18 v2가 실제 사용한 index는 DNA `cfr_core_nt_20251008`, RNA `cfr_nr_20260908`이다. 이 실행은 분류 후 Metazoa와 Viridiplantae를 count table에서 제외했다. 분류군 행을 제외해도 처음부터 분류되지 않거나 다른 곳에 배정된 숙주 read는 남을 수 있다. 계획된 index의 미검출로 해당 생물의 부재를 판단하거나, 그 한계를 다른 index의 결과에 그대로 적용할 수 없다.
-- Eli가 설명한 SPAdes의 300 bp 절단 기준으로는 그보다 짧게 조립된 viroid(바이로이드) 서열이 결과에서 빠진다. Eli가 보고한 contig(조립된 연속 서열) 길이는 중앙값 약 400 bp, 제3사분위수 약 550 bp, 최댓값 DNA 약 93 kb·RNA 약 16.6 kb다. 별도 OSD18 `run`의 보존 contig도 짧았다. DNA의 최솟값·중앙값·제3사분위수·최댓값은 300·447·629·23,192 bp, RNA는 300·395·541·12,958 bp였다. 짧은 contig의 근연종 일치만으로 종이나 완전한 genome을 확정하기 어렵다.
+- Eli가 설명한 SPAdes의 300 bp 절단 기준은 그보다 짧은 contig를 제외하지만, 기준 이상으로 조립된 viroid(바이로이드) 서열은 통과한다(RNA의 392 nt *Opuntia viroid 2* 원형 contig가 기준을 통과했으며, 단백질 기반 주석과 참조 누락 때문에 기존 요약에서 빠지거나 오명명됐다; [후속 보고서](followup_20261130/REPORT.md#L43-L46)). Eli가 보고한 contig(조립된 연속 서열) 길이는 중앙값 약 400 bp, 제3사분위수 약 550 bp, 최댓값 DNA 약 93 kb·RNA 약 16.6 kb다. 별도 OSD18 `run`의 보존 contig도 짧았다. DNA의 최솟값·중앙값·제3사분위수·최댓값은 300·447·629·23,192 bp, RNA는 300·395·541·12,958 bp였다. 짧은 contig의 근연종 일치만으로 종이나 완전한 genome을 확정하기 어렵다.
 - 관심 대상인 Opuntia umbra-like virus는 식물별로 확인해야 한다. 기존 종 수준 분석에서는 관련 바이러스 사이에 read가 공유됐고 P257 healthy에서도 이 무리의 read가 나왔다. 여기서 확인한 우점 바이러스의 상대 비율이나 한 종의 순위만으로 OSD와의 연관성을 판단하기 어렵다. [OSD18 종 수준 결과](../osd18_structural_zero/REPORT.md)
 
 ## Eli 결과표와 OSD18 결과표의 직접 비교
