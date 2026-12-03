@@ -1131,3 +1131,99 @@ def test_taxa_table_explicit_bootstrap_fits_warns(tmp_path, monkeypatch, caplog)
     caplog.set_level("INFO", logger="unclassified_meta")
     run_fake_taxa(tmp_path, monkeypatch, extra=["--realization-fits", "1", "--bootstrap-fits", "5"])
     assert any(r.levelname == "WARNING" and "no read-bootstrap tables" in r.getMessage() for r in caplog.records)
+
+
+# #10 remaining coverage -------------------------------------------------------------------------------------
+
+def test_taxa_table_with_feature_subset_and_rarefy_depth(tmp_path, monkeypatch):
+    tdir, meta = taxa_folder(tmp_path)
+    sub = tmp_path / "subset.txt"
+    keep = [f"f{i:02d}" for i in range(1, 16)]
+    sub.write_text("\n".join(keep) + "\n")
+    out, fake = run_fake_taxa(tmp_path, monkeypatch, folder=(tdir, meta),
+                              extra=["--feature-subset", str(sub), "--rarefy-depth", "200", "--rarefy-seeds", "3"])
+    assert all(set(c["features"]) <= set(keep) for c in fake.calls)
+    rare_calls = [c for c in fake.calls if c["analysis"] == "rare_001"]
+    assert rare_calls and all(v == pytest.approx(200.0) for v in rare_calls[0]["totals"].values())
+    rs = read(out / "rarefied_stability.tsv")
+    up = rs[rs["feature_id"] == UP]
+    assert set(up["rare_n"]) == {3} and (up["rare_direction_stability"] == 1.0).all()
+    assert (up["rare_significance_stability"] == 1.0).all()
+
+
+def test_unpaired_mixed_designs_and_unequal_unit_p_min(tmp_path, monkeypatch):
+    # Unpaired unequal groups: 2 ctrl units x 3 macho units -> C(5, 2) = 10 -> min p = 0.1
+    unpaired_meta = pd.DataFrame({
+        "sample": SAMPLES,
+        "condition": ["ctrl"] * 6 + ["macho"] * 6,
+        "unit": ["c1"] * 3 + ["c2"] * 3 + ["m1"] * 2 + ["m2"] * 2 + ["m3"] * 2,
+    })
+    (tmp_path / "unpaired").mkdir()
+    out_u, _ = run_counts(tmp_path / "unpaired", monkeypatch, synthetic(np.random.default_rng(1)),
+                          extra=["--unit", "unit"], meta_df=unpaired_meta)
+    ul = pd.read_csv(out_u / "unit_level.tsv", sep="\t", comment="#")
+    usum = ul[(ul["unit"] == "SUMMARY") & (ul["feature_id"] == UP)].iloc[0]
+    assert usum["design"] == "unpaired" and int(usum["n_units"]) == 5
+    assert usum["unit_exact_p_min"] == pytest.approx(0.1)
+    assert manifest.verify(out_u)["unit_level"]["conditionmacho"]["design"] == "unpaired"
+    summ = read(out_u / "robustness_summary.tsv").set_index("feature_id")
+    assert summ.loc[UP, "unit_exact_p_min"] == pytest.approx(0.1)
+
+    # Mixed design: u1 contains both conditions while others contain one
+    mixed_meta = pd.DataFrame({
+        "sample": SAMPLES,
+        "condition": ["ctrl"] * 6 + ["macho"] * 6,
+        "unit": ["u1", "c1", "c1", "c2", "c2", "c3", "u1", "m1", "m1", "m2", "m2", "m3"],
+    })
+    (tmp_path / "mixed").mkdir()
+    out_m, _ = run_counts(tmp_path / "mixed", monkeypatch, synthetic(np.random.default_rng(1)),
+                          extra=["--unit", "unit"], meta_df=mixed_meta)
+    assert manifest.verify(out_m)["unit_level"]["conditionmacho"]["design"] == "mixed"
+    msumm = read(out_m / "robustness_summary.tsv").set_index("feature_id")
+    assert pd.isna(msumm.loc[UP, "unit_exact_p"]) and pd.isna(msumm.loc[UP, "unit_exact_p_min"])
+    assert not (out_m / "unit_level.tsv").exists()
+
+
+def test_partially_untestable_leave_one_out_majority_vs_minority(tmp_path, monkeypatch):
+    na_minority = {"loo_A1", "loo_A2"}                                        # 2 of 12 NA (>= half testable)
+    na_majority = {f"loo_A{i}" for i in range(1, 7)} | {"loo_B1"}             # 7 of 12 NA (< half testable)
+
+    def alter(method, analysis, res):
+        if analysis in na_minority:
+            res.loc[res["feature_id"] == UP, ["effect", "p", "q"]] = np.nan
+        if analysis in na_majority:
+            res.loc[res["feature_id"] == "f04", ["effect", "p", "q"]] = np.nan
+        return res
+
+    out, _ = run_counts(tmp_path, monkeypatch, synthetic(np.random.default_rng(2)), FakeR(alter=alter))
+    summ = read(out / "robustness_summary.tsv").set_index("feature_id")
+    rep = read(out / "replicate_sensitivity.tsv")
+    rep_sum = rep[rep["left_out"] == "SUMMARY"]
+    assert int(summ.loc[UP, "loo_n_untestable"]) == 2
+    assert rep_sum[rep_sum["feature_id"] == UP]["loo_direction_stability"].notna().all()
+    assert bool(summ.loc[UP, "replicate_consistency"]) is True
+    assert int(summ.loc["f04", "loo_n_untestable"]) == 7
+    assert rep_sum[rep_sum["feature_id"] == "f04"]["loo_direction_stability"].isna().all()
+    assert bool(summ.loc["f04", "replicate_consistency"]) is False
+
+
+def test_resolve_reference_matches_real_r_logical_and_locale_ordering(tmp_path):
+    rscript = da.find_rscript(None)
+
+    def r_levels(vals: list[str]) -> list[str]:
+        tsv = tmp_path / "col.tsv"
+        pd.DataFrame({"grp": vals}).to_csv(tsv, sep="\t", index=False)
+        code = f'd <- read.delim("{tsv}"); cat(levels(factor(d$grp)), sep="\\n")'
+        p = subprocess.run([rscript, "-e", code], capture_output=True, text=True, check=True)
+        return [line for line in p.stdout.splitlines() if line]
+
+    assert rb.resolve_reference(["TRUE", "FALSE"]) == ("FALSE", ["TRUE"])
+    assert r_levels(["TRUE", "FALSE"]) == ["FALSE", "TRUE"]
+    with pytest.raises(da.StepError, match="logical TRUE / FALSE"):
+        rb.resolve_reference(["T", "F"])
+    with pytest.raises(da.StepError, match="locale's collation"):
+        rb.resolve_reference(["ctrl", "Treat"])
+    assert rb.resolve_reference(["ctrl", "Treat"], reference_level="Treat") == ("Treat", ["ctrl"])
+    assert rb.resolve_reference(["10", "2"]) == ("2", ["10"])
+    assert r_levels(["10", "2"]) == ["2", "10"]
+

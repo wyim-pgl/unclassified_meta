@@ -82,7 +82,7 @@ def _cfg(args) -> dict:
     refs = {}
     for key, attr in (("refs_dir", "refs"), ("rrna", "rrna"), ("virus", "virus"), ("virus_protein", "virus_protein"),
                       ("protein", "protein"), ("organelle", "organelle"), ("extra_virus_fasta", "extra_virus_fasta"),
-                      ("host_proteome", "host_proteome"), ("kraken2_db", "kraken2_db")):
+                      ("viroid", "viroid"), ("host_proteome", "host_proteome"), ("kraken2_db", "kraken2_db")):
         v = getattr(args, attr, None)
         if v:
             refs[key] = v
@@ -134,6 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--host-proteome", help="optional host protein FASTA added to the protein layer")
     r.add_argument("--organelle", help="optional plastid/mitochondrial genome FASTA")
     r.add_argument("--extra-virus-fasta", help="optional small custom virus genome FASTA (BLASTN)")
+    r.add_argument("--viroid", help="optional curated viroid / circular small-RNA nucleotide FASTA (BLASTN)")
     r.add_argument("--tblastx", action="store_true", help="also run TBLASTX against --extra-virus-fasta")
     r.add_argument("--kraken2-db", help="optional Kraken2 database to classify contigs")
     r.add_argument("--subsample", help="reads (pairs) per sample: a number (default 1000000) or 'all'")
@@ -174,6 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     pb.add_argument("--contigs", help="file with contig names to use as features instead of --categories")
     pb.add_argument("--refs", help="download-refs folder (default: the one the run used)")
     pb.add_argument("--virus", help="virus genome FASTA to pull reference genomes from (default: from the run)")
+    pb.add_argument("--viroid", help="viroid FASTA to pull reference genomes from (default: from the run)")
     pb.add_argument("--rrna", help="rRNA FASTA used as decoy (default: from the run)")
     pb.add_argument("--host", action="append", metavar="NAME=GENOME.fa",
                     help="host genome(s) used as decoy (default: from the run)")
@@ -373,13 +375,16 @@ def build_parser() -> argparse.ArgumentParser:
                     help="release of a reference, e.g. refseq_viral=230 (repeatable; unrecorded ones are 'unknown')")
 
     # robustness extension (docs/DESIGN_robustness.md); the modules own their options
-    from . import robustness, strains, uncertainty
+    from . import robustness, strains, taxa_uncertainty, uncertainty
     se = sub.add_parser("strain-evidence", help="viral contig overlap, operational 97/98/99 %% clusters, chimera flags "
                                                 "and local read-based haplotypes (clusters are not haplotypes)")
     strains.add_arguments(se)
     eu = sub.add_parser("em-uncertainty", help="unique vs EM-shared support, read bootstrap and posterior "
                                                "realizations of a panel-quant table")
     uncertainty.add_arguments(eu)
+    tu = sub.add_parser("taxa-uncertainty", help="full-sample read bootstrap and posterior realizations for "
+                                                 "taxa-table (--per-read --assign em) or merged panel tables")
+    taxa_uncertainty.add_arguments(tu)
     dr = sub.add_parser("da-robustness", help="ANCOM-BC2, ALDEx2 and LinDA on matched designs: bootstrap, "
                                               "realization, leave-one-out and filter stability, concordance")
     robustness.add_arguments_robustness(dr)
@@ -443,7 +448,7 @@ def _dispatch(args, stack) -> int:
                 args.virus, args.refs, args.extra_targets, args.contigs, args.same_identity,
                 not args.no_reference_genomes, not args.no_other_contig_decoy, args.threads,
                 use_run_hosts=not args.no_host_decoy, use_run_rrna=not args.no_rrna_decoy,
-                strain_clusters=args.strain_clusters, strain_resolution=args.strain_resolution)
+                strain_clusters=args.strain_clusters, strain_resolution=args.strain_resolution, viroid=args.viroid)
             print(open(out / "features.tsv").read())
             print(f"panel: {out}")
         elif args.cmd in ("panel-quant", "taxa-table") and getattr(args, "seed", 0) < 0:
@@ -615,6 +620,12 @@ def _dispatch(args, stack) -> int:
             setup_logging(outdir / "em-uncertainty.log")
             uncertainty.main(args)
             print(f"em-uncertainty: {outdir}")
+        elif args.cmd == "taxa-uncertainty":
+            from . import taxa_uncertainty
+            outdir = _guard(stack, "taxa-uncertainty", args.outdir, _inputs(args))
+            setup_logging(outdir / "taxa-uncertainty.log")
+            taxa_uncertainty.main(args)
+            print(f"taxa-uncertainty: {outdir}")
         elif args.cmd == "da-robustness":
             from . import robustness
             return robustness.main_robustness(args)

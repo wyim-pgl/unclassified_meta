@@ -46,25 +46,9 @@ def parse_kraken2(path: str | Path) -> Parsed:
     return Parsed(unclassified, total, classified, 0, seen)
 
 
-def centrifuge_reads(path: str | Path, min_score: int = 0, min_hitlen: int = 0):
-    """The one place that decides what a Centrifuge / Centrifuger read is. Yields (read ID, status, taxIDs).
-
-    Per-read output (header line optional): readID seqID taxID score 2ndBestScore hitLength queryLength numMatches.
-    A read may have several lines (one per reported assignment, `-k` > 1); the tools write them one after the
-    other, and consecutive lines with the same read ID are taken as one read. A read ID that reappears after
-    other reads (a concatenated or re-sorted file) is an error, whatever its status: otherwise one read could be
-    counted as classified from one block and extracted as unclassified from another.
-
-    A line is an accepted assignment when seqID is not 'unclassified', taxID is not 0, score >= min_score and
-    hitLength >= min_hitlen: the rule of `centrifuger-quant --min-score/--min-length`.
-    status 2  classified: at least one accepted line; taxIDs = the taxIDs of the accepted lines, in file order
-    status 1  low score:  assignments, but none accepted
-    status 0  unclassified: no assignment
-    `extract` (which reads to write) and `taxa-table --per-read` (which reads to count) both use this function,
-    so a read is always on exactly one side.
-    """
+def _iter_centrifuge(path: str | Path, min_score: int = 0, min_hitlen: int = 0, with_stats: bool = False):
     need = 6 if (min_score or min_hitlen) else 3
-    current, status, taxids = None, 0, []
+    current, status, taxids, stats = None, 0, [], {}
     seen: set[str] = set()
     with open_text(path) as fh:
         for line in fh:
@@ -83,18 +67,50 @@ def centrifuge_reads(path: str | Path, min_score: int = 0, min_hitlen: int = 0):
                                      "consecutive and each read must occur once (was the file concatenated or sorted?)")
                 seen.add(rid)
                 if current is not None:
-                    yield current, status, taxids
-                current, status, taxids = rid, 0, []
+                    yield (current, status, taxids, stats) if with_stats else (current, status, taxids)
+                current, status, taxids, stats = rid, 0, [], {}
             taxid = f[2].strip()
             if f[1] != "unclassified" and taxid not in ("0", ""):
+                has_cols = len(f) >= 6
                 if need == 6 and (int(float(f[3])) < min_score or int(float(f[5])) < min_hitlen):
                     status = max(status, 1)
                 else:
                     status = 2
                     if taxid not in taxids:
                         taxids.append(taxid)
+                    if with_stats and has_cols:
+                        sc, hl = int(float(f[3])), int(float(f[5]))
+                        prev = stats.get(taxid)
+                        if prev is None or (sc, hl) > prev:
+                            stats[taxid] = (sc, hl)
     if current is not None:
-        yield current, status, taxids
+        yield (current, status, taxids, stats) if with_stats else (current, status, taxids)
+
+
+def centrifuge_reads(path: str | Path, min_score: int = 0, min_hitlen: int = 0):
+    """The one place that decides what a Centrifuge / Centrifuger read is. Yields (read ID, status, taxIDs).
+
+    Per-read output (header line optional): readID seqID taxID score 2ndBestScore hitLength queryLength numMatches.
+    A read may have several lines (one per reported assignment, `-k` > 1); the tools write them one after the
+    other, and consecutive lines with the same read ID are taken as one read. A read ID that reappears after
+    other reads (a concatenated or re-sorted file) is an error, whatever its status: otherwise one read could be
+    counted as classified from one block and extracted as unclassified from another.
+
+    A line is an accepted assignment when seqID is not 'unclassified', taxID is not 0, score >= min_score and
+    hitLength >= min_hitlen: the rule of `centrifuger-quant --min-score/--min-length`.
+    status 2  classified: at least one accepted line; taxIDs = the taxIDs of the accepted lines, in file order
+    status 1  low score:  assignments, but none accepted
+    status 0  unclassified: no assignment
+    `extract` (which reads to write) and `taxa-table --per-read` (which reads to count) both use this function,
+    so a read is always on exactly one side.
+    """
+    yield from _iter_centrifuge(path, min_score, min_hitlen, with_stats=False)
+
+
+def centrifuge_read_hits(path: str | Path, min_score: int = 0, min_hitlen: int = 0):
+    """Like `centrifuge_reads`, yielding `(read ID, status, taxIDs, stats)` where `stats` maps each accepted
+    taxID to its best `(score, hitLength)` when 6+ columns are present (`{}` on 3-column synthetic inputs)."""
+    yield from _iter_centrifuge(path, min_score, min_hitlen, with_stats=True)
 
 
 def parse_centrifuge(path: str | Path, min_score: int = 0, min_hitlen: int = 0) -> Parsed:

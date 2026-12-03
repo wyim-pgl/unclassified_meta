@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -25,7 +26,7 @@ import pandas as pd
 
 from . import em
 from .config import check_sample_names
-from .extract import centrifuge_reads
+from .extract import centrifuge_read_hits, centrifuge_reads
 from . import manifest
 from .io_utils import make_staging_dir, open_text, refuse_overlap, remove_staging_dir, staged
 
@@ -53,6 +54,8 @@ class Report:
 # EM targets for reads that leave the table compete with the taxa for ambiguous reads. Each keeps its own taxID
 # (a dropped plant and a dropped animal are different candidates), behind a prefix that no taxID can have.
 T_DROPPED, T_UNRESOLVED, T_UNKNOWN = "#dropped|", "#unresolved|", "#not_in_taxonomy|"
+T_DROPPED_WHOLE, T_UNCLASSIFIED, T_BELOW = "#dropped_whole", "#unclassified", "#below_threshold"
+TAXA_CLASS_ARTIFACT = "equivalence_classes.tsv"
 
 
 def _outcome_of_token(tok: str) -> str:
@@ -265,8 +268,77 @@ def _check_ledger(ledger: pd.DataFrame, counts: pd.DataFrame) -> None:
         raise AssertionError("the counts do not add up to kept_at_rank")
 
 
+def _write_class_table(parsed: dict, samples: list, path: Path) -> None:
+    """Write equivalence_classes.tsv (sample, candidates, fragments) covering every input fragment of an EM run."""
+    rows = []
+    for s in samples:
+        rep = parsed[s]
+        for key, count in sorted(rep.em["classes"].items()):
+            if count:
+                rows.append((s, ";".join(key), int(count)))
+        for tok, val in ((T_DROPPED_WHOLE, rep.em.get("dropped_whole", 0)),
+                         (T_UNCLASSIFIED, rep.ledger.get("unclassified", 0)),
+                         (T_BELOW, rep.ledger.get("below_threshold", 0))):
+            if int(val):
+                rows.append((s, tok, int(val)))
+    with staged(path) as tmp:
+        pd.DataFrame(rows, columns=["sample", "candidates", "fragments"]).to_csv(tmp, sep="\t", index=False)
+
+
+def read_taxa_class_tables(taxa_dir: str | Path) -> tuple[dict, dict, dict]:
+    """Read equivalence_classes.tsv from a sealed taxa-table --per-read --assign em folder.
+    Returns (em_classes_by_sample, non_em_by_sample, manifest_record)."""
+    taxa_dir = Path(taxa_dir)
+    rec = manifest.verify(taxa_dir, required=("counts.tsv", "features.tsv", "ledger.tsv", TAXA_CLASS_ARTIFACT,
+                                              "unique_counts.tsv"), what="taxa tables")
+    ec = pd.read_csv(taxa_dir / TAXA_CLASS_ARTIFACT, sep="\t", dtype={"sample": str, "candidates": str},
+                     keep_default_na=False)
+    em_classes: dict[str, dict] = {}
+    non_em: dict[str, dict] = {}
+    for s, c, n in ec.itertuples(index=False):
+        cnt = int(n)
+        if not cnt:
+            continue
+        if c == T_DROPPED_WHOLE:
+            d = non_em.setdefault(s, {"dropped_whole": 0, "unclassified": 0, "below_threshold": 0})
+            d["dropped_whole"] += cnt
+        elif c == T_UNCLASSIFIED:
+            d = non_em.setdefault(s, {"dropped_whole": 0, "unclassified": 0, "below_threshold": 0})
+            d["unclassified"] += cnt
+        elif c == T_BELOW:
+            d = non_em.setdefault(s, {"dropped_whole": 0, "unclassified": 0, "below_threshold": 0})
+            d["below_threshold"] += cnt
+        else:
+            key = tuple(c.split(";")) if c else ()
+            d = em_classes.setdefault(s, {})
+            d[key] = d.get(key, 0) + cnt
+    return em_classes, non_em, rec
+
+
+def _counter_median(counts: Counter[int]) -> float | None:
+    """Weighted median of integer observations summarized as `{value: n}`."""
+    total = sum(counts.values())
+    if not total:
+        return None
+    items = sorted(counts.items())
+
+    def kth(k: int) -> int:
+        seen = 0
+        for val, n in items:
+            seen += n
+            if seen > k:
+                return val
+        return items[-1][0]
+
+    if total % 2 == 1:
+        return float(kth(total // 2))
+    return 0.5 * (kth(total // 2 - 1) + kth(total // 2))
+
+
 def _write_table(parsed: dict, sources: dict, outdir: Path, rank: str, namespace: str, evidence: str,
-                 imputed: list | None = None, record: dict | None = None, unique: bool = False) -> Path:
+                 imputed: list | None = None, record: dict | None = None, unique: bool = False,
+                 write_classes: bool = False, qc_df: pd.DataFrame | None = None,
+                 hit_df: pd.DataFrame | None = None) -> Path:
     """`imputed`: M lists, one per imputation, of (counts {sample: {taxid: int}}, ledgers {sample: dict}).
     `unique` (--assign em): also write unique_counts.tsv, the rows and samples of counts.tsv with each report's
     `unique` reads (whole reads whose candidate set is that taxon alone)."""
@@ -294,7 +366,10 @@ def _write_table(parsed: dict, sources: dict, outdir: Path, rank: str, namespace
     if (outdir / "imputations").is_symlink():
         raise ValueError(f"{outdir / 'imputations'} is a link; the imputation tables must be written inside the "
                          "output folder itself")
-    extra_names = ["unique_counts.tsv"] if unique else []
+    extra_names = ((["unique_counts.tsv"] if unique else [])
+                   + ([TAXA_CLASS_ARTIFACT] if write_classes else [])
+                   + (["contamination_qc.tsv"] if qc_df is not None else [])
+                   + (["hit_evidence.tsv"] if hit_df is not None else []))
     refuse_overlap([outdir / n for n in ("counts.tsv", "features.tsv", "ledger.tsv", manifest.NAME, *extra_names,
                                          *imp_names)], list(sources.values()), "taxa-table")
     if unique:
@@ -314,6 +389,14 @@ def _write_table(parsed: dict, sources: dict, outdir: Path, rank: str, namespace
     if unique:
         with staged(outdir / "unique_counts.tsv") as tmp:
             uc.to_csv(tmp, sep="\t")
+    if write_classes:
+        _write_class_table(parsed, samples, outdir / TAXA_CLASS_ARTIFACT)
+    if qc_df is not None:
+        with staged(outdir / "contamination_qc.tsv") as tmp:
+            qc_df.to_csv(tmp, sep="\t", index=False)
+    if hit_df is not None:
+        with staged(outdir / "hit_evidence.tsv") as tmp:
+            hit_df.to_csv(tmp, sep="\t", index=False)
     feats = pd.DataFrame({
         "feature_id": [fid[t] for t in taxids], "label": [names[t] for t in taxids], "namespace": namespace,
         "accession": taxids, "identity_class": "taxon", "rank": rank, "evidence": evidence,
@@ -524,13 +607,25 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
                                      "unknown": T_UNKNOWN + taxid}[outcome]
         return hit
 
+    human_cache: dict[str, bool] = {}
+
+    def is_human(taxid: str) -> bool:
+        hit = human_cache.get(taxid)
+        if hit is None:
+            hit = human_cache[taxid] = ("9606" in tax.path(taxid))
+        return hit
+
+    score_hist: dict[str, Counter[int]] = {}
+    hitlen_hist: dict[str, Counter[int]] = {}
+    qc_rows = []
     parsed, lca_cache = {}, {}
     for sample, path in per_read.items():
         log.info("taxa-table: %s <- %s (per-read output, assignment %s)", sample, path, assign)
         rep = Report()
         n = {"total": 0, "unclassified": 0, "below": 0, "dropped": 0, "unresolved": 0, "unknown": 0, "lca": 0}
+        n_human = 0
         classes: dict[tuple, int] = {}
-        for _, status, taxids in centrifuge_reads(path, min_score, min_hitlen):
+        for _, status, taxids, stats in centrifuge_read_hits(path, min_score, min_hitlen):
             n["total"] += 1
             if status == 0:
                 n["unclassified"] += 1
@@ -538,6 +633,8 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
             if status == 1:
                 n["below"] += 1
                 continue
+            if any(is_human(t) for t in taxids):
+                n_human += 1
             if assign == "em":
                 if strict_ids and any(strict_ids.intersection(tax.path(t)) for t in taxids):
                     # a read that may be the panel's organism: the panel counted all reads, so it leaves the
@@ -546,6 +643,13 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
                     continue
                 key = tuple(sorted({token(t) for t in taxids}))
                 classes[key] = classes.get(key, 0) + 1
+                if stats:
+                    for tok in key:
+                        if _outcome_of_token(tok) == "kept":
+                            best = max((stats[t] for t in taxids if token(t) == tok and t in stats), default=None)
+                            if best is not None:
+                                score_hist.setdefault(tok, Counter())[best[0]] += 1
+                                hitlen_hist.setdefault(tok, Counter())[best[1]] += 1
                 continue
             if len(taxids) == 1:
                 taxid = taxids[0]
@@ -558,6 +662,12 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
             outcome, at = resolve(taxid) if taxid is not None else ("unknown", None)
             if outcome == "kept":
                 rep.counts[at] = rep.counts.get(at, 0) + 1
+                if stats:
+                    best = max((stats[t] for t in taxids if resolve(t) == ("kept", at) and t in stats),
+                               default=max(stats.values(), default=None))
+                    if best is not None:
+                        score_hist.setdefault(at, Counter())[best[0]] += 1
+                        hitlen_hist.setdefault(at, Counter())[best[1]] += 1
             elif outcome == "dropped":
                 n["dropped"] += 1
             else:
@@ -607,6 +717,17 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
                       "assignment": assign, "reads_shared_by_em": rep.em.get("multi", 0),
                       "em_iterations": rep.em.get("iterations", 0),
                       "min_score": min_score, "min_hitlen": min_hitlen}
+        classified = n["total"] - n["unclassified"] - n["below"]
+        pct_in = round(100.0 * n_human / n["total"], 4) if n["total"] else 0.0
+        pct_cls = round(100.0 * n_human / classified, 4) if classified else 0.0
+        if n_human and (pct_in >= 5.0 or pct_cls >= 10.0):
+            log.warning("%s: %.1f%% of input reads (%d/%d; %.1f%% of classified) map to human (taxID 9606); "
+                        "consider --drop-lineage 9606 or upstream host removal",
+                        sample, pct_in, n_human, n["total"], pct_cls)
+        qc_rows.append({"sample": sample, "input_fragments": n["total"], "classified_reads": classified,
+                        "human_reads": n_human, "human_pct_input": pct_in, "human_pct_classified": pct_cls,
+                        "dropped_lineage_reads": n["dropped"], "unclassified_reads": n["unclassified"],
+                        "below_threshold_reads": n["below"]})
         parsed[sample] = rep
     imputed = [({}, {}) for _ in range(imputations)]
     for si, (sample, rep) in enumerate(parsed.items()):
@@ -644,12 +765,38 @@ def build_table_from_per_read(per_read: dict[str, Path], outdir: str | Path, nod
         for t in rep.counts:
             rep.names[t] = id_names.get(t, f"taxID {t}")
             rep.lineages[t] = ";".join(id_names.get(x, x) for x in reversed(tax.path(t)))
+    kept_taxids = sorted(need, key=lambda t: -sum(parsed[s].counts.get(t, 0) for s in parsed))
+    hit_df = None
+    if any(hitlen_hist.get(t) for t in kept_taxids):
+        hit_rows, short_warn = [], []
+        for t in kept_taxids:
+            hl, sc = hitlen_hist.get(t, Counter()), score_hist.get(t, Counter())
+            n_hits = sum(hl.values())
+            max_hl = max(hl) if n_hits else 0
+            short_only = bool(n_hits and max_hl < 30)
+            if short_only and n_hits >= 10:
+                short_warn.append(id_names.get(t, f"taxID {t}"))
+            hit_rows.append({
+                "feature_id": f"{namespace}|{t}|{rank}", "label": id_names.get(t, f"taxID {t}"), "rank": rank,
+                "taxon_id": t, "n_hit_reads": n_hits,
+                "median_score": round(_counter_median(sc), 2) if n_hits else "",
+                "median_hitlen": round(_counter_median(hl), 2) if n_hits else "",
+                "max_hitlen": max_hl if n_hits else "",
+                "pct_hitlen_ge35": round(100.0 * sum(c for v, c in hl.items() if v >= 35) / n_hits, 2) if n_hits else "",
+                "short_hit_only": short_only if n_hits else "",
+            })
+        if short_warn:
+            log.warning("taxa-table: %d kept taxon(a) with >=10 supporting reads have only short hits "
+                        "(max hitLength < 30 bp, e.g. %s); inspect hit_evidence.tsv",
+                        len(short_warn), ", ".join(short_warn[:3]))
+        hit_df = pd.DataFrame(hit_rows)
     return _write_table(parsed, per_read, Path(outdir), rank, namespace,
                         "reads of the per-read classifier output projected to the rank"
                         + (" (ambiguous reads shared by EM)" if assign == "em" else ""), imputed,
                         {"assignment": assign, **({"seed": int(seed)} if imputations else {}),
                          "nodes_sha256": nodes_sha, "names_sha256": names_sha,
-                         "dropped_lineages": sorted(wanted)}, unique=assign == "em")
+                         "dropped_lineages": sorted(wanted)}, unique=assign == "em", write_classes=assign == "em",
+                        qc_df=pd.DataFrame(qc_rows), hit_df=hit_df)
 
 
 def panel_scope(panel_counts: str | Path) -> tuple[str, Path | None]:
@@ -886,9 +1033,16 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
     if not panel_features.exists():
         raise FileNotFoundError(f"panel features table not found: {panel_features} (pass --merge-panel-features)")
     # exactly the files a verified seal covers: the panel tables and the taxa tables this merge reads
+    taxa_manifest_sha = manifest.sha256(taxa_dir / manifest.NAME) if (taxa_dir / manifest.NAME).exists() else None
+    panel_prov_sha = (manifest.sha256(panel_counts.parent / "provenance.json")
+                      if (panel_counts.parent / "provenance.json").exists() else None)
     rec_pc = manifest.verify_file(panel_counts, what="panel count tables")
     rec_pf = manifest.verify_file(panel_features, what="panel feature tables")
     rec_t = manifest.verify(taxa_dir, required=("counts.tsv", "features.tsv", "ledger.tsv"), what="taxa tables")
+    if taxa_manifest_sha and manifest.sha256(taxa_dir / manifest.NAME) != taxa_manifest_sha:
+        raise manifest.ManifestError(f"{taxa_dir / manifest.NAME} changed while merge was verifying it; run again")
+    if panel_prov_sha and manifest.sha256(panel_counts.parent / "provenance.json") != panel_prov_sha:
+        raise manifest.ManifestError(f"{panel_counts.parent / 'provenance.json'} changed while merge was verifying it; run again")
     scope, summary_path = panel_scope(panel_counts)
     if panel_taxonomy and scope != "unclassified":       # before anything in the output folder is touched
         raise ValueError("--panel-taxonomy needs a panel counted on the unclassified reads (panel-quant on the "
@@ -1189,6 +1343,15 @@ def merge_with_panel(taxa_dir: str | Path, panel_counts: str | Path, panel_featu
     manifest.seal(outdir, written,
                   {"step": "taxa-table --merge-panel", "reads_scope": scope, "imputations": n_imp,
                    "unique_counts": unique_status,
+                   "taxa_dir": str(taxa_dir.resolve()),
+                   **({"taxa_manifest_sha256": taxa_manifest_sha} if taxa_manifest_sha else {}),
+                   "panel_quant_dir": str(panel_counts.parent.resolve()),
+                   **({"panel_provenance_sha256": panel_prov_sha} if panel_prov_sha else {}),
+                   "panel_counts_name": panel_counts.name,
+                   "panel_ambiguous": rec_pc.get("ambiguous"),
+                   "taxa_rank": rec_t.get("rank"),
+                   "taxa_namespace": rec_t.get("namespace"),
+                   "taxa_assignment": rec_t.get("assignment"),
                    **({"panel_taxonomy": str(Path(panel_taxonomy).resolve()), "panel_taxonomy_sha256": taxonomy_sha}
                       if panel_taxonomy else {})})
     log.info("merged %d panel + %d background features (reads scope: %s) -> %s", len(pc), len(tc), scope, outdir)

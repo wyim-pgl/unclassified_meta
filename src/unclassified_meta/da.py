@@ -6,6 +6,8 @@ import shutil
 import json
 import logging
 import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from .runner import StepError
@@ -305,38 +307,75 @@ def _fit_imputations(args, cmd: list, cp: dict, imp_files: list, stage: Path, ou
     --struc-zero each fit's structural_zeros.tsv is kept (imputations/structural_zeros_NNN.tsv) and summarised per
     feature (mi_structural_zeros.tsv, see combine_structural_zeros)."""
     import pandas as pd
+    from .taxa import read_draw
     rows = list(pd.read_csv(cp[str(args.counts)], sep="\t")["feature_id"])
-    results, made, sz_frames = [], [], []
     (stage / "imputations").mkdir()
     n = len(imp_files)
-    for m, f in enumerate(imp_files):
+    tables = []
+    for f in imp_files:
         table = cp[f]
-        from .taxa import read_draw
         if list(read_draw(table).index) != rows:              # whole reads only, same rows
             raise StepError(f"{f}: its rows differ from {args.counts}")
+        tables.append(table)
+
+    threads = max(1, int(getattr(args, "threads", 1) or 1))
+    workers = min(threads, n) if n else 1
+    r_threads = max(1, threads // workers)
+    stderr_lock = threading.Lock()
+
+    def _fit_one(m: int, table: Path):
         sub = stage / f"fit_{m + 1:03d}"
         sub.mkdir()
         c = list(cmd)
         c[c.index("--counts") + 1] = str(table)
         c[c.index("--outdir") + 1] = str(sub)
-        log.info("da --imputations: fit %d of %d", m + 1, n)
+        if "--threads" in c:
+            c[c.index("--threads") + 1] = str(r_threads)
+        if workers == 1:
+            log.info("da --imputations: fit %d of %d", m + 1, n)
         p = subprocess.run(c, capture_output=True, text=True)
         if p.returncode != 0:
-            print(p.stderr.strip().replace(str(stage), str(outdir)))
+            with stderr_lock:
+                if p.stderr.strip():
+                    print(p.stderr.strip().replace(str(stage), str(outdir)))
             raise StepError(f"ANCOM-BC2 failed on imputation {m + 1} (exit {p.returncode}); see the messages above")
         res = read_results(sub / "ancombc2_results.tsv")
-        name = f"imputations/ancombc2_results_{m + 1:03d}.tsv"
-        res.to_csv(stage / name, sep="\t", index=False)
-        results.append(res)
-        made.append(name)
+        res_name = f"imputations/ancombc2_results_{m + 1:03d}.tsv"
+        res.to_csv(stage / res_name, sep="\t", index=False)
+        sz_name, sz_df = None, None
         if args.struc_zero:                                     # kept as written by the fit, per imputation
             sz = sub / "structural_zeros.tsv"
             if not sz.is_file():
                 raise StepError(f"ANCOM-BC2 wrote no structural_zeros.tsv for imputation {m + 1} with --struc-zero")
-            name = f"imputations/structural_zeros_{m + 1:03d}.tsv"
-            shutil.copyfile(sz, stage / name)
-            sz_frames.append(read_structural_zeros(stage / name))
-            made.append(name)
+            sz_name = f"imputations/structural_zeros_{m + 1:03d}.tsv"
+            shutil.copyfile(sz, stage / sz_name)
+            sz_df = read_structural_zeros(stage / sz_name)
+        return res, res_name, sz_df, sz_name
+
+    slots: list = [None] * n
+    if workers <= 1:
+        for m, table in enumerate(tables):
+            slots[m] = _fit_one(m, table)
+    else:
+        log.info("da --imputations: fitting %d imputations across %d parallel workers (%d R thread(s) each)",
+                 n, workers, r_threads)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = {pool.submit(_fit_one, m, table): m for m, table in enumerate(tables)}
+            for fut in as_completed(futs):
+                try:
+                    slots[futs[fut]] = fut.result()
+                except Exception:
+                    for other in futs:
+                        other.cancel()
+                    raise
+
+    results, made, sz_frames = [], [], []
+    for res, res_name, sz_df, sz_name in slots:
+        results.append(res)
+        made.append(res_name)
+        if sz_name is not None:
+            sz_frames.append(sz_df)
+            made.append(sz_name)
     combined, terms = combine_imputations(results, float(args.alpha), args.p_adjust)
     if args.struc_zero:
         with open(stage / "mi_structural_zeros.tsv", "w") as fo:

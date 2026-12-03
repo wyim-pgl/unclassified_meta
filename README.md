@@ -98,6 +98,7 @@ before the viruses, so a host gene is never counted as a virus.
 | host | **minimap2** (`-x asm20`) | your host genome(s) |
 | virus | **BLASTN** (`dc-megablast`, >= 100 bp, E <= 1e-10) **and DIAMOND blastx** (E <= 1e-10) | RefSeq viral genomes; RefSeq viral proteins |
 | virus, custom (optional) | **BLASTN**, plus **TBLASTX** with `--tblastx` | your small virus FASTA (`--extra-virus-fasta`) |
+| viroid / small circular RNA (optional) | **BLASTN** (`-task blastn`, >= 80 bp) | curated viroid / circular small-RNA nucleotide FASTA (`--viroid`) |
 | other organisms (optional) | **Kraken2** | a Kraken2 database |
 | plant protein | **DIAMOND blastx** (`--sensitive`, E <= 1e-10) | Swiss-Prot Viridiplantae (+ your host proteome) |
 
@@ -391,6 +392,7 @@ line wins; `unclassified-meta config` prints all settings with their defaults).
 | `--host-proteome FASTA` | none | your host's proteins, added to the protein check | `--host-proteome Ococ.pep.fa` |
 | `--organelle FASTA` | none | plastid / mitochondrial genomes (BLASTN) | `--organelle cp_mt.fa` |
 | `--extra-virus-fasta FASTA` | none | a small virus set you trust (BLASTN; checked with RefSeq) | `--extra-virus-fasta cactus_viruses.fa` |
+| `--viroid FASTA` | none | curated viroid / circular small-RNA nucleotide FASTA (`-task blastn`, checked with RefSeq) | `--viroid viroids.fa` |
 | `--tblastx` | off | also TBLASTX against `--extra-virus-fasta` (slow; keep that file small) | `--tblastx` |
 | `--kraken2-db DIR` | none | classify contigs with Kraken2 too (bacteria, fungi, human ...) | `--kraken2-db k2_pluspf` |
 | `--subsample N\|all` | `1000000` | reads (pairs) per sample used for assembly and counting | `--subsample 500000`, `--subsample all` |
@@ -564,8 +566,11 @@ TBLASTX and DIAMOND amino-acid identity) and `pct_<sample>` for every sample. Lo
 example 70-85 % for a virus) means a related but different strain or species.
 
 **`tables/contig_category.tsv`** — one row per contig: `length`, `category`, `layer` (which check
-assigned it), `method` (blastn, diamond_blastx, minimap2, kraken2 ...), `best_hit`, `best_hit_title`,
-`identity`, `cover` (fraction of the contig aligned).
+assigned it), `method` (`blastn`, `blastn_extra`, `blastn_viroid`, `diamond_blastx`, `minimap2`, `kraken2` ...),
+`best_hit`, `best_hit_title`, `identity`, `cover` (fraction of the contig aligned), plus reliability diagnostics
+`circular_overlap_bp`, `circular_unit_len` (terminal direct overlap indicative of circular contigs),
+`short_contig` (`length < 1000`), `protein_only` (`diamond_blastx`), and `reliability_note`. Unclassified contigs
+showing terminal circularity with 120–600 nt unit length trigger a warning pointing to `--viroid`.
 
 **`tables/contig_counts.tsv`** — raw read counts, contig x sample, from the read-back (not scaled, not
 rounded). One read pair counts once: for the contig of mate 1, or of mate 2 when only mate 2 aligned.
@@ -781,6 +786,11 @@ taxa/                 (taxa-table)
   ledger.tsv          per sample: reads in the report, unclassified, dropped, kept, unresolved above the rank
   unique_counts.tsv   only with --assign em: same rows and samples as counts.tsv, whole reads whose candidate set
                       is that taxon alone (the evidence that does not depend on how shared reads are divided)
+  equivalence_classes.tsv  only with --per-read --assign em: per-sample candidate sets and whole-read outcomes
+                      for full-sample bootstrap resampling (`taxa-uncertainty`)
+  contamination_qc.tsv  only with --per-read: per-sample human (taxID 9606) and dropped/unclassified QC metrics
+  hit_evidence.tsv    only with --per-read when score/hitLength columns exist: per-taxon hit length/score stats
+                      (`short_hit_only` flags taxa whose max hitLength < 30 bp)
   imputations/        only with --imputations: counts_NNN.tsv and ledger_NNN.tsv (whole reads, one per draw)
   merged/             (with --merge-panel) counts.tsv, features.tsv (column `source`: panel or background),
                       merge_summary.tsv, reconciliation.tsv (unique counts are not merged: they exist only in
@@ -1361,17 +1371,20 @@ unclassified-meta da-robustness --em-uncertainty unc98 --features quant98/featur
     --rarefy-depth 20000 --rarefy-seeds 20 -t 12 -o da98_bact
 ```
 
-**Robustness of the full taxa table (`--taxa-table`).** `em-uncertainty` sees only the reads `panel-quant`
-counted, which are the reads the classifier left unassigned. For an organism the classifier also finds, those
-reads are a small remainder: on OSD18 RNA the classifier assigned 11.16 M tobamovirus reads and the panel run
-quantified 66,764 (0.6 %). To test the whole organism, give `da-robustness` the merged taxa table instead:
+**Robustness of the full taxa table (`--taxa-table` and `taxa-uncertainty`).** `em-uncertainty` sees only the reads
+`panel-quant` counted, which are the reads the classifier left unassigned. For an organism the classifier also finds,
+those reads are a small remainder: on OSD18 RNA the classifier assigned 11.16 M tobamovirus reads and the panel run
+quantified 66,764 (0.6 %). To test the whole organism **including a full-sample read bootstrap**, run
+`taxa-uncertainty` on the `--assign em` taxa table or its `merged/` folder and pass `--taxa-uncertainty` to
+`da-robustness`:
 
 ```bash
 unclassified-meta taxa-table --per-read --input-dir cfr --suffix .cfr.tsv --nodes nodes.dmp --names names.dmp \
     --taxonomy-name nt --assign em --imputations 20 --merge-panel quant98/counts.tsv \
     --panel-taxonomy ptx/panel_taxonomy.tsv -o taxa_em
-unclassified-meta da-robustness --taxa-table taxa_em/merged --metadata meta.tsv --group condition \
-    --formula 'condition + plant' --unit plant --realization-fits 20 -t 12 -o da_taxa
+unclassified-meta taxa-uncertainty --taxa-table taxa_em/merged --bootstraps 100 --realizations 20 -t 8 -o taxa_unc
+unclassified-meta da-robustness --taxa-uncertainty taxa_unc --metadata meta.tsv --group condition \
+    --formula 'condition + plant' --unit plant --bootstrap-fits 20 --realization-fits 20 -t 12 -o da_taxa
 ```
 
 `counts.tsv` (EM expected counts over all reads) is the primary table, `unique_counts.tsv` the unique-only
@@ -1379,11 +1392,14 @@ table, the imputations are the posterior realizations, and `features.tsv` comes 
 `--features`). The merge now also writes `unique_counts.tsv` when the taxa table was made with `--assign em` and the
 panel-quant folder holds `equivalence_classes.tsv`. A panel fragment counts as unique for a row when every
 candidate it has falls in that row. `assignment_confidence` comes from the unique share of the EM counts
-(`assignment_support.tsv`), and without a bootstrap CV it is at most `moderate`. **There is no read bootstrap
-here:** `taxa-table` does not keep the per-read candidate sets, so bootstrap stabilities and the bootstrap CV are
-*not assessed*. Under the unchanged rule no feature of a `--taxa-table` run can be `high_confidence`. Use this
-run for the realization, unique-only, leave-one-out and cross-method checks on the whole organism, and the
-`--em-uncertainty` run for the bootstrap of the unclassified reads.
+(`assignment_support.tsv`), and without `taxa-uncertainty` (`--taxa-table` directly) the bootstrap stabilities and
+bootstrap CV are *not assessed*, so no feature of a `--taxa-table` run can be `high_confidence`. Running
+`taxa-uncertainty` first reads `equivalence_classes.tsv` (and `quant98/fragment_classes.tsv` when merged, using one
+joint multinomial over `total_input_reads` when `reads_scope == 'unclassified'`, or independent full-universe
+multinomials when `reads_scope == 'all'`) and writes full-sample `bootstrap/counts_NNN.tsv` and
+`em_bootstrap_abundance.tsv`, allowing `da-robustness --taxa-uncertainty` to assess `high_confidence` under the
+unchanged conclusion rule. Note also that `da --imputations -t N` fits the `M` ANCOM-BC2 imputation runs in parallel
+across up to `N` worker processes.
 
 **R packages.** `da-robustness` needs ALDEx2 and MicrobiomeStat (LinDA) in the R environment
 (`environment-r.yml`; for an existing environment:

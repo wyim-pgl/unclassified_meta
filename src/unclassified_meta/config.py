@@ -35,6 +35,7 @@ DEFAULTS: dict = {
         # OPTIONAL
         "organelle": None,         # plastid / mitochondrial genomes FASTA (BLASTN)
         "extra_virus_fasta": None, # small custom virus genome FASTA (BLASTN, and TBLASTX when enabled)
+        "viroid": None,            # curated viroid / small circular-RNA nucleotide FASTA (BLASTN)
         "host_proteome": None,     # host protein FASTA, added to the protein layer
         "kraken2_db": None,        # Kraken2 database directory (classifies contigs)
         "kraken2_taxonomy": None,  # ktaxonomy.tsv; default <kraken2_db>/ktaxonomy.tsv
@@ -142,7 +143,7 @@ def check_references(cfg: dict) -> None:
     for h in refs.get("host") or []:
         if not Path(h["fasta"]).exists():
             problems.append(f"host genome {h['name']}: file not found: {h['fasta']}")
-    for key in ("organelle", "extra_virus_fasta", "host_proteome"):
+    for key in ("organelle", "extra_virus_fasta", "viroid", "host_proteome"):
         if refs.get(key) and not Path(refs[key]).exists():
             problems.append(f"references.{key}: file not found: {refs[key]}")
     if refs.get("kraken2_db") and not Path(refs["kraken2_db"]).is_dir():

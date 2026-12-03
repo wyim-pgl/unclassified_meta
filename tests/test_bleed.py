@@ -538,3 +538,78 @@ def test_detection_with_a_bleed_floor_made_from_the_lca_table_and_features_missi
     g = da.read_results(tmp_path / "det/detection_by_group.tsv").set_index(["feature_id", "level"])
     assert g.loc[("virus", "diseased"), "lca_above_bleed_floor_samples"] == 0
     assert bool(g.loc[("virus", "diseased"), "struc_zero_bleed_aware"])
+
+
+# #10 remaining bleed-floor end-to-end tests -----------------------------------------------------------------
+
+def _seal_table_only(tmp_path: Path, counts_df: pd.DataFrame, record: dict | None = None,
+                     name: str = "tab") -> tuple[Path, Path]:
+    d = tmp_path / name
+    d.mkdir()
+    cpath = d / "counts.tsv"
+    counts_df.reset_index().to_csv(cpath, sep="\t", index=False)
+    pd.DataFrame({"feature_id": counts_df.index, "label": list(counts_df.index)}).to_csv(
+        d / "features.tsv", sep="\t", index=False)
+    manifest.seal(d, ["counts.tsv", "features.tsv"], record or {"step": "taxa-table", "assignment": "lca"})
+    return d, cpath
+
+
+def test_run_absent_markers_zero_counts_gives_zero_rate_and_above_floor(tmp_path):
+    samples = ["s1", "s2", "s3"]
+    df = pd.DataFrame({
+        "s1": [0, 50000, 50000, 50000, 10],
+        "s2": [200000, 100000, 100000, 100000, 0],
+        "s3": [200000, 100000, 100000, 100000, 0],
+    }, index=pd.Index(["m_abs", "m1", "m2", "m3", "v_real"], name="feature_id"))
+    _, cpath = _seal_table_only(tmp_path, df)
+    meta = tmp_path / "meta.tsv"
+    pd.DataFrame({"sample": samples, "condition": ["A", "B", "B"]}).to_csv(meta, sep="\t", index=False)
+    absent = tmp_path / "absent.tsv"
+    absent.write_text("feature_id\tsample\nm_abs\ts1\n")
+
+    out = bleed.run(cpath, meta, "condition", tmp_path / "bf", min_marker_reads=100_000,
+                    absent_markers=absent).parent
+    rates = da.read_results(out / "bleed_rates.tsv").set_index("sample")
+    assert rates.loc["s1", "method"] == "absent_markers"
+    assert rates.loc["s1", "rate"] == 0.0
+    assert int(rates.loc["s1", "n_zero_markers"]) == 1
+    fl = da.read_results(out / "bleed_flags.tsv").set_index(["feature_id", "sample"])
+    assert fl.loc[("v_real", "s1"), "flag"] == "above_bleed_floor"
+
+
+def test_run_em_fractional_counts_without_unique_ignores_subread_fractions(tmp_path):
+    samples = ["s1", "s2", "s3"]
+    df = pd.DataFrame({
+        "s1": [0.4, 0.3, 0.2, 5.0],
+        "s2": [120000.0, 120000.0, 120000.0, 0.0],
+        "s3": [120000.0, 120000.0, 120000.0, 0.0],
+    }, index=pd.Index(["m1", "m2", "m3", "target"], name="feature_id"))
+    _, cpath = _seal_table_only(tmp_path, df, {"step": "taxa-table", "assignment": "em"})
+    meta = tmp_path / "meta.tsv"
+    pd.DataFrame({"sample": samples, "condition": ["A", "B", "B"]}).to_csv(meta, sep="\t", index=False)
+
+    out = bleed.run(cpath, meta, "condition", tmp_path / "bf_em", min_marker_reads=100_000, min_markers=3).parent
+    rates = da.read_results(out / "bleed_rates.tsv").set_index("sample")
+    assert rates.loc["s1", "rate_counts"] == "counts"
+    assert int(rates.loc["s1", "n_zero_markers"]) == 3        # sub-read < 1 fractions ignored
+    assert rates.loc["s1", "rate"] == pytest.approx(0.5 / 240_000.0)
+
+
+def test_run_max_rate_exceeded_flags_nonzero_counts_as_no_rate(tmp_path):
+    samples = ["s1", "s2", "s3"]
+    df = pd.DataFrame({
+        "s1": [40000, 40000, 40000],
+        "s2": [100000, 100000, 100000],
+        "s3": [100000, 100000, 100000],
+    }, index=pd.Index(["m1", "m2", "m3"], name="feature_id"))
+    _, cpath = _seal_table_only(tmp_path, df)
+    meta = tmp_path / "meta.tsv"
+    pd.DataFrame({"sample": samples, "condition": ["A", "B", "B"]}).to_csv(meta, sep="\t", index=False)
+
+    out = bleed.run(cpath, meta, "condition", tmp_path / "bf_max", min_marker_reads=100_000, min_markers=3,
+                    max_rate=0.05).parent
+    rates = da.read_results(out / "bleed_rates.tsv").set_index("sample")
+    assert rates.loc["s1", "method"] == "unassessed" and pd.isna(rates.loc["s1", "rate"])
+    fl = da.read_results(out / "bleed_flags.tsv")
+    assert set(fl.loc[fl["count"] > 0, "flag"]) == {"no_rate"}
+

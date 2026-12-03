@@ -4,8 +4,8 @@ Layers (each skipped when its reference is not configured):
   rrna       BLASTN (dc-megablast) to an rRNA FASTA; >= min_cover of the contig at >= min_identity
   organelle  the same against plastid / mitochondrial genomes
   host       minimap2 to each host genome, in list order; >= min_cover of the contig aligned
-  virus      BLASTN (>= blastn_min_len bp) to RefSeq viral genomes [+ extra virus FASTA], then DIAMOND blastx
-             of the rest to RefSeq viral proteins; optional TBLASTX against the small extra virus FASTA
+  virus      BLASTN (>= blastn_min_len bp) to RefSeq viral genomes [+ extra virus FASTA, + viroid FASTA],
+             then DIAMOND blastx of the rest to RefSeq viral proteins; optional TBLASTX against the extra virus FASTA
   kraken2    Kraken2 on the contigs; category from the taxonomy lineage (virus, bacteria, ...)
   protein    DIAMOND blastx to Swiss-Prot Viridiplantae (+ optional host proteome)
 Contigs left after all layers are 'unclassified'.
@@ -46,6 +46,26 @@ def merged_cover(intervals: list[tuple[int, int]]) -> int:
     if cur_s is not None:
         total += cur_e - cur_s + 1
     return total
+
+
+def detect_circular_overlap(seq: str, min_overlap: int = 20, min_unit: int = 120,
+                            max_unit: int = 2000) -> tuple[int, int]:
+    """Detect exact terminal direct overlap typical of assembled circular viroids / small circular RNAs.
+
+    Searches for the longest suffix of `seq` that equals its prefix (`k >= min_overlap`), implying a closed
+    circular unit length `len(seq) - k` within `[min_unit, max_unit]`. Returns `(overlap_bp, unit_len)` or
+    `(0, 0)`. Homopolymer / ambiguous-N overlaps are ignored.
+    """
+    s = seq.strip().upper()
+    n = len(s)
+    min_k = max(min_overlap, n - max_unit)
+    max_k = min(n - min_unit, n // 2)
+    if min_k > max_k:
+        return 0, 0
+    for k in range(max_k, min_k - 1, -1):
+        if s[:k] == s[-k:] and len(set(s[:k]) - {"N"}) >= 2:
+            return k, n - k
+    return 0, 0
 
 
 def parse_blast(path: Path, min_identity: float = 0.0, max_evalue: float = 10.0,
@@ -303,6 +323,13 @@ class Classifier:
                                         max_evalue=t["evalue"], min_len=t["blastn_min_len"]).items():
                     if q not in hits or h["bitscore"] > hits[q]["bitscore"]:
                         hits[q] = {**h, "method": "blastn_extra"}
+            if refs.get("viroid"):
+                viroid_min_len = min(int(t["blastn_min_len"]), 80)
+                for q, h in parse_blast(self._blast(query, refs["viroid"], "virus_viroid", task="blastn",
+                                                    evalue=t["evalue"]),
+                                        max_evalue=t["evalue"], min_len=viroid_min_len).items():
+                    if q not in hits or h["bitscore"] > hits[q]["bitscore"]:
+                        hits[q] = {**h, "method": "blastn_viroid"}
             if refs.get("virus_protein"):
                 rest = self._subset(query, set(hits), "virus_blastx_query.fa")
                 if rest:
@@ -318,7 +345,7 @@ class Classifier:
                                             max_evalue=t["evalue"]).items():
                         hits.setdefault(q, {**h, "method": "tblastx_extra"})
             return [("virus", hits)] if (refs.get("virus") or refs.get("virus_protein")
-                                         or refs.get("extra_virus_fasta")) else []
+                                         or refs.get("extra_virus_fasta") or refs.get("viroid")) else []
         if name == "kraken2":
             db = refs.get("kraken2_db")
             if not db:
@@ -379,8 +406,10 @@ class Classifier:
         return path
 
     def run(self, contigs: Path) -> dict[str, dict]:
-        names = [n for n, _ in read_fasta(contigs)]
-        lengths = {n: len(s) for n, s in read_fasta(contigs)}
+        recs = list(read_fasta(contigs))
+        names = [n for n, _ in recs]
+        lengths = {n: len(s) for n, s in recs}
+        circular = {n: detect_circular_overlap(s) for n, s in recs}
         assigned: dict[str, dict] = {}
         query = contigs
         for layer in self.cfg["priority"]:
@@ -395,21 +424,48 @@ class Classifier:
                 log.info("layer %-9s %-22s %6d contigs", layer, category, len(hits))
             query = self._subset(contigs, set(assigned), f"remaining_after_{layer}.fa")
         out = {}
+        circ_unclassified = 0
         for n in names:
             info = assigned.get(n, {"category": "unclassified", "layer": "-"})
-            out[n] = {"length": lengths[n], **info}
+            ov, unit = circular[n]
+            length = lengths[n]
+            method = info.get("method", info.get("layer", "-"))
+            short = length < 1000
+            protein_only = method == "diamond_blastx"
+            notes = []
+            if ov:
+                notes.append(f"circular_overlap:{ov}bp(unit:{unit}bp)")
+            if short:
+                notes.append("short<1kb")
+            if protein_only:
+                notes.append("protein_only")
+            if ov and 120 <= unit <= 600 and info.get("category") == "unclassified":
+                circ_unclassified += 1
+            out[n] = {"length": length, "circular_overlap_bp": ov, "circular_unit_len": unit,
+                      "short_contig": short, "protein_only": protein_only,
+                      "reliability_note": ";".join(notes), **info}
+        if circ_unclassified:
+            log.warning("%d unclassified contig(s) show terminal circularity (120-600 nt unit; possible viroid "
+                        "or circular RNA — consider --viroid FASTA)", circ_unclassified)
         return out
 
 
 def write_contig_table(result: dict[str, dict], path: Path) -> None:
-    cols = ["contig", "length", "category", "layer", "method", "best_hit", "best_hit_title", "identity", "cover"]
+    cols = ["contig", "length", "category", "layer", "method", "best_hit", "best_hit_title", "identity", "cover",
+            "circular_overlap_bp", "circular_unit_len", "short_contig", "protein_only", "reliability_note"]
     with open(path, "w") as fo:
         fo.write("\t".join(cols) + "\n")
         for c, r in result.items():
             ident = r.get("identity")
             cov = r.get("cover")
+            ov = int(r.get("circular_overlap_bp", 0) or 0)
+            unit = int(r.get("circular_unit_len", 0) or 0)
+            short = r.get("short_contig", int(r["length"]) < 1000)
+            prot = r.get("protein_only", r.get("method", r.get("layer", "-")) == "diamond_blastx")
+            note = str(r.get("reliability_note", "")).replace("\t", " ")
             fo.write("\t".join([
                 c, str(r["length"]), r["category"], r.get("layer", "-"),
                 r.get("method", r.get("layer", "-")), str(r.get("hit", "")), str(r.get("title", "")).replace("\t", " "),
                 f"{ident:.2f}" if isinstance(ident, float) else "", f"{cov:.3f}" if isinstance(cov, float) else "",
+                str(ov), str(unit), str(bool(short)).lower(), str(bool(prot)).lower(), note,
             ]) + "\n")

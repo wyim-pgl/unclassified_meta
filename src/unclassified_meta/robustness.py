@@ -268,7 +268,7 @@ def verify_em_folder(folder) -> dict:
     return rec
 
 
-TAXA_STEPS = ("taxa-table", "taxa-table --merge-panel")
+TAXA_STEPS = ("taxa-table", "taxa-table --merge-panel", "taxa-uncertainty")
 TAXA_BOOTSTRAP_NOTE = (
     "The read-resampling bootstrap was not assessed: taxa-table keeps the classifier's per-read candidate sets only "
     "in memory, so the EM cannot be refitted on resampled reads. Bootstrap direction and significance stability "
@@ -277,19 +277,46 @@ TAXA_BOOTSTRAP_NOTE = (
 
 
 def verify_taxa_folder(folder) -> dict:
-    """The sealed record of a taxa-table folder (`taxa-table --per-read --assign em` or its `merged/` folder)."""
-    rec = manifest.verify(folder, required=("counts.tsv", "features.tsv"), what="taxa tables")
+    """The sealed record of a taxa-table folder (`taxa-table --per-read --assign em`, `merged/`, or `taxa-uncertainty`)."""
+    req = ("em_expected_counts.tsv", "features.tsv") if (Path(folder) / "em_expected_counts.tsv").exists() \
+        else ("counts.tsv", "features.tsv")
+    rec = manifest.verify(folder, required=req, what="taxa tables")
     if rec.get("step") not in TAXA_STEPS:
         raise StepError(f"{folder} is a '{rec.get('step')}' folder, not a taxa-table folder (give the taxa-table "
-                        "output, or its merged/ folder when the panel was merged)")
+                        "output, its merged/ folder when the panel was merged, or a taxa-uncertainty folder)")
     return rec
 
 
 def taxa_inputs(args, folder: Path) -> Inputs:
-    """--taxa-table: counts.tsv = primary (EM expected counts), unique_counts.tsv = unique-only, imputations/
-    counts_NNN.tsv = posterior realizations, features.tsv = features. No bootstrap tables exist (TAXA_BOOTSTRAP_NOTE)."""
+    """--taxa-table / --taxa-uncertainty: maps taxa-table, merged/, or taxa-uncertainty folders."""
     rec = verify_taxa_folder(folder)
     arts = rec["artifacts"]
+    step = rec.get("step")
+    if step == "taxa-uncertainty":
+        opt = lambda n: str(folder / n) if n in arts else None
+        boots, imps = _numbered(arts, "bootstrap"), _numbered(arts, "realizations")
+        nb, nr = min(args.bootstrap_fits, len(boots)), min(args.realization_fits, len(imps))
+        if nb < args.bootstrap_fits:
+            log.warning("da-robustness: %d bootstrap table(s) in %s, %d requested", len(boots), folder,
+                        args.bootstrap_fits)
+        if nr < args.realization_fits:
+            log.warning("da-robustness: %d realization table(s) in %s, %d requested", len(imps), folder,
+                        args.realization_fits)
+        inp = Inputs(primary=str(folder / "em_expected_counts.tsv"), features=str(folder / "features.tsv"),
+                     metadata=str(args.metadata), unique=opt("unique_counts.tsv"),
+                     bootstraps=[str(folder / k) for k in boots[:nb]],
+                     realizations=[str(folder / k) for k in imps[:nr]],
+                     support=opt("assignment_support.tsv"), boot_abundance=opt("em_bootstrap_abundance.tsv"),
+                     normalized=opt("normalized_abundance.tsv"),
+                     taxa_record={"folder": str(folder), "step": step, "imputations": len(imps),
+                                  "reads_scope": rec.get("reads_scope"), "assignment": rec.get("assignment"),
+                                  "unique_counts": "unique_counts.tsv" in arts, "bootstraps": nb,
+                                  "available_bootstraps": len(boots), "seed": rec.get("seed")})
+        for p in inp.paths():
+            if p != inp.metadata:
+                inp.expected[p] = arts[str(Path(p).relative_to(folder))]
+        return inp
+
     imps = _numbered(arts, "imputations")
     nr = min(args.realization_fits, len(imps))
     if nr < args.realization_fits:
@@ -305,7 +332,7 @@ def taxa_inputs(args, folder: Path) -> Inputs:
                  metadata=str(args.metadata),
                  unique=str(folder / "unique_counts.tsv") if "unique_counts.tsv" in arts else None,
                  realizations=[str(folder / k) for k in imps[:nr]],
-                 taxa_record={"folder": str(folder), "step": rec.get("step"), "imputations": len(imps),
+                 taxa_record={"folder": str(folder), "step": step, "imputations": len(imps),
                               "reads_scope": rec.get("reads_scope"), "assignment": rec.get("assignment"),
                               "unique_counts": "unique_counts.tsv" in arts, "bootstraps": 0})
     for p in inp.paths():
@@ -353,11 +380,12 @@ def _bootstrap_default(args) -> None:
 def collect_inputs(args) -> Inputs:
     _bootstrap_default(args)
     unsealed = bool(getattr(args, "unsealed_input", False))
-    taxa_dir = getattr(args, "taxa_table", None)
-    if sum(bool(x) for x in (args.em_uncertainty, args.counts, taxa_dir)) != 1:
-        raise StepError("give exactly one of --em-uncertainty DIR, --taxa-table DIR or --counts FILE")
+    taxa_dir = getattr(args, "taxa_uncertainty", None) or getattr(args, "taxa_table", None)
+    if sum(bool(x) for x in (args.em_uncertainty, args.counts, getattr(args, "taxa_table", None),
+                             getattr(args, "taxa_uncertainty", None))) != 1:
+        raise StepError("give exactly one of --em-uncertainty DIR, --taxa-uncertainty DIR, --taxa-table DIR or --counts FILE")
     if taxa_dir and args.features:
-        raise StepError("--taxa-table takes its features from the folder's features.tsv; leave out --features")
+        raise StepError("--taxa-table / --taxa-uncertainty take features from the folder's features.tsv; leave out --features")
     if not taxa_dir and not args.features:
         raise StepError("--em-uncertainty and --counts need --features (features.tsv of the panel)")
     if taxa_dir:
@@ -1168,8 +1196,11 @@ def add_arguments_robustness(p) -> None:
                           "bootstrap and realization tables")
     src.add_argument("--taxa-table", metavar="DIR",
                      help="sealed taxa-table folder made with --per-read --assign em (or its merged/ folder after "
-                          "--merge-panel): primary = counts.tsv over ALL reads (classified + panel), plus "
-                          "unique_counts.tsv and the imputations as realizations; no bootstrap tables")
+                          "--merge-panel, or a taxa-uncertainty folder): primary = counts.tsv over ALL reads "
+                          "(classified + panel), plus unique_counts.tsv and imputations; bootstrap tables when "
+                          "given a taxa-uncertainty folder")
+    src.add_argument("--taxa-uncertainty", metavar="DIR",
+                     help="sealed taxa-uncertainty folder (full-sample read bootstrap and realizations)")
     src.add_argument("--counts", help="a single count table (primary only; no read-resampling analyses)")
     p.add_argument("--features", help="features.tsv of the panel (feature_id, label, parent_feature); needed with "
                                       "--em-uncertainty / --counts, taken from the folder with --taxa-table")
@@ -1577,7 +1608,7 @@ def _analyse(args, inp: Inputs, cp: dict, methods: list, cuts: list, rscript: st
         if "assignment_confidence" in sup.columns:
             conf = dict(zip(sup["feature_id"], sup["assignment_confidence"].astype(str)))
     taxa_support = None
-    if inp.taxa_record and inp.unique:          # --taxa-table: from the unique share of the EM expected reads
+    if inp.taxa_record and inp.unique and not inp.support:          # --taxa-table without taxa-uncertainty
         taxa_support = taxa_assignment_support(primary.loc[selected], read_counts(cp[inp.unique]), feats, samples)
         conf = dict(zip(taxa_support["feature_id"], taxa_support["assignment_confidence"]))
     cv = {}
@@ -2036,15 +2067,24 @@ def render_report(args, methods, sizes, selected, primary, analyses, status, sta
             f"- fits: {len(ok)} of {len(status)} succeeded", ""]
     tt = record.get("taxa_table")
     if tt:
-        out += ["## Input: the full taxa table", "",
-                f"Counts from the taxa-table folder {tt['folder']} ({tt['step']}): every read of the samples, the "
-                "classifier's assigned reads and the panel's unclassified reads, with EM expected counts as the primary "
-                f"table and {sum(1 for a in analyses if a.kind == 'real')} of its {tt['imputations']} imputations as "
-                "posterior realizations.",
-                ("assignment_confidence comes from the unique share of the EM expected reads (assignment_support.tsv); "
-                 "without a bootstrap CV it is at most moderate." if tt["unique_counts"] else
-                 "The folder has no unique_counts.tsv: no unique-only analysis, assignment_confidence not assessed."),
-                "", TAXA_BOOTSTRAP_NOTE, ""]
+        if tt.get("bootstraps"):
+            out += ["## Input: the full taxa table (with full-sample read bootstrap)", "",
+                    f"Counts from the {tt['step']} folder {tt['folder']} ({tt.get('reads_scope', 'taxa')}): every "
+                    f"read of the samples, with EM expected counts as primary, {tt['bootstraps']} of "
+                    f"{tt.get('available_bootstraps', tt['bootstraps'])} full-sample read-bootstrap refits and "
+                    f"{sum(1 for a in analyses if a.kind == 'real')} of {tt['imputations']} posterior realizations. "
+                    "assignment_confidence and boot_cv_median come from assignment_support.tsv / "
+                    "em_bootstrap_abundance.tsv.", ""]
+        else:
+            out += ["## Input: the full taxa table", "",
+                    f"Counts from the taxa-table folder {tt['folder']} ({tt['step']}): every read of the samples, the "
+                    "classifier's assigned reads and the panel's unclassified reads, with EM expected counts as the primary "
+                    f"table and {sum(1 for a in analyses if a.kind == 'real')} of its {tt['imputations']} imputations as "
+                    "posterior realizations.",
+                    ("assignment_confidence comes from the unique share of the EM expected reads (assignment_support.tsv); "
+                     "without a bootstrap CV it is at most moderate." if tt["unique_counts"] else
+                     "The folder has no unique_counts.tsv: no unique-only analysis, assignment_confidence not assessed."),
+                    "", TAXA_BOOTSTRAP_NOTE, ""]
     if low:
         mde = st["primary_se"].groupby(level=0).median() * z_mde80(alpha)
         out += ["## Low replication", "",

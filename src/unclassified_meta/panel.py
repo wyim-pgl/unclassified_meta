@@ -44,7 +44,8 @@ log = logging.getLogger("unclassified_meta")
 
 FEATURE_COLUMNS = ["feature_id", "label", "namespace", "accession", "identity_class", "n_sequences",
                    "total_length", "evidence", "n_contigs", "weighted_identity", "identity_min", "identity_max",
-                   "mixed_identity", "reference_included", "best_hit_title", "parent_feature"]
+                   "mixed_identity", "reference_included", "best_hit_title", "parent_feature",
+                   "short_contigs_only", "circular_candidate"]
 
 
 # ---------------------------------------------------------------- feature definition (pure, unit-tested)
@@ -105,6 +106,9 @@ def _bin_row(ns: str, acc: str, kind: str, members: list, weights: dict[str, flo
     else:
         cls, label = "unmatched", f"unmatched sequence {acc.replace('_', ' ')}"
     hits = sorted({m[2] for m in members if m[2]})
+    short_only = bool(recs) and all(int(x.length) < 1000 for x in recs)
+    circ = any(pd.notna(v) and str(v).strip() != "" and float(v) > 0
+               for v in (getattr(x, "circular_overlap_bp", 0) for x in recs))
     return {"feature_id": f"{ns}|{acc}|{cls}", "label": label, "namespace": ns, "accession": acc,
             "identity_class": cls, "n_sequences": len(recs), "total_length": int(sum(int(x.length) for x in recs)),
             "evidence": ";".join(methods) + (f" ({','.join(hits[:5])}{',...' if len(hits) > 5 else ''})"
@@ -114,7 +118,8 @@ def _bin_row(ns: str, acc: str, kind: str, members: list, weights: dict[str, flo
             "weighted_identity": round(wid, 2) if (wid is not None and kind == "nt") else "",
             "identity_min": round(min(ids), 2) if (ids and kind == "nt") else "",
             "identity_max": round(max(ids), 2) if (ids and kind == "nt") else "",
-            "mixed_identity": mixed, "reference_included": False, "best_hit_title": title, "parent_feature": ""}
+            "mixed_identity": mixed, "reference_included": False, "best_hit_title": title, "parent_feature": "",
+            "short_contigs_only": short_only, "circular_candidate": circ}
 
 
 def define_features(contigs: pd.DataFrame, weights: dict[str, float] | None, categories: set[str],
@@ -156,6 +161,8 @@ def define_features(contigs: pd.DataFrame, weights: dict[str, float] | None, cat
             layer = r.layer if isinstance(r.layer, str) else "ref"
             if method in ("blastn_extra", "tblastx_extra"):
                 ns = namespaces.get("extra_virus", "extra_virus")
+            elif method == "blastn_viroid":
+                ns = namespaces.get("viroid", "viroid")
             elif layer == "virus":
                 ns = namespaces.get("virus", "virus_ref")
             else:
@@ -235,7 +242,8 @@ def _version_rows(text: str) -> dict[str, tuple[str, str]]:
             for r in lines[1:] if len(r) > max(ri, vi)}
 
 
-def refs_namespaces(refs_dir: str | None, extra: str | None, text: str | None = None) -> tuple[dict[str, str], str]:
+def refs_namespaces(refs_dir: str | None, extra: str | None, text: str | None = None,
+                    viroid: str | None = None) -> tuple[dict[str, str], str]:
     """Versioned namespaces, each from the version of its own reference in REFS_VERSION.tsv (read from refs_dir
     when `text` is not given): RefSeq viral genomes and proteins by their release, Swiss-Prot by its fetch date.
     A reference whose version is not recorded, or recorded as unknown, gets 'unversioned'."""
@@ -257,6 +265,8 @@ def refs_namespaces(refs_dir: str | None, extra: str | None, text: str | None = 
           "protein": f"protein_ref_{sp_tag}", "kraken2": "kraken2_taxid"}
     if extra:
         ns["extra_virus"] = f"extra_virus:{slug(Path(extra).name)}"
+    if viroid:
+        ns["viroid"] = f"viroid:{slug(Path(viroid).name)}"
     return ns, text
 
 
@@ -312,13 +322,15 @@ def _append_fasta(src: Path, fo, prefix: str, seq2feature: dict, value_of) -> tu
     return n, total
 
 
-def check_references_against_run(recorded: dict, virus, rrna, extra_virus, hosts) -> None:
+def check_references_against_run(recorded: dict, virus, rrna, extra_virus, hosts,
+                                 viroid: str | None = None) -> None:
     """Every reference the panel consumes (the run's own and any override) must have the content the run
     recorded for it in references.used.json; a reference the run did not use has no record to match."""
     from .classify import source_digest
     rec_hosts = {r[0]: r[1] for r in (recorded.get("host") or []) if isinstance(r, list) and len(r) == 2}
     checks = [("virus", virus, recorded.get("virus")), ("rrna", rrna, recorded.get("rrna")),
-              ("extra_virus_fasta", extra_virus, recorded.get("extra_virus_fasta"))]
+              ("extra_virus_fasta", extra_virus, recorded.get("extra_virus_fasta")),
+              ("viroid", viroid, recorded.get("viroid"))]
     checks += [(f"host {h['name']}", h["fasta"], rec_hosts.get(h["name"])) for h in hosts]
     bad = []
     for label, path, rec in checks:
@@ -338,7 +350,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                 contig_list: str | None = None, same_identity: float = 95.0, add_reference_genomes: bool = True,
                 other_contig_decoy: bool = True, threads: int = 4, use_run_hosts: bool = True,
                 use_run_rrna: bool = True, strain_clusters: str | None = None,
-                strain_resolution: float = 98.0) -> Path:
+                strain_resolution: float = 98.0, viroid: str | None = None) -> Path:
     require("bowtie2-build", "seqkit")
     run_dir, outdir = Path(run_dir), Path(outdir)
     ctab, cfa = run_dir / "tables" / "contig_category.tsv", run_dir / "contigs" / "contigs.fa"
@@ -365,6 +377,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                          "build the panel with the run's references (leave --refs out) or rerun `run`")
     refs_dir = refs_dir or uref.get("refs_dir")
     extra_virus = uref.get("extra_virus_fasta")
+    viroid = viroid or uref.get("viroid")
     # a configured reference that is missing is an error, never a silent omission; leave one out explicitly
     # with --no-host-decoy, --no-rrna-decoy or --no-reference-genomes
     for h in hosts:
@@ -374,7 +387,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
     if rrna and not Path(rrna).exists():
         raise FileNotFoundError(f"rRNA reference {rrna} not found (pass --rrna FASTA, or --no-rrna-decoy)")
     if recorded is not None:
-        check_references_against_run(recorded.get("references") or {}, virus, rrna, extra_virus, hosts)
+        check_references_against_run(recorded.get("references") or {}, virus, rrna, extra_virus, hosts, viroid)
     # a decoy that loads nothing must not silently remove the run's host/rRNA contigs from the decoys
     for label, f in [(f"host genome {h['name']}", h["fasta"]) for h in hosts] + ([("rRNA reference", rrna)] if rrna else []):
         if not _has_sequence(f):
@@ -382,7 +395,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                              "(--no-host-decoy / --no-rrna-decoy)")
     refuse_overlap([outdir / n for n in PANEL_ARTIFACTS + ("provenance.json",)],
                    [ctab, cfa, run_dir / "tables" / "contig_counts.tsv", virus, rrna, extra_targets, uref.get("extra_virus_fasta"),
-                    strain_clusters] + [h["fasta"] for h in hosts], "panel-build")
+                    viroid, strain_clusters] + [h["fasta"] for h in hosts], "panel-build")
     strain_map = None
     if strain_clusters:
         # operational clusters of strain-evidence (sealed; made from this very run's contig table)
@@ -422,11 +435,11 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
     unmatched = [r.contig for r in picked.itertuples() if not (isinstance(r.best_hit, str) and r.best_hit not in ("", "nan"))]
     clusters = cluster_unmatched(cfa, unmatched, work, threads)
     if recorded is not None:
-        namespaces, refs_version = refs_namespaces(None, extra_virus, recorded.get("refs_version") or "")
+        namespaces, refs_version = refs_namespaces(None, extra_virus, recorded.get("refs_version") or "", viroid=viroid)
     else:
         log.warning("%s not found (run made by an older version): namespaces are taken from the current %s",
                     used_refs, refs_dir or "references")
-        namespaces, refs_version = refs_namespaces(refs_dir, extra_virus)
+        namespaces, refs_version = refs_namespaces(refs_dir, extra_virus, viroid=viroid)
     if strain_map is not None:
         unknown = sorted(set(strain_map) - set(contigs["contig"]))
         if unknown:
@@ -443,14 +456,15 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
     ref_feature: dict[tuple, str] = {}          # (source, accession) -> feature id
     ref_files: dict[str, Path] = {}
     if add_reference_genomes:
-        for src_key, fasta in (("virus", virus), ("extra_virus", extra_virus)):
+        for src_key, fasta in (("virus", virus), ("extra_virus", extra_virus), ("viroid", viroid)):
             ns = namespaces.get(src_key)
             want = {r.accession: r for r in feats.itertuples() if ns and r.namespace == ns
                     and r.identity_class in ("same", "like")}
             if not want:
                 continue
             if not fasta or not Path(fasta).exists():
-                opt = "--virus FASTA" if src_key == "virus" else "the run's extra_virus_fasta"
+                opt = ("--virus FASTA" if src_key == "virus"
+                       else ("--viroid FASTA" if src_key == "viroid" else "the run's extra_virus_fasta"))
                 raise FileNotFoundError(f"{src_key} reference {fasta or '(not set)'} not found, but {len(want)} "
                                         f"features are named after its genomes (provide {opt}, or "
                                         "--no-reference-genomes)")
@@ -480,7 +494,8 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                                                   if parent else "reference genome of a 'like' bin"),
                                      "n_contigs": 0, "weighted_identity": "", "identity_min": "", "identity_max": "",
                                      "mixed_identity": False, "reference_included": True,
-                                     "best_hit_title": r.best_hit_title, "parent_feature": parent})
+                                     "best_hit_title": r.best_hit_title, "parent_feature": parent,
+                                     "short_contigs_only": False, "circular_candidate": False})
     feats = pd.concat([feats, pd.DataFrame(ref_rows, columns=FEATURE_COLUMNS)], ignore_index=True) if ref_rows else feats
 
     # write the panel FASTA
@@ -515,6 +530,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                 fo.write(f">{key}\n{seq}\n")
         extra_rows = []
         if extra_targets:
+            from .classify import detect_circular_overlap
             ns = f"extra:{slug(Path(extra_targets).name)}"
             titles = {}
             with open_text(extra_targets) as fh:
@@ -531,7 +547,8 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
                                    "total_length": len(seq), "evidence": "extra target (user FASTA)", "n_contigs": 0,
                                    "weighted_identity": "", "identity_min": "", "identity_max": "",
                                    "mixed_identity": False, "reference_included": True, "best_hit_title": titles[sid],
-                                   "parent_feature": ""})
+                                   "parent_feature": "", "short_contigs_only": len(seq) < 1000,
+                                   "circular_candidate": detect_circular_overlap(seq)[0] > 0})
         if extra_rows:
             feats = pd.concat([feats, pd.DataFrame(extra_rows, columns=FEATURE_COLUMNS)], ignore_index=True)
         decoys = []
@@ -586,6 +603,8 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
         inputs["virus_reference"] = Path(virus)
     if "extra_virus" in ref_files:
         inputs["extra_virus_reference"] = Path(extra_virus)
+    if "viroid" in ref_files:
+        inputs["viroid_reference"] = Path(viroid)
     if rrna:
         inputs["rrna_reference"] = Path(rrna)
     for h in hosts:

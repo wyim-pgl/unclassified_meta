@@ -213,27 +213,31 @@ panel features collapsed into their taxon rows).
 | primary (EM expected counts) | `em_expected_counts.tsv` | `counts.tsv` |
 | unique-only table | `unique_counts.tsv` | unmerged: `unique_counts.tsv`. merged: **new**, written by the merge when the taxa side has `unique_counts.tsv` and the panel-quant folder seals `equivalence_classes.tsv` + `unique_counts.tsv`: taxa unique reads + panel fragments whose candidates all map to the row (`--ambiguous em`; a decoy or a feature of another row breaks it), or the collapsed panel counts (ledger policy, where counts are unique by construction). The two sides hold disjoint reads, so the sum is exact |
 | realizations (posterior draws) | `realizations/counts_NNN.tsv` | `imputations/counts_NNN.tsv` (`em.imputations`; taxa stream 1, panel stream 2, merged per imputation) |
-| read-bootstrap tables | `bootstrap/counts_NNN.tsv` | **none** |
-| assignment confidence | `viral_unique_read_support.tsv` | derived in da-robustness: `uncertainty.classify` on unique_total and em_total summed over the analysed samples, CV undefined, `identity_class` from features.tsv. This is the em-uncertainty rule, so the result is at most `moderate` (`high` needs a bootstrap CV ≤ 0.2). Written to `assignment_support.tsv` |
-| bootstrap abundance CV | `em_bootstrap_abundance.tsv` | **none**, so `abundance_stability` is `not_assessed` |
+| read-bootstrap tables | `bootstrap/counts_NNN.tsv` | **with `taxa-uncertainty`**: written from `taxa/equivalence_classes.tsv` (and `quant/fragment_classes.tsv` when merged); without `taxa-uncertainty`, none |
+| assignment confidence | `viral_unique_read_support.tsv` | with `taxa-uncertainty`: `assignment_support.tsv` (unique fraction + bootstrap CV). With `--taxa-table` directly: derived in `da-robustness` with CV undefined, at most `moderate`, written to `assignment_support.tsv` |
+| bootstrap abundance CV | `em_bootstrap_abundance.tsv` | with `taxa-uncertainty`: `em_bootstrap_abundance.tsv`; directly from `--taxa-table`: **none**, so `abundance_stability` is `not_assessed` |
 | normalized abundance | `normalized_abundance.tsv` | from the primary table (per million of the table's column sum), as for `--counts` |
 | features | `--features` | the folder's `features.tsv` (`--features` is refused) |
 
-**Why there is no bootstrap.** A pair-preserving read bootstrap of the whole sample would need, per sample, the
-taxa side's candidate classes (token tuples, including the dropped / unresolved / unknown tokens), the reads
-dropped whole for the panel lineage, the unclassified + below-threshold count, the panel's classes for exactly
-those reads, and the collapse plan. Each replicate would draw one multinomial over all of them, refit both EMs and
-then merge and collapse. `build_table_from_per_read` holds the taxa classes only in memory (`rep.em["classes"]`)
-and writes none of them, and the merged manifest does not record which panel-quant folder it used. A
-`taxa-uncertainty` step therefore needs `taxa-table` to write its own `equivalence_classes.tsv` and the merge to
-record its panel folder. That is the follow-up. Until then the bootstrap stabilities are NaN, i.e. not assessed.
-The conclusion rule is unchanged (not assessed = not met), so **no feature of a `--taxa-table` run can be
-`high_confidence`**. The report and the `unmet_conditions` column say this. The rule is not weakened for this mode.
+**Full-sample read bootstrap (`taxa-uncertainty`, module `taxa_uncertainty.py`).** `taxa-table --per-read --assign em`
+now writes `equivalence_classes.tsv` (`T_DROPPED_WHOLE`, `T_UNCLASSIFIED`, `T_BELOW`, and candidate token tuples per
+sample) and `taxa-table --merge-panel` seals its `taxa_dir`, `taxa_manifest_sha256`, `panel_quant_dir`,
+`panel_provenance_sha256`, and `reads_scope` in `MANIFEST.json`. `taxa-uncertainty --taxa-table DIR -o OUT` consumes
+either an unmerged `taxa-table --per-read --assign em` folder or a `merged/` folder:
+- For `reads_scope == 'unclassified'`, each replicate draws **one** joint multinomial of `total_input_reads` across the
+  taxa equivalence classes (plus `dropped_whole`) and the panel classes (including unmapped), refits EM on both sides,
+  and collapses panel features via `collapsed.tsv`.
+- For `reads_scope == 'all'`, each side resamples its full read universe (`Multinomial(N_total)`), refits EM (or applies
+  panel ledger policy), and merges/collapses per replicate.
+- Writes `unique_counts.tsv`, `em_expected_counts.tsv`, `normalized_abundance.tsv`, `em_bootstrap_abundance.tsv`,
+  `em_assignment_uncertainty.tsv`, `assignment_support.tsv`, `bootstrap/counts_NNN.tsv`, `realizations/counts_NNN.tsv`,
+  and figures, sealed with `MANIFEST.json`.
 
-**Interface.** `--taxa-table DIR` is mutually exclusive with `--em-uncertainty` and `--counts`. The folder must
-carry a manifest whose step is `taxa-table` or `taxa-table --merge-panel`, and every file read is copied privately
-and checked against that manifest, so a changed table is refused. The run records `taxa_table` (folder, step,
-imputations, reads scope, unique table present) in its `MANIFEST.json`.
+**Interfaces.** `--taxa-table DIR` and `--taxa-uncertainty DIR` are mutually exclusive with `--em-uncertainty` and
+`--counts`. Both carry manifests checked privately before reading, and record `taxa_table` (folder, step, imputations,
+bootstraps, reads scope, unique table present) in `MANIFEST.json`. With `--taxa-table` directly, no feature can be
+`high_confidence` (`not_assessed`); with `--taxa-uncertainty`, full-sample bootstrap stability and bootstrap CV are
+assessed under the exact unchanged conclusion rule.
 
 ## Reproducibility
 
