@@ -16,20 +16,39 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from .io_utils import make_staging_dir, read_fasta, remove_staging_dir, write_fasta
+from .io_utils import make_staging_dir, open_text, read_fasta, remove_staging_dir, write_fasta
 from .runner import StepError, require, sh
 
 log = logging.getLogger("unclassified_meta")
 
 BLAST_FMT = "6 qseqid sseqid pident length qlen qstart qend evalue bitscore stitle"
 
-# Kraken2 lineage -> category; checked from the leaf upwards, first match wins.
-KRAKEN_TAXA = [("9606", "human"), ("10239", "virus"), ("2", "bacteria"), ("2157", "archaea"),
-               ("4751", "fungi"), ("33090", "plant"), ("33208", "animal"), ("2759", "other_eukaryote")]
+PROTOZOA_TAXIDS = (
+    "2698737",  # Sar
+    "2611352",  # Discoba
+    "554915",   # Amoebozoa
+    "2611341",  # Metamonada
+    "3027",     # Cryptophyceae
+    "2608109",  # Haptista
+    "2608240",  # CRuMs
+    "554296",   # Apusozoa
+    "1401294",  # Breviatea
+    "38254",    # Glaucocystophyceae
+)
+# Kraken2 / Centrifuger lineage -> category; checked from the leaf upwards, first match wins.
+KRAKEN_TAXA = [
+    ("9606", "human"),
+    ("10239", "virus"), ("12884", "virus"),
+    ("2", "bacteria"), ("2157", "archaea"),
+    ("4751", "fungi"), ("33090", "plant"), ("33208", "animal"),
+    *((tid, "protozoa") for tid in PROTOZOA_TAXIDS),
+    ("2759", "other_eukaryote"),
+]
 
 
 def merged_cover(intervals: list[tuple[int, int]]) -> int:
@@ -134,6 +153,45 @@ def kraken_category(taxid: str, parent: dict) -> str:
             break
         t, seen = parent[t], seen + 1
     return "other"
+
+
+def protein_ox_taxid(title: str) -> str | None:
+    """Extract NCBI taxID from a UniProt/Swiss-Prot OX=<taxid> field, if present."""
+    m = re.search(r"\bOX=(\d+)\b", title or "")
+    return m.group(1) if m else None
+
+
+def _load_nodes_and_merged(nodes_path: Path) -> tuple[dict[str, str], dict[str, str]]:
+    from .taxa import Taxonomy
+    parent = Taxonomy(nodes_path).parent
+    merged: dict[str, str] = {}
+    merged_path = nodes_path.with_name("merged.dmp")
+    if merged_path.exists():
+        with open_text(merged_path) as fh:
+            for line in fh:
+                parts = [p.strip() for p in line.split("|")]
+                if len(parts) >= 2 and parts[0] and parts[1]:
+                    merged[parts[0]] = parts[1]
+    return parent, merged
+
+
+def _protein_taxonomy_parent(refs: dict) -> tuple[dict[str, str], dict[str, str]]:
+    from .config import centrifuger_taxonomy_files, protein_taxonomy_nodes
+
+    pt_nodes = protein_taxonomy_nodes(refs.get("protein_taxonomy"))
+    if pt_nodes is not None:
+        return _load_nodes_and_merged(pt_nodes)
+    cfr_tax = centrifuger_taxonomy_files(refs.get("centrifuger_taxonomy"))
+    if cfr_tax is not None:
+        return _load_nodes_and_merged(cfr_tax[0])
+    k2_tax = refs.get("kraken2_taxonomy") or (
+        str(Path(refs["kraken2_db"]) / "ktaxonomy.tsv") if refs.get("kraken2_db") else None
+    )
+    if k2_tax and Path(k2_tax).exists():
+        parent, _ = load_ktaxonomy(Path(k2_tax))
+        return parent, {}
+    raise ValueError("protein OX taxonomy classification requires protein_taxonomy, centrifuger_taxonomy, "
+                     "or Kraken2 taxonomy")
 
 
 _DIGESTS: dict[tuple, str] = {}
@@ -346,6 +404,8 @@ class Classifier:
                         hits.setdefault(q, {**h, "method": "tblastx_extra"})
             return [("virus", hits)] if (refs.get("virus") or refs.get("virus_protein")
                                          or refs.get("extra_virus_fasta") or refs.get("viroid")) else []
+        if name == "centrifuger":
+            return self._centrifuger(query)
         if name == "kraken2":
             db = refs.get("kraken2_db")
             if not db:
@@ -375,9 +435,89 @@ class Classifier:
                 return []
             dbs = [d for d in dbs if d]
             out = self._diamond(query, dbs[0] if len(dbs) == 1 else dbs, "protein", th["protein"]["evalue"])
-            return [("protein", {q: {**h, "method": "diamond_blastx"}
-                                 for q, h in parse_blast(out, max_evalue=th["protein"]["evalue"]).items()})]
+            hits = {q: {**h, "method": "diamond_blastx"}
+                    for q, h in parse_blast(out, max_evalue=th["protein"]["evalue"]).items()}
+            if not th["protein"].get("assign_ox_category"):
+                return [("protein", hits)]
+            parent, merged = _protein_taxonomy_parent(refs)
+            per_cat: dict[str, dict] = defaultdict(dict)
+            for q, h in hits.items():
+                ox = protein_ox_taxid(h.get("title", ""))
+                tid = merged.get(ox, ox) if ox else None
+                cat = kraken_category(tid, parent) if (tid and tid in parent) else "protein"
+                per_cat[cat][q] = h
+            return sorted(per_cat.items())
         raise ValueError(name)
+
+    def _centrifuger(self, query: Path) -> list[tuple[str, dict]]:
+        """Classify remaining contigs across one or more Centrifuger indexes, keeping highest-scoring hit(s)."""
+        from .config import centrifuger_dbs, centrifuger_taxonomy_files
+        from .taxa import Taxonomy, scan_names
+
+        dbs = centrifuger_dbs(self.cfg["references"])
+        if not dbs:
+            return []
+        tax_files = centrifuger_taxonomy_files(self.cfg["references"].get("centrifuger_taxonomy"))
+        if not tax_files:
+            raise ValueError("references.centrifuger_taxonomy is required when references.centrifuger_db is set")
+        require("centrifuger")
+        nodes_path, names_path = tax_files
+        t = self.cfg["thresholds"].get("centrifuger", {})
+        min_hitlen = int(t.get("min_hitlen", 60))
+        min_score = int(t.get("min_score", 0))
+        k = int(t.get("k", 5))
+        hitk_factor = int(t.get("hitk_factor", 40))
+
+        best: dict[str, tuple[float, int, int, set[str]]] = {}
+        for idx, prefix in enumerate(dbs):
+            out = self.work / f"centrifuger_{idx}_{query.stem}.tsv"
+            sh(["centrifuger", "-x", str(prefix), "-k", str(k), "--hitk-factor", str(hitk_factor),
+                "-t", str(self.threads), "-u", str(query)], stdout=out)
+            with open(out) as fh:
+                for line in fh:
+                    if not line or line.startswith("readID\t"):
+                        continue
+                    f = line.rstrip("\n").split("\t")
+                    if len(f) < 7:
+                        continue
+                    qid, seqid, tid = f[0], f[1], f[2]
+                    if tid == "0" or seqid == "unclassified":
+                        continue
+                    score = float(f[3])
+                    hitlen = int(float(f[5]))
+                    qlen = int(float(f[6]))
+                    if score < min_score or hitlen < min_hitlen:
+                        continue
+                    cur = best.get(qid)
+                    if cur is None or score > cur[0]:
+                        best[qid] = (score, hitlen, qlen, {tid})
+                    elif score == cur[0]:
+                        best[qid] = (score, max(cur[1], hitlen), max(cur[2], qlen), cur[3] | {tid})
+
+        if not best:
+            return []
+        tax = Taxonomy(nodes_path)
+        resolved: dict[str, str] = {}
+        for qid, (_, _, _, tids) in best.items():
+            known = [tid for tid in sorted(tids) if tax.path(tid)]
+            if len(known) == 1:
+                resolved[qid] = known[0]
+            elif len(known) > 1:
+                resolved[qid] = tax.lca(known) or known[0]
+            else:
+                resolved[qid] = sorted(tids)[0]
+        tname, _ = scan_names(names_path, want_ids=set(resolved.values()))
+        per_cat: dict[str, dict] = defaultdict(dict)
+        for qid, (score, hitlen, qlen, _) in best.items():
+            tid = resolved[qid]
+            cat = kraken_category(tid, tax.parent)
+            per_cat[cat][qid] = {
+                "hit": tid,
+                "title": tname.get(tid, tid),
+                "method": "centrifuger",
+                "cover": min(1.0, hitlen / qlen) if qlen > 0 else None,
+            }
+        return sorted(per_cat.items())
 
     def _drop_cellular_homologs(self, hits: dict[str, dict], query: Path) -> None:
         """Viral protein sets (giant viruses especially) carry homologs of cellular genes. A contig assigned to a

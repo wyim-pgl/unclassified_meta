@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 
 import pandas as pd
 
-CATEGORY_ORDER = ["virus", "bacteria", "archaea", "fungi", "human", "animal", "plant", "other_eukaryote",
+CATEGORY_ORDER = ["virus", "bacteria", "archaea", "fungi", "protozoa", "human", "animal", "plant", "other_eukaryote",
                   "protein", "rRNA", "organelle", "other", "kraken2_hit", "unclassified", "not_assembled"]
 
 

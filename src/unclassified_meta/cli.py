@@ -23,7 +23,8 @@ from .runner import StepError, setup_logging
 _NOT_INPUTS = {"cmd", "outdir", "group", "formula", "reference_level", "rand_formula", "p_adjust", "categories",
                "suffix", "rank", "namespace", "drop_lineage", "panel_lineage", "report_format", "preset",
                "reads_scope", "prefix", "classifier", "n_reads", "mode", "subsample", "only", "feature", "lane",
-               "markers", "min_marker_reads", "quantile", "k", "min_markers", "poisson_level", "max_rate"}
+               "markers", "min_marker_reads", "quantile", "k", "min_markers", "poisson_level", "max_rate",
+               "centrifuger_min_hitlen", "centrifuger_min_score", "centrifuger_hitk_factor"}
 
 
 def _samples(args):
@@ -81,8 +82,10 @@ def _hosts(values):
 def _cfg(args) -> dict:
     refs = {}
     for key, attr in (("refs_dir", "refs"), ("rrna", "rrna"), ("virus", "virus"), ("virus_protein", "virus_protein"),
-                      ("protein", "protein"), ("organelle", "organelle"), ("extra_virus_fasta", "extra_virus_fasta"),
-                      ("viroid", "viroid"), ("host_proteome", "host_proteome"), ("kraken2_db", "kraken2_db")):
+                      ("protein", "protein"), ("protein_taxonomy", "protein_taxonomy"),
+                      ("organelle", "organelle"), ("extra_virus_fasta", "extra_virus_fasta"),
+                      ("viroid", "viroid"), ("host_proteome", "host_proteome"), ("kraken2_db", "kraken2_db"),
+                      ("centrifuger_db", "centrifuger_db"), ("centrifuger_taxonomy", "centrifuger_taxonomy")):
         v = getattr(args, attr, None)
         if v:
             refs[key] = v
@@ -96,7 +99,16 @@ def _cfg(args) -> dict:
     if refs:
         over["references"] = refs
     if getattr(args, "tblastx", False):
-        over["thresholds"] = {"virus": {"tblastx_extra": True}}
+        over.setdefault("thresholds", {})["virus"] = {"tblastx_extra": True}
+    if getattr(args, "protein_ox_taxonomy", False):
+        over.setdefault("thresholds", {})["protein"] = {"assign_ox_category": True}
+    cfr_th = {k: v for k, v in (
+        ("min_hitlen", getattr(args, "centrifuger_min_hitlen", None)),
+        ("min_score", getattr(args, "centrifuger_min_score", None)),
+        ("hitk_factor", getattr(args, "centrifuger_hitk_factor", None)),
+    ) if v is not None}
+    if cfr_th:
+        over.setdefault("thresholds", {})["centrifuger"] = cfr_th
     return load_config(getattr(args, "config", None), over)
 
 
@@ -131,17 +143,34 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--virus", help="virus genome FASTA (default from --refs: RefSeq viral)")
     r.add_argument("--virus-protein", help="virus protein .dmnd/FASTA (default from --refs)")
     r.add_argument("--protein", help="plant protein .dmnd/FASTA (default from --refs: Swiss-Prot Viridiplantae)")
+    r.add_argument("--protein-ox-taxonomy", action="store_true",
+                   help="classify protein-layer DIAMOND hits by UniProt OX=<taxid> using the configured taxonomy "
+                        "(default: keep 'protein')")
+    r.add_argument("--protein-taxonomy", metavar="DIR",
+                   help="optional taxonomy folder (nodes.dmp, optional merged.dmp) for --protein-ox-taxonomy; "
+                        "defaults to --centrifuger-taxonomy or Kraken2 taxonomy")
     r.add_argument("--host-proteome", help="optional host protein FASTA added to the protein layer")
     r.add_argument("--organelle", help="optional plastid/mitochondrial genome FASTA")
     r.add_argument("--extra-virus-fasta", help="optional small custom virus genome FASTA (BLASTN)")
     r.add_argument("--viroid", help="optional curated viroid / circular small-RNA nucleotide FASTA (BLASTN)")
     r.add_argument("--tblastx", action="store_true", help="also run TBLASTX against --extra-virus-fasta")
     r.add_argument("--kraken2-db", help="optional Kraken2 database to classify contigs")
+    r.add_argument("--centrifuger-db", action="append", metavar="PREFIX",
+                   help="optional Centrifuger index prefix to classify contigs (repeatable)")
+    r.add_argument("--centrifuger-taxonomy", metavar="DIR",
+                   help="folder with nodes.dmp and names.dmp for --centrifuger-db")
+    r.add_argument("--centrifuger-min-hitlen", type=int, default=None,
+                   help="minimum hit length for Centrifuger contig classification (default 60)")
+    r.add_argument("--centrifuger-min-score", type=int, default=None,
+                   help="minimum score for Centrifuger contig classification (default 0)")
+    r.add_argument("--centrifuger-hitk-factor", type=int, default=None,
+                   help="centrifuger --hitk-factor for contig classification (default 40; 0 = unrestricted)")
     r.add_argument("--subsample", help="reads (pairs) per sample: a number (default 1000000) or 'all'")
     r.add_argument("--seed", type=int, help="subsampling seed (default 11)")
     r.add_argument("--memory", type=float, help="memory for the assembler in GB (default 32)")
     r.add_argument("-t", "--threads", type=int, help="threads (default 8)")
-    r.add_argument("--assembler", choices=["auto", "rnaspades", "megahit", "metaspades"])
+    r.add_argument("--assembler", choices=["auto", "rnaspades", "rnaviralspades", "rnaspades+rnaviralspades",
+                                            "megahit", "metaspades"])
     r.add_argument("--min-contig-len", type=int, help="minimum contig length (default 300)")
     r.add_argument("--keep-work", action="store_true", help="keep pooled reads in work/")
     _threshold_args(r)

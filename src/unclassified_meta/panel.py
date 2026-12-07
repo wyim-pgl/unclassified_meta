@@ -51,8 +51,12 @@ FEATURE_COLUMNS = ["feature_id", "label", "namespace", "accession", "identity_cl
 # ---------------------------------------------------------------- feature definition (pure, unit-tested)
 
 def organism_of(title: str) -> str | None:
-    """Organism in the trailing [brackets] of a RefSeq protein title, if any."""
-    m = re.search(r"\[([^\[\]]+)\]\s*$", title or "")
+    """Organism in trailing [brackets] (RefSeq) or UniProt OS= field, if any."""
+    text = title or ""
+    m = re.search(r"\[([^\[\]]+)\]\s*$", text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"(?:^|\s)OS=(.+?)(?=\s+(?:OX|GN|PE|SV)=|\s*$)", text)
     return m.group(1).strip() if m else None
 
 
@@ -101,8 +105,9 @@ def _bin_row(ns: str, acc: str, kind: str, members: list, weights: dict[str, flo
     elif kind == "protein_like":
         cls = "protein_like"
         label = f"{organism_of(title) or clean_title(title, acc)}-like (protein only)"
-    elif kind == "kraken2":
-        cls, label = "kraken2", f"{title or acc} (Kraken2 contig assignment)"
+    elif kind in ("kraken2", "centrifuger"):
+        tag = "Kraken2" if kind == "kraken2" else "Centrifuger"
+        cls, label = kind, f"{title or acc} ({tag} contig assignment)"
     else:
         cls, label = "unmatched", f"unmatched sequence {acc.replace('_', ' ')}"
     hits = sorted({m[2] for m in members if m[2]})
@@ -155,8 +160,8 @@ def define_features(contigs: pd.DataFrame, weights: dict[str, float] | None, cat
             org = organism_of(title)
             ns = namespaces.get("virus_protein" if r.category == "virus" else "protein", "protein_ref")
             key = (ns, f"org:{slug(org)}" if org else hit, "protein_like")
-        elif method == "kraken2":
-            key = (namespaces.get("kraken2", "kraken2"), f"taxid:{hit}", "kraken2")
+        elif method in ("kraken2", "centrifuger"):
+            key = (namespaces.get(method, method), f"taxid:{hit}", method)
         else:
             layer = r.layer if isinstance(r.layer, str) else "ref"
             if method in ("blastn_extra", "tblastx_extra"):
@@ -262,7 +267,8 @@ def refs_namespaces(refs_dir: str | None, extra: str | None, text: str | None = 
     sp_tag = f"d{sp.group(1)}" if sp else (f"d{sp_date}" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", sp_date or "") else "unversioned")
     ns = {"virus": f"refseq_viral_{release('refseq_viral_genomic')}",
           "virus_protein": f"refseq_viral_protein_{release('refseq_viral_protein')}",
-          "protein": f"protein_ref_{sp_tag}", "kraken2": "kraken2_taxid"}
+          "protein": f"protein_ref_{sp_tag}", "kraken2": "kraken2_taxid",
+          "centrifuger": "centrifuger_taxid"}
     if extra:
         ns["extra_virus"] = f"extra_virus:{slug(Path(extra).name)}"
     if viroid:
@@ -273,6 +279,30 @@ def refs_namespaces(refs_dir: str | None, extra: str | None, text: str | None = 
 def _has_sequence(fasta: str | Path) -> bool:
     """At least one record with a non-empty sequence (reads only until the first one)."""
     return any(seq for _, seq in read_fasta(fasta))
+
+
+def _extract_reference_fasta(fasta: Path, ids_file: Path, out: Path, found_file: Path) -> None:
+    """Use a fresh .fai index with samtools faidx when available for O(k) lookup, else seqkit grep."""
+    fai = Path(f"{fasta}.fai")
+    want = [line.strip() for line in ids_file.read_text().splitlines() if line.strip()]
+    want_set = set(want)
+    if want_set and fai.exists() and fai.stat().st_mtime >= fasta.stat().st_mtime \
+            and all(":" not in x for x in want_set) and shutil.which("samtools"):
+        present = []
+        with open(fai) as fh:
+            for line in fh:
+                seq_id = line.split("\t", 1)[0]
+                if seq_id in want_set:
+                    present.append(seq_id)
+                    if len(present) == len(want_set):
+                        break
+        if not present:
+            out.write_text("")
+            return
+        found_file.write_text("\n".join(present) + "\n")
+        sh(["samtools", "faidx", str(fasta), "-r", str(found_file), "-o", str(out)])
+        return
+    sh(f"seqkit grep -f {shlex.quote(str(ids_file))} {shlex.quote(str(fasta))} > {shlex.quote(str(out))}")
 
 
 def cluster_unmatched(contig_fa: Path, names: list[str], work: Path, threads: int,
@@ -471,7 +501,7 @@ def build_panel(run_dir: Path, outdir: Path, categories: list[str], hosts: list[
             ids = work / f"reference_ids_{src_key}.txt"
             ids.write_text("\n".join(sorted(want)) + "\n")
             out = work / f"reference_genomes_{src_key}.fa"
-            sh(f"seqkit grep -f {shlex.quote(str(ids))} {shlex.quote(str(fasta))} > {shlex.quote(str(out))}")
+            _extract_reference_fasta(Path(fasta), ids, out, work / f"reference_found_{src_key}.txt")
             ref_files[src_key] = out
             found = {acc: len(seq) for acc, seq in read_fasta(out)}
             bad = sorted(a for a in want if not found.get(a))

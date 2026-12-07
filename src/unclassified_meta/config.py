@@ -11,7 +11,42 @@ import yaml
 from .io_utils import open_text
 
 CLASSIFIERS = ("kraken2", "centrifuge", "centrifuger", "none")
-LAYERS = ("rrna", "organelle", "host", "virus", "kraken2", "protein")
+LAYERS = ("rrna", "organelle", "host", "virus", "centrifuger", "kraken2", "protein")
+
+
+def centrifuger_dbs(refs: dict) -> list[str]:
+    """Configured Centrifuger index prefixes (normalises a single string or a list)."""
+    v = refs.get("centrifuger_db")
+    if not v:
+        return []
+    items = [v] if isinstance(v, (str, Path)) else list(v)
+    return [str(x) for x in items if x]
+
+
+def centrifuger_taxonomy_files(spec) -> tuple[Path, Path] | None:
+    """Resolve Centrifuger nodes.dmp and names.dmp from a directory or a {nodes, names} mapping."""
+    if not spec:
+        return None
+    if isinstance(spec, dict):
+        nodes, names = spec.get("nodes"), spec.get("names")
+        if not nodes or not names:
+            raise ValueError("references.centrifuger_taxonomy mapping must set both 'nodes' and 'names'")
+        return Path(nodes), Path(names)
+    d = Path(spec)
+    return d / "nodes.dmp", d / "names.dmp"
+
+
+def protein_taxonomy_nodes(spec) -> Path | None:
+    """Resolve nodes.dmp from a taxonomy directory, a {nodes: ...} mapping, or a nodes file path."""
+    if not spec:
+        return None
+    if isinstance(spec, dict):
+        nodes = spec.get("nodes")
+        if not nodes:
+            raise ValueError("references.protein_taxonomy mapping must set 'nodes'")
+        return Path(nodes)
+    p = Path(spec)
+    return p if p.suffix == ".dmp" else p / "nodes.dmp"
 
 DEFAULTS: dict = {
     "mode": "rna",                 # rna | dna
@@ -23,7 +58,7 @@ DEFAULTS: dict = {
     "min_contig_len": 300,
     "min_score": 0,                # Centrifuge(r) only: assignments with a lower score count as unclassified
     "min_hitlen": 0,               # Centrifuge(r) only: assignments with a shorter hit count as unclassified
-    "assembler": "auto",           # auto (rna: rnaspades, dna: megahit) | rnaspades | megahit | metaspades
+    "assembler": "auto",           # auto (rna: rnaspades, dna: megahit) | rnaspades | rnaviralspades | rnaspades+rnaviralspades | megahit | metaspades
     "references": {
         # REQUIRED (made by `unclassified-meta download-refs --outdir refs`; point refs_dir at that folder)
         "refs_dir": None,
@@ -39,6 +74,9 @@ DEFAULTS: dict = {
         "host_proteome": None,     # host protein FASTA, added to the protein layer
         "kraken2_db": None,        # Kraken2 database directory (classifies contigs)
         "kraken2_taxonomy": None,  # ktaxonomy.tsv; default <kraken2_db>/ktaxonomy.tsv
+        "centrifuger_db": [],      # Centrifuger index prefix(es) to classify contigs
+        "centrifuger_taxonomy": None,  # taxonomy dir (nodes.dmp, names.dmp) or {nodes, names}
+        "protein_taxonomy": None,  # optional taxonomy dir (nodes.dmp [+ merged.dmp]) for --protein-ox-taxonomy
     },
     "priority": list(LAYERS),
     "thresholds": {
@@ -46,7 +84,8 @@ DEFAULTS: dict = {
         "organelle": {"min_identity": 85.0, "min_cover": 0.5, "evalue": 1e-10},
         "host": {"min_cover": 0.5, "preset": "asm20"},
         "virus": {"blastn_min_len": 100, "evalue": 1e-10, "tblastx_extra": False},
-        "protein": {"evalue": 1e-10},
+        "centrifuger": {"min_hitlen": 60, "min_score": 0, "k": 5, "hitk_factor": 40},
+        "protein": {"evalue": 1e-10, "assign_ox_category": False},
     },
     "readback_preset": "--very-fast",
 }
@@ -148,6 +187,45 @@ def check_references(cfg: dict) -> None:
             problems.append(f"references.{key}: file not found: {refs[key]}")
     if refs.get("kraken2_db") and not Path(refs["kraken2_db"]).is_dir():
         problems.append(f"references.kraken2_db: directory not found: {refs['kraken2_db']}")
+    cfr_dbs = centrifuger_dbs(refs)
+    for prefix in cfr_dbs:
+        if not Path(f"{prefix}.1.cfr").exists():
+            problems.append(f"references.centrifuger_db: index not found ({prefix}.1.cfr missing)")
+    if cfr_dbs or refs.get("centrifuger_taxonomy"):
+        try:
+            tax = centrifuger_taxonomy_files(refs.get("centrifuger_taxonomy"))
+        except ValueError as e:
+            problems.append(str(e))
+            tax = None
+        if cfr_dbs and tax is None:
+            problems.append("references.centrifuger_taxonomy: required when references.centrifuger_db is set")
+        elif tax is not None:
+            nodes, names = tax
+            if not nodes.exists():
+                problems.append(f"references.centrifuger_taxonomy: nodes file not found: {nodes}")
+            if not names.exists():
+                problems.append(f"references.centrifuger_taxonomy: names file not found: {names}")
+    pt_nodes = None
+    if refs.get("protein_taxonomy"):
+        try:
+            pt_nodes = protein_taxonomy_nodes(refs.get("protein_taxonomy"))
+        except ValueError as e:
+            problems.append(str(e))
+        else:
+            if pt_nodes is not None and not pt_nodes.exists():
+                problems.append(f"references.protein_taxonomy: nodes file not found: {pt_nodes}")
+    if (cfg.get("thresholds") or {}).get("protein", {}).get("assign_ox_category"):
+        k2_tax = refs.get("kraken2_taxonomy") or (
+            str(Path(refs["kraken2_db"]) / "ktaxonomy.tsv") if refs.get("kraken2_db") else None
+        )
+        has_tax = (
+            bool(refs.get("protein_taxonomy"))
+            or bool(refs.get("centrifuger_taxonomy"))
+            or (bool(k2_tax) and Path(k2_tax).exists())
+        )
+        if not has_tax:
+            problems.append("thresholds.protein.assign_ox_category requires --protein-taxonomy, "
+                            "--centrifuger-taxonomy, or Kraken2 taxonomy")
     if problems:
         raise ValueError("missing references:\n  - " + "\n  - ".join(problems) +
                          "\nRun `unclassified-meta download-refs --outdir refs` first and pass --refs refs "

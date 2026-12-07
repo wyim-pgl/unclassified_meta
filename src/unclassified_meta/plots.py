@@ -10,9 +10,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 PALETTE = {"virus": "#E64B35", "bacteria": "#4DBBD5", "archaea": "#3C5488", "fungi": "#F39B7F",
-           "human": "#8491B4", "animal": "#91D1C2", "plant": "#00A087", "other_eukaryote": "#B09C85",
-           "protein": "#7E6148", "rRNA": "#DC0000", "organelle": "#9FD39F", "other": "#C9B26B",
-           "kraken2_hit": "#6A3D9A", "unclassified": "#B3B3B3", "not_assembled": "#E0E0E0",
+           "protozoa": "#E69F00", "human": "#8491B4", "animal": "#91D1C2", "plant": "#00A087",
+           "other_eukaryote": "#B09C85", "protein": "#7E6148", "rRNA": "#DC0000", "organelle": "#9FD39F",
+           "other": "#C9B26B", "kraken2_hit": "#6A3D9A", "unclassified": "#B3B3B3", "not_assembled": "#E0E0E0",
            "classified_by_classifier": "#404040"}
 HOST_COLORS = ["#2E7D32", "#66BB6A", "#A5D6A7", "#1B5E20"]
 

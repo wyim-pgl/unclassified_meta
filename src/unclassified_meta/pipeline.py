@@ -62,13 +62,58 @@ def _content_id(path):
     return [Path(path).stat().st_size, classify.source_digest(path)]
 
 
+def _centrifuger_shards(prefix: str | Path) -> list[Path]:
+    p = Path(prefix)
+    return sorted(p.parent.glob(f"{p.name}.*.cfr"))
+
+
+def _centrifuger_db_id(prefix: str | Path) -> list:
+    shards = _centrifuger_shards(prefix)
+    if not shards:
+        return [str(prefix), None]
+    return [str(Path(prefix)), [file_id(s) for s in shards]]
+
+
+def _reference_paths(refs: dict) -> list[Path]:
+    from .config import centrifuger_dbs, centrifuger_taxonomy_files, protein_taxonomy_nodes
+    paths = [Path(v) for k, v in refs.items()
+             if isinstance(v, (str, Path)) and v
+             and k not in ("refs_dir", "centrifuger_db", "centrifuger_taxonomy", "protein_taxonomy")]
+    paths += [Path(h["fasta"]) for h in refs.get("host") or [] if h.get("fasta")]
+    for prefix in centrifuger_dbs(refs):
+        paths.extend(_centrifuger_shards(prefix))
+    tax = centrifuger_taxonomy_files(refs.get("centrifuger_taxonomy"))
+    if tax:
+        paths.extend(tax)
+    pt_nodes = protein_taxonomy_nodes(refs.get("protein_taxonomy"))
+    if pt_nodes is not None:
+        paths.append(pt_nodes)
+        if pt_nodes.with_name("merged.dmp").exists():
+            paths.append(pt_nodes.with_name("merged.dmp"))
+    return paths
+
+
 def reference_identity(refs: dict) -> dict:
     """References keyed by what they contain, not where they are: a file replaced in place, or a different file
     at the same path, changes the key and the contigs are classified again (see runner.file_id)."""
+    from .config import centrifuger_dbs, centrifuger_taxonomy_files, protein_taxonomy_nodes
     out = {}
     for k, v in sorted(refs.items()):
         if k == "host":
             out[k] = [[h.get("name"), _content_id(h.get("fasta"))] for h in (v or [])]
+        elif k == "centrifuger_db":
+            dbs = centrifuger_dbs(refs)
+            out[k] = [_centrifuger_db_id(p) for p in dbs] if dbs else v
+        elif k == "centrifuger_taxonomy":
+            tax = centrifuger_taxonomy_files(v)
+            out[k] = [_content_id(tax[0]), _content_id(tax[1])] if tax else v
+        elif k == "protein_taxonomy":
+            pt_nodes = protein_taxonomy_nodes(v)
+            if pt_nodes is not None:
+                merged = pt_nodes.with_name("merged.dmp")
+                out[k] = [_content_id(pt_nodes), _content_id(merged) if merged.exists() else None]
+            else:
+                out[k] = v
         elif isinstance(v, (str, Path)) and v and k != "refs_dir":
             out[k] = _content_id(v)
         else:
@@ -203,12 +248,15 @@ def run(cfg: dict, samples: list[Sample]) -> Path:
     outdir = Path(cfg["outdir"]).resolve()
     work = outdir / "work"
     setup_logging(outdir / "logs" / "pipeline.log")
+    from .config import centrifuger_dbs
     check_references(cfg)
-    require("seqtk", "minimap2", "blastn", "makeblastdb", "diamond", "bowtie2", "bowtie2-build", "samtools")
+    tools = ["seqtk", "minimap2", "blastn", "makeblastdb", "diamond", "bowtie2", "bowtie2-build", "samtools"]
+    if centrifuger_dbs(cfg["references"]):
+        tools.append("centrifuger")
+    require(*tools)
     verify_reference_folders(cfg["references"])
     # nothing this run writes may be one of its inputs (reads, classifier outputs, references)
-    ref_inputs = [v for k, v in cfg["references"].items() if isinstance(v, (str, Path)) and v and k != "refs_dir"]
-    ref_inputs += [h["fasta"] for h in cfg["references"].get("host") or []]
+    ref_inputs = _reference_paths(cfg["references"])
     refuse_overlap([outdir / f for f in manifest.RUN_ARTIFACTS] + [outdir / "samplesheet.used.tsv", outdir / "report.html"],
                    [f for s in samples for f in (s.r1, s.r2, s.classifier_output)] + ref_inputs, "run")
     # the run's outputs are about to change: mark the folder as a generation and unpublish the previous one first
