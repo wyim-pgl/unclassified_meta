@@ -1,0 +1,7 @@
+contig	length	gc	category	method	best_hit	s1	s2	s3	s4	s5	s6
+c1	4200	0.41	unclassified	-		120	95	140	12	8	15
+c2	2600	0.42	unclassified	-		70	60	88	9	4	8
+c3	1500	0.44	unclassified	-		40	31	52	3	2	6
+c4	3100	0.58	unclassified	-		10	14	6	90	110	75
+c5	5200	0.60	virus	blastn	ref_X1	18	22	9	160	170	130
+c6	2200	0.55	unclassified	-		66	50	80	5	6	7

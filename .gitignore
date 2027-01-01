@@ -1,0 +1,33 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+results*/
+example/
+example_out/
+refs/
+*.log
+build/
+dist/
+
+# tool caches and editor/agent state (never part of the repository)
+graft/
+.cache/
+*.session.json
+.omk/
+.atl/
+.codex/
+.claude/
+.kimi/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.part
+*.part.gz
+.staging/
+.unclassified_meta.lock
+benchmarks/*/pilot_output*/
+benchmarks/*/full_output*/
+
+# native helper build output
+native/target/

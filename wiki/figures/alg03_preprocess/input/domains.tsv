@@ -1,0 +1,5 @@
+domain	default_mode	host_index
+plant	rna	required
+human	dna	required
+animal	dna	required
+environment	dna	optional

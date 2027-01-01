@@ -1,0 +1,4 @@
+catalog	species_from	genes
+reference_baseline	all reference genes	reference
+reference_core_only	reference core genes	reference
+augmented_pangenome	reference core genes	reference + contig

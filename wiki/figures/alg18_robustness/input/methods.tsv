@@ -1,0 +1,4 @@
+method	name	scale	note
+ancombc2	ANCOM-BC2	natural-log fold change	bias-corrected
+aldex2	ALDEx2	log2 CLR coefficient	--mc-samples 128, counts rounded
+linda	LinDA	log2 CLR coefficient	bias-corrected

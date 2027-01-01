@@ -1,0 +1,5 @@
+option	value
+host_min_cover	0.5
+host_preset	asm20
+readback_preset	--very-fast
+reads_used	5

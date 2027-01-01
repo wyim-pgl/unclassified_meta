@@ -1,0 +1,23 @@
+stage	name	is_command	folder	detail1	detail2	detail3	optional
+1	fastp	0		adapters, low quality, poly-G;	drops low-complexity reads		0
+1	RNA: BBDuk, SortMeRNA	0		against the rRNA FASTA	count: after_rrna		0
+1	Host	0		DNA: Bowtie 2, RNA: STAR	keep host-unmapped reads		0
+1	Host organelles	0		Bowtie 2, with an organelle	index or species name		1
+2	Threshold calibration	0		only with --min-hitlen auto:	control-reads, control-summary	on reversed control reads	1
+2	Centrifuger	0		core index (--centrifuger-db)	up to 5 assignments per read	(-k 5, --hitk-factor 40)	0
+2	Accepted assignment	0		score ≥ 0 (--min-score) and	hit length ≥ 25 (--min-hitlen)	otherwise: unclassified side	0
+3	Extract	0		reads not accepted in Stage 2	to unclassified_reads/		0
+3	Assemble (RNA: rnaSPAdes)	0		DNA: PenguiN, or MEGAHIT	above 50 M pooled pairs		0
+3	Classify contigs	0		rRNA, organelle, host, virus,	k-mer, markers, protein		0
+3	Map reads back	0		Bowtie 2 per sample	to tables/contig_counts.tsv		0
+4	contig-bin	1	04_contig_bins/	group contigs by composition and coverage			1
+4	panel-build	1	04_panel/	targets and host, rRNA, contig decoys			0
+4	panel-quant	1	04_quant_em/	Bowtie 2 on the panel; EM, 10 imputations			0
+4	panel-taxonomy	1	04_ptx/	panel targets classified with the core index			0
+4	taxa-table	1	04_taxa_S_{lca,em}/	reads per taxon; EM table plus panel rows			0
+5	effective-abundance	1		abundance per length; counts unchanged			1
+5	taxa-uncertainty	1	05_taxa_S_unc/	100 read bootstraps, 10 realizations			0
+5	bleed-floor	1	05_bleed_S{,_merged}/	floor for reads leaked from other libraries			0
+5	detection	1	05_detection_S/	evidence that a taxon is present, per sample			0
+5	da	1	05_da_S_em_sz/	ANCOM-BC2, structural zeros, MI pooling			0
+5	da-robustness	1	05_rob_S/	ANCOM-BC2, ALDEx2 and LinDA compared			0

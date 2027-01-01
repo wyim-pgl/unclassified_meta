@@ -1,0 +1,8 @@
+id	parents	column	row	label	detail
+qc		0.0	0.0	1  Filter	Clean reads
+classify	qc	1.0	0.0	2  Classify	Per read
+calls	classify	2.5	0.52	Read calls	Classifier
+run	classify	2.0	-0.52	3  Assemble	Unclassified
+panel	run	3.0	-0.52	4  Panel	Count reads
+merge	calls panel	4.0	0.0	4  Merge	Taxon counts
+stats	merge	5.0	0.0	5  Statistics	Group tests

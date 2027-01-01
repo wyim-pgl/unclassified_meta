@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="405pt" viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 405
+L 720 405
+L 720 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 27.779528 138.543307
+C 104.598425 138.543307 104.598425 116.116699 181.417323 116.116699
+L 181.417323 138.29275
+C 104.598425 138.29275 104.598425 160.719358 27.779528 160.719358
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d; opacity: 0.24"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 27.779528 160.719358
+C 104.598425 160.719358 104.598425 175.143144 181.417323 175.143144
+L 181.417323 357.061581
+C 104.598425 357.061581 104.598425 342.637795 27.779528 342.637795
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4dbbd5; opacity: 0.24"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 186.519685 175.143144
+C 273.259843 175.143144 273.259843 136.209199 360 136.209199
+L 360 271.271116
+C 273.259843 271.271116 273.259843 310.205061 186.519685 310.205061
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #3c5488; opacity: 0.24"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 186.519685 310.205061
+C 273.259843 310.205061 273.259843 320.576054 360 320.576054
+L 360 364.699537
+C 273.259843 364.699537 273.259843 354.328544 186.519685 354.328544
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #00a087; opacity: 0.24"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 186.519685 354.328544
+C 273.259843 354.328544 273.259843 378.12167 360 378.12167
+L 360 380.854708
+C 273.259843 380.854708 273.259843 357.061581 186.519685 357.061581
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d; opacity: 0.24"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 365.102362 136.209199
+C 449.007874 136.209199 449.007874 151.544574 532.913386 151.544574
+L 532.913386 250.26645
+C 449.007874 250.26645 449.007874 234.931074 365.102362 234.931074
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #3c5488; opacity: 0.24"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 365.102362 234.931074
+C 449.007874 234.931074 449.007874 321.633129 532.913386 321.633129
+L 532.913386 357.973171
+C 449.007874 357.973171 449.007874 271.271116 365.102362 271.271116
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #8491b4; opacity: 0.24"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 22.677165 342.637795
+L 27.779528 342.637795
+L 27.779528 138.543307
+L 22.677165 138.543307
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 181.417323 138.29275
+L 186.519685 138.29275
+L 186.519685 116.116699
+L 181.417323 116.116699
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 181.417323 357.061581
+L 186.519685 357.061581
+L 186.519685 175.143144
+L 181.417323 175.143144
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4dbbd5"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 360 271.271116
+L 365.102362 271.271116
+L 365.102362 136.209199
+L 360 136.209199
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #3c5488"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 360 364.699537
+L 365.102362 364.699537
+L 365.102362 320.576054
+L 360 320.576054
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #00a087"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 360 380.854708
+L 365.102362 380.854708
+L 365.102362 378.12167
+L 360 378.12167
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 532.913386 250.26645
+L 538.015748 250.26645
+L 538.015748 151.544574
+L 532.913386 151.544574
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #3c5488"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 532.913386 357.973171
+L 538.015748 357.973171
+L 538.015748 321.633129
+L 532.913386 321.633129
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #8491b4"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="28.617163" transform="rotate(-0 22.677165 28.617163)">Synthetic RNA reads by assignment</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="50.669291" transform="rotate(-0 22.677165 50.669291)">One paired fragment counts once. Band width is proportional to fragment count.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="89.848787" transform="rotate(-0 22.677165 89.848787)">Input</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="181.417323" y="89.848787" transform="rotate(-0 181.417323 89.848787)">Read classifier</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="360" y="89.848699" transform="rotate(-0 360 89.848699)">Contig category</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="532.913386" y="89.848787" transform="rotate(-0 532.913386 89.848787)">Closest viral reference</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.181102" y="235.266022" transform="rotate(-0 31.181102 235.266022)">All fragments</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="31.181102" y="250.573196" transform="rotate(-0 31.181102 250.573196)">19,640</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="189.92126" y="121.880283" transform="rotate(-0 189.92126 121.880283)">Classified</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="189.92126" y="137.187369" transform="rotate(-0 189.92126 137.187369)">2,134</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="189.92126" y="260.77792" transform="rotate(-0 189.92126 260.77792)">Unclassified</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="189.92126" y="276.085007" transform="rotate(-0 189.92126 276.085007)">17,506</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="198.415716" transform="rotate(-0 368.503937 198.415716)">Viral</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="213.722802" transform="rotate(-0 368.503937 213.722802)">12,997</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="337.313266" transform="rotate(-0 368.503937 337.313266)">Other contigs</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="352.62044" transform="rotate(-0 368.503937 352.62044)">4,246</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="374.163747" transform="rotate(-0 368.503937 374.163747)">Not assembled</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="368.503937" y="389.470834" transform="rotate(-0 368.503937 389.470834)">263</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="541.417323" y="195.58107" transform="rotate(-0 541.417323 195.58107)">Test virus A</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="541.417323" y="210.888157" transform="rotate(-0 541.417323 210.888157)">9,500</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="541.417323" y="334.478708" transform="rotate(-0 541.417323 334.478708)">Test virus B</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="541.417323" y="349.785794" transform="rotate(-0 541.417323 349.785794)">3,497</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2febcd37fc">
+   <rect x="0" y="0" width="720" height="405"/>
+  </clipPath>
+ </defs>
+</svg>

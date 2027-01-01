@@ -1,0 +1,7 @@
+candidates	reads
+A	30
+B	4
+C	2
+A;B	40
+B;C	24
+A;D	8

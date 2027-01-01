@@ -1,0 +1,10 @@
+option	default
+--min-bin-contig-len	500
+--max-gc-diff	0.05
+--min-tnf-sim	0.92
+--min-tnf-sim-mate	0.85
+--min-cov-corr	0.90
+--min-cov-cosine	0.92
+--min-samples-coabundance	6
+--min-total-reads	20
+--min-mate-links	3

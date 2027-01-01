@@ -1,0 +1,9 @@
+key	value
+sample	S1
+mixture	even
+input_fragments	1000
+min_count	1
+non_kit_baseline	10
+non_kit_expanded_db	12
+non_kit_assembly	12
+sequence_only_assembly	30

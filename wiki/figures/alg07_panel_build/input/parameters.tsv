@@ -1,0 +1,7 @@
+key	value	note
+namespace_virus	refseq_viral_r230	example namespace string (refseq_viral_r<release>)
+namespace_virus_protein	refseq_viral_protein_r230	example namespace string
+categories	virus,unclassified	--categories (default: virus)
+same_identity	95.0	--same-identity (default)
+cluster_min_identity	90.0	panel.cluster_unmatched
+cluster_min_cover	0.5	panel.cluster_unmatched

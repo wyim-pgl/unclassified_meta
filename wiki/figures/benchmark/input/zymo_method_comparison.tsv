@@ -1,0 +1,15 @@
+sample	mixture	method	expected_species	detected_ge_1_fragment	read_prop_l1
+ERR2984773	even	Kraken2 Standard-8	10	8	0.8512
+ERR2984773	even	Bracken Standard-8	10	8	0.3944
+ERR2984773	even	Centrifuger restricted	10	8	0.6383
+ERR2984773	even	centrifuger-quant	10	8	0.4978
+ERR2984773	even	Centrifuger core_nt LCA	10	10	0.7086
+ERR2984773	even	unclassified-meta posthoc EM	10	10	0.4719
+ERR2984773	even	unclassified-meta Joint EM	10	10	0.4719
+ERR2935805	log	Kraken2 Standard-8	10	8	0.9711
+ERR2935805	log	Bracken Standard-8	10	8	0.2580
+ERR2935805	log	Centrifuger restricted	10	8	0.9097
+ERR2935805	log	centrifuger-quant	10	8	0.4751
+ERR2935805	log	Centrifuger core_nt LCA	10	10	0.8733
+ERR2935805	log	unclassified-meta posthoc EM	10	10	0.0714
+ERR2935805	log	unclassified-meta Joint EM	10	10	0.0714

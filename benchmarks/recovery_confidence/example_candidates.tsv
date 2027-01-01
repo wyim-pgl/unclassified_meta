@@ -1,0 +1,34 @@
+dataset	split	unit_id	sample_id	source_genomes	rank	candidate_id	reference_status	truth	rule_call	unique_reads	breadth	count	kind
+Example-fit	train	train-1	train-1	example-origin-train-1	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-fit	train	train-1	train-1	example-origin-train-1	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-fit	train	train-1	train-1	example-origin-train-1	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-fit	train	train-1	train-1	example-origin-train-1	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-fit	train	train-2	train-2	example-origin-train-2	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-fit	train	train-2	train-2	example-origin-train-2	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-fit	train	train-2	train-2	example-origin-train-2	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-fit	train	train-2	train-2	example-origin-train-2	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-development	dev	dev-1	dev-1	example-origin-dev-1	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-development	dev	dev-1	dev-1	example-origin-dev-1	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-development	dev	dev-1	dev-1	example-origin-dev-1	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-development	dev	dev-1	dev-1	example-origin-dev-1	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-development	dev	dev-2	dev-2	example-origin-dev-2	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-development	dev	dev-2	dev-2	example-origin-dev-2	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-development	dev	dev-2	dev-2	example-origin-dev-2	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-development	dev	dev-2	dev-2	example-origin-dev-2	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-independent	test	test-1	test-1	example-origin-test-1	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-independent	test	test-1	test-1	example-origin-test-1	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-independent	test	test-1	test-1	example-origin-test-1	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-independent	test	test-1	test-1	example-origin-test-1	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-independent	test	test-2	test-2	example-origin-test-2	species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-independent	test	test-2	test-2	example-origin-test-2	species	candidate-1	held_out	1	0	6	0.69	7	taxon
+Example-independent	test	test-2	test-2	example-origin-test-2	species	candidate-2	held_out	0	1	9	0.07	10	taxon
+Example-independent	test	test-2	test-2	example-origin-test-2	species	candidate-3	in_reference	0	0	2	0.03	3	taxon
+Example-field	external	external-1	external-1		species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-field	external	external-1	external-1		species	candidate-1	held_out		0	6	0.69	7	taxon
+Example-field	external	external-1	external-1		species	candidate-2	held_out		1	9	0.07	10	taxon
+Example-field	external	external-1	external-1		species	candidate-3	in_reference		0	2	0.03	3	taxon
+Example-field	external	external-2	external-2		species	candidate-0	in_reference	1	1	22	0.82	23	taxon
+Example-field	external	external-2	external-2		species	candidate-1	held_out		0	6	0.69	7	taxon
+Example-field	external	external-2	external-2		species	candidate-2	held_out		1	9	0.07	10	taxon
+Example-field	external	external-2	external-2		species	candidate-3	in_reference		0	2	0.03	3	taxon
+Example-field	external	external-1	external-1		species	sequence-evidence-1	unknown						sequence_only

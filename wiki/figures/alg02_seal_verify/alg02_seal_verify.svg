@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="405pt" viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 405
+L 720 405
+L 720 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 22.677165 162.637795
+L 141.732283 162.637795
+L 141.732283 84.685039
+L 22.677165 84.685039
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 145.984252 123.661417
+Q 174.80315 123.661417 202.814273 123.661417
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 196.814273 121.261417
+L 202.814273 123.661417
+L 196.814273 126.061417
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 207.874016 162.637795
+L 326.929134 162.637795
+L 326.929134 84.685039
+L 207.874016 84.685039
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 331.181102 123.661417
+Q 360 123.661417 388.011123 123.661417
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 382.011123 121.261417
+L 388.011123 123.661417
+L 382.011123 126.061417
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 393.070866 162.637795
+L 512.125984 162.637795
+L 512.125984 84.685039
+L 393.070866 84.685039
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 516.377953 123.661417
+Q 545.19685 123.661417 573.207973 123.661417
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 567.207973 121.261417
+L 573.207973 123.661417
+L 567.207973 126.061417
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 578.267717 162.637795
+L 697.322835 162.637795
+L 697.322835 84.685039
+L 578.267717 84.685039
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 22.677165 341.220472
+L 221.102362 341.220472
+L 221.102362 242.007874
+L 212.598425 233.503937
+L 22.677165 233.503937
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 212.598425 233.503937
+L 212.598425 242.007874
+L 221.102362 242.007874
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 243.779528 301.818898
+L 697.322835 301.818898
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 243.779528 314.291339
+L 697.322835 314.291339
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 243.779528 392.527559
+L 697.322835 392.527559
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 22.677165 55.275591
+L 697.322835 55.275591
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #cfcfcf; stroke-width: 0.6"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="28.61728" transform="rotate(-0 22.677165 28.61728)">An output folder is sealed last and checked before it is read</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="47.424565" transform="rotate(-0 22.677165 47.424565)">The seal is a manifest with the sha256 of every file. A step that stops early leaves no seal, and the next step refuses the folder.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="9.070866" y="62.919653" transform="rotate(-0 9.070866 62.919653)">a</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="62.660786" transform="rotate(-0 22.677165 62.660786)">Producer (example: taxa-table writes 04_taxa_S_lca/ again). Before any write, refuse_overlap() stops the command if an output is also an input file.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="79.126416" transform="rotate(-0 22.677165 79.126416)">Sealed by an earlier run</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="95.567361" transform="rotate(-0 27.212598 95.567361)">.unclassified_meta_generation</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="107.614673" transform="rotate(-0 27.212598 107.614673)">counts.tsv</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="137.19685" y="107.621782" transform="rotate(-0 137.19685 107.621782)">7e3e03db</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="119.661917" transform="rotate(-0 27.212598 119.661917)">features.tsv</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="137.19685" y="119.668753" transform="rotate(-0 137.19685 119.668753)">1a244a06</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="131.709093" transform="rotate(-0 27.212598 131.709093)">ledger.tsv</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="137.19685" y="131.716271" transform="rotate(-0 137.19685 131.716271)">7b7741b1</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="143.756405" transform="rotate(-0 27.212598 143.756405)">unique_counts.tsv</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="137.19685" y="143.763515" transform="rotate(-0 137.19685 143.763515)">01f0928b</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="27.212598" y="155.803581" transform="rotate(-0 27.212598 155.803581)">MANIFEST.json</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="137.19685" y="155.803649" transform="rotate(-0 137.19685 155.803649)">4 files</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="172.953256" transform="rotate(-0 22.677165 172.953256)">a consumer: accepts it</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="185.425628" transform="rotate(-0 22.677165 185.425628)">previous_artifacts() reads the old seal:</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="195.063424" transform="rotate(-0 22.677165 195.063424)">{file: sha256}, kept for the clean-up</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle" x="174.80315" y="118.109971" transform="rotate(-0 174.80315 118.109971)">begin()</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="207.874016" y="79.126416" transform="rotate(-0 207.874016 79.126416)">After begin()</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="212.409449" y="95.567361" transform="rotate(-0 212.409449 95.567361)">.unclassified_meta_generation</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="212.409449" y="107.614673" transform="rotate(-0 212.409449 107.614673)">counts.tsv</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="322.393701" y="107.621782" transform="rotate(-0 322.393701 107.621782)">7e3e03db</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="212.409449" y="119.661917" transform="rotate(-0 212.409449 119.661917)">features.tsv</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="322.393701" y="119.668753" transform="rotate(-0 322.393701 119.668753)">1a244a06</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="212.409449" y="131.709093" transform="rotate(-0 212.409449 131.709093)">ledger.tsv</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="322.393701" y="131.716271" transform="rotate(-0 322.393701 131.716271)">7b7741b1</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="212.409449" y="143.756405" transform="rotate(-0 212.409449 143.756405)">unique_counts.tsv</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="322.393701" y="143.763515" transform="rotate(-0 322.393701 143.763515)">01f0928b</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #4d4d4d" x="212.409449" y="155.803581" transform="rotate(-0 212.409449 155.803581)">MANIFEST.json</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="322.393701" y="155.803649" transform="rotate(-0 322.393701 155.803649)">deleted</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="207.874016" y="172.953256" transform="rotate(-0 207.874016 172.953256)">a consumer: refuses it</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="207.874016" y="185.425697" transform="rotate(-0 207.874016 185.425697)">marker written first, old manifest deleted:</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="207.874016" y="195.063492" transform="rotate(-0 207.874016 195.063492)">the folder is unsealed from here on</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle" x="360" y="118.128565" transform="rotate(-0 360 118.128565)">remove_stale()</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="360" y="133.40988" transform="rotate(-0 360 133.40988)">staged writes</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="393.070866" y="79.126484" transform="rotate(-0 393.070866 79.126484)">Files written</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="397.606299" y="95.567361" transform="rotate(-0 397.606299 95.567361)">.unclassified_meta_generation</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="397.606299" y="107.614673" transform="rotate(-0 397.606299 107.614673)">counts.tsv</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="507.590551" y="107.621509" transform="rotate(-0 507.590551 107.621509)">08e2e41e</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="397.606299" y="119.661917" transform="rotate(-0 397.606299 119.661917)">features.tsv</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="507.590551" y="119.668753" transform="rotate(-0 507.590551 119.668753)">1a244a06</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="397.606299" y="131.709093" transform="rotate(-0 397.606299 131.709093)">ledger.tsv</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="507.590551" y="131.716271" transform="rotate(-0 507.590551 131.716271)">7d1064be</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #4d4d4d" x="397.606299" y="143.756405" transform="rotate(-0 397.606299 143.756405)">unique_counts.tsv</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="507.590551" y="143.756405" transform="rotate(-0 507.590551 143.756405)">deleted</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #4d4d4d" x="397.606299" y="155.803581" transform="rotate(-0 397.606299 155.803581)">MANIFEST.json</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="507.590551" y="155.803581" transform="rotate(-0 507.590551 155.803581)">not yet</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="393.070866" y="172.953256" transform="rotate(-0 393.070866 172.953256)">a consumer: refuses it</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="393.070866" y="185.425628" transform="rotate(-0 393.070866 185.425628)">stale file deleted only if still the sealed one;</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="393.070866" y="195.063492" transform="rotate(-0 393.070866 195.063492)">each new file: .part file, then os.replace</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle" x="545.19685" y="118.128565" transform="rotate(-0 545.19685 118.128565)">seal()</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="578.267717" y="79.126416" transform="rotate(-0 578.267717 79.126416)">After seal()</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.80315" y="95.567361" transform="rotate(-0 582.80315 95.567361)">.unclassified_meta_generation</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.80315" y="107.614673" transform="rotate(-0 582.80315 107.614673)">counts.tsv</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="692.787402" y="107.621509" transform="rotate(-0 692.787402 107.621509)">08e2e41e</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.80315" y="119.661917" transform="rotate(-0 582.80315 119.661917)">features.tsv</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="692.787402" y="119.668753" transform="rotate(-0 692.787402 119.668753)">1a244a06</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.80315" y="131.709093" transform="rotate(-0 582.80315 131.709093)">ledger.tsv</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: end" x="692.787402" y="131.716271" transform="rotate(-0 692.787402 131.716271)">7d1064be</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #4d4d4d" x="582.80315" y="143.756405" transform="rotate(-0 582.80315 143.756405)">unique_counts.tsv</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="692.787402" y="143.756405" transform="rotate(-0 692.787402 143.756405)">deleted</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="582.80315" y="155.803581" transform="rotate(-0 582.80315 155.803581)">MANIFEST.json</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="692.787402" y="155.803649" transform="rotate(-0 692.787402 155.803649)">3 files</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="578.267717" y="172.953256" transform="rotate(-0 578.267717 172.953256)">a consumer: accepts it</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="578.267717" y="185.425697" transform="rotate(-0 578.267717 185.425697)">manifest written last, as a .part file first:</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="578.267717" y="195.063492" transform="rotate(-0 578.267717 195.063492)">step record, time, sha256 of each file</text>
+   </g>
+   <g id="text_69">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="9.070866" y="224.494456" transform="rotate(-0 9.070866 224.494456)">b</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="224.235589" transform="rotate(-0 22.677165 224.235589)">The seal: 04_taxa_S_lca/MANIFEST.json</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="245.527294" transform="rotate(-0 29.76378 245.527294)">{</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="255.325416" transform="rotate(-0 29.76378 255.325416)">  "step": "taxa-table",</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="265.086349" transform="rotate(-0 29.76378 265.086349)">  "rank": "S",</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="274.884471" transform="rotate(-0 29.76378 274.884471)">  "sealed": "2026-01-15 10:32:07",</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="284.645404" transform="rotate(-0 29.76378 284.645404)">  "artifacts": {</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="294.424659" transform="rotate(-0 29.76378 294.424659)">    "counts.tsv": "08e2e41e3549...",</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="304.20446" transform="rotate(-0 29.76378 304.20446)">    "features.tsv": "1a244a062e50...",</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="314.002581" transform="rotate(-0 29.76378 314.002581)">    "ledger.tsv": "7d1064be687c..."</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="323.763515" transform="rotate(-0 29.76378 323.763515)">  }</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="29.76378" y="333.543042" transform="rotate(-0 29.76378 333.543042)">}</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="354.370579" transform="rotate(-0 22.677165 354.370579)">sha256 shown shortened; the file holds all 64 characters.</text>
+   </g>
+   <g id="text_82">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="364.008374" transform="rotate(-0 22.677165 364.008374)">panel-build and panel-quant name their seal</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="373.646101" transform="rotate(-0 22.677165 373.646101)">provenance.json; the checks are the same.</text>
+   </g>
+   <g id="text_84">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="230.173228" y="224.494456" transform="rotate(-0 230.173228 224.494456)">c</text>
+   </g>
+   <g id="text_85">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="224.235589" transform="rotate(-0 243.779528 224.235589)">Consumer: verify(folder) checks in this order and raises ManifestError at the first failure</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="237.866642" transform="rotate(-0 243.779528 237.866642)">1  the manifest file exists</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="248.073348" transform="rotate(-0 243.779528 248.073348)">2  it is readable JSON</text>
+   </g>
+   <g id="text_88">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="258.276022" transform="rotate(-0 243.779528 258.276022)">3  "artifacts" is not empty</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="408.188976" y="237.866573" transform="rotate(-0 408.188976 237.866573)">4  every file the consumer requires is listed</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="408.188976" y="248.071298" transform="rotate(-0 408.188976 248.071298)">5  every listed file exists and has the recorded sha256</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="408.188976" y="258.276022" transform="rotate(-0 408.188976 258.276022)">verify_file(path): the file read must itself be listed</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="271.882321" transform="rotate(-0 243.779528 271.882321)">verify_consumed(paths) hashes only the files it will read; a folder with the marker but no manifest is refused,</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="281.520116" transform="rotate(-0 243.779528 281.520116)">and a folder this program did not write (no marker, no manifest) is not checked.</text>
+   </g>
+   <g id="text_94">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="230.173228" y="297.911779" transform="rotate(-0 230.173228 297.911779)">d</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="297.652912" transform="rotate(-0 243.779528 297.652912)">Example: what the next step reports for 04_taxa_S_lca/ (messages shortened)</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="309.866642" transform="rotate(-0 243.779528 309.866642)">What happened</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="354.330709" y="309.866642" transform="rotate(-0 354.330709 309.866642)">sealed</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="396.850394" y="309.866642" transform="rotate(-0 396.850394 309.866642)">found</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="309.866642" transform="rotate(-0 439.370079 309.866642)">ManifestError</text>
+   </g>
+   <g id="text_100">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="321.063492" transform="rotate(-0 243.779528 321.063492)">counts.tsv edited</text>
+   </g>
+   <g id="text_101">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="354.330709" y="321.070328" transform="rotate(-0 354.330709 321.070328)">08e2e41e</text>
+   </g>
+   <g id="text_102">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="396.850394" y="321.070601" transform="rotate(-0 396.850394 321.070601)">54aa2d0f</text>
+   </g>
+   <g id="text_103">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="321.063424" transform="rotate(-0 439.370079 321.063424)">the taxa tables in 04_taxa_S_lca changed after they were sealed by the</text>
+   </g>
+   <g id="text_104">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="330.417754" transform="rotate(-0 439.370079 330.417754)">manifest (counts.tsv); run the step that makes them again</text>
+   </g>
+   <g id="text_105">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="340.622479" transform="rotate(-0 243.779528 340.622479)">ledger.tsv deleted</text>
+   </g>
+   <g id="text_106">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="354.330709" y="340.629656" transform="rotate(-0 354.330709 340.629656)">7d1064be</text>
+   </g>
+   <g id="text_107">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="396.850394" y="340.622547" transform="rotate(-0 396.850394 340.622547)">-</text>
+   </g>
+   <g id="text_108">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="340.622479" transform="rotate(-0 439.370079 340.622479)">the taxa tables in 04_taxa_S_lca changed after they were sealed by the</text>
+   </g>
+   <g id="text_109">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="349.976809" transform="rotate(-0 439.370079 349.976809)">manifest (ledger.tsv: missing); run the step that makes them again</text>
+   </g>
+   <g id="text_110">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="360.181534" transform="rotate(-0 243.779528 360.181534)">step stopped before seal()</text>
+   </g>
+   <g id="text_111">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="354.330709" y="360.181602" transform="rotate(-0 354.330709 360.181602)">-</text>
+   </g>
+   <g id="text_112">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="396.850394" y="360.181602" transform="rotate(-0 396.850394 360.181602)">-</text>
+   </g>
+   <g id="text_113">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="360.181534" transform="rotate(-0 439.370079 360.181534)">04_taxa_S_lca/MANIFEST.json not found (no manifest): the taxa tables in</text>
+   </g>
+   <g id="text_114">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="369.535865" transform="rotate(-0 439.370079 369.535865)">04_taxa_S_lca are not a complete, published generation (an ...</text>
+   </g>
+   <g id="text_115">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="243.779528" y="379.740657" transform="rotate(-0 243.779528 379.740657)">notes.tsv added and read</text>
+   </g>
+   <g id="text_116">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="354.330709" y="379.740657" transform="rotate(-0 354.330709 379.740657)">-</text>
+   </g>
+   <g id="text_117">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: start" x="396.850394" y="379.747767" transform="rotate(-0 396.850394 379.747767)">c93737d0</text>
+   </g>
+   <g id="text_118">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="379.740589" transform="rotate(-0 439.370079 379.740589)">04_taxa_S_lca/notes.tsv is not covered by the manifest</text>
+   </g>
+   <g id="text_119">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="439.370079" y="389.09492" transform="rotate(-0 439.370079 389.09492)">04_taxa_S_lca/MANIFEST.json; use the sealed files ...</text>
+   </g>
+   <g id="text_120">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="697.322835" y="27.840913" transform="rotate(-0 697.322835 27.840913)">02</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2febcd37fc">
+   <rect x="0" y="0" width="720" height="405"/>
+  </clipPath>
+ </defs>
+</svg>

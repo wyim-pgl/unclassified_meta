@@ -1,0 +1,6 @@
+stage	title	command	width_mm	sheet1	sheet2	sheet3
+1	Clean the reads	preprocess	36	01_preprocess/	clean_reads/*.fastq.gz	samplesheet.clean.tsv
+2	Classify each read	classify-reads	39	02_classify/	reports/*.cfr.tsv	reports.tsv
+3	Assemble the rest	run	39	03_run/	unclassified_reads/	contigs/, tables/
+4	Count per organism		54	04_taxa_S_em/merged/	counts.tsv, features.tsv	imputations/, reconciliation.tsv
+5	Test differences		54	05_da_S_em_sz/mi_results.tsv	05_rob_S/robustness_summary.tsv	

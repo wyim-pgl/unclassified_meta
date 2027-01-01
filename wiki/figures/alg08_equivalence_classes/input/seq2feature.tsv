@@ -1,0 +1,7 @@
+sequence	feature_or_decoy	kind
+c1	A	target
+c2	A	target
+c3	B	target
+c4	C	target
+chr1	decoy_host:ath	decoy
+rrn1	decoy_rrna	decoy

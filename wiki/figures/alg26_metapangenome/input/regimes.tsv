@@ -1,0 +1,4 @@
+regime	what_changes	truth
+1	gene content: carriage of a new accessory block 0.10 → 0.85	species unchanged
+2	species load × 2.5	strain mix unchanged (0.50)
+3	no change; a sister species with 97 % identical core genes is absent	it must stay at zero

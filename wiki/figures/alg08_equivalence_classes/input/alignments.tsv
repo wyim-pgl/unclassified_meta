@@ -1,0 +1,18 @@
+fragment	sequence	AS
+f01	c1	0
+f01	c3	-12
+f02	c1	0
+f02	c2	0
+f03	c1	-6
+f03	c3	-6
+f04	c2	-3
+f04	c3	-3
+f05	c3	0
+f06	c3	-5
+f06	c4	-5
+f07	c4	0
+f08	c1	-2
+f08	chr1	-2
+f09	chr1	-8
+f09	rrn1	-8
+f10	*	

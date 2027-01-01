@@ -1,0 +1,10 @@
+call	replaces	protocol
+um-fragments sam-primary	fragments.count_primary	Bowtie 2 pipe as stdin → count per reference, total
+um-fragments sam-classes --map F	fragments.count_classes, count_features	same pipe + binary map file → count per class
+um-fragments kraken2 FILE	extract.parse_kraken2	file → IDs of reads to extract, counts, ID checksum
+um-fragments centrifuge FILE	extract.parse_centrifuge	same; --min-score and --min-hitlen passed on
+um-fragments centrifuge-audit F	classify_audit._audit_one_sample	file → one line of 11 read counts (classify-audit)
+um-fragments control-grid FILE	control._file_grids	file → format line, control and real count grids
+um-paf cover FILE	classify.parse_paf_cover	file → integers per query; last line "#um-paf ok rows"
+um-paf segments FILE	strains.read_paf (parse_paf, parse_cs)	file → alignments + differences; same last line
+um-em fit | impute | resample	em.expected_counts, em.imputations	job text on stdin → records; last line "end"

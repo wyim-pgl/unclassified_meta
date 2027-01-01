@@ -1,0 +1,8 @@
+option	value	default
+markers	50	50
+min_marker_reads	100000	100000
+quantile	0.10	0.10
+min_markers	2	3
+k	3	3
+poisson_level	0.999	0.999
+max_rate	0.05	0.05

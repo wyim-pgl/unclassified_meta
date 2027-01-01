@@ -1,0 +1,6 @@
+seqid	taxid	assembly
+bac_chr	101	bac_asm1
+bac_plasmid	101	bac_asm1
+fun_a	102	fun_asm1
+fun_b	102	fun_asm2
+vir_genome	103	

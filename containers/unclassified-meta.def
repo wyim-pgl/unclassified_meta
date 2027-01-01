@@ -1,0 +1,58 @@
+Bootstrap: docker
+From: mambaorg/micromamba@sha256:79284aa2949ac9555eca7e975ceb4ecefefc5964a2d4fdd4e181ca8eaccf347e
+
+%files
+    source /opt/unclassified-meta
+    native /opt/um-native
+
+%post
+    set -eu
+    umask 022
+    export DEBIAN_FRONTEND=noninteractive MAMBA_ROOT_PREFIX=/opt/env
+    export HOME=/root TMPDIR=/tmp
+    apt-get update
+    apt-get install -y --no-install-recommends ca-certificates curl wget time procps fonts-dejavu-core
+    apt-get clean
+    rm -f /var/lib/apt/lists/*Packages* /var/lib/apt/lists/*Release*
+    cd /opt/unclassified-meta
+    test -s COMMIT
+    micromamba create -y --override-channels -c conda-forge -c bioconda -f environment.yml \
+        setuptools wheel fastp bbmap bioconda::sortmerna=4.3.6=h9ee0642_0 star=2.7.11b centrifuger=1.2.0
+    micromamba run -n unclassified_meta python -m pip install --no-cache-dir --no-deps --no-build-isolation .
+    micromamba create -y --override-channels -c conda-forge -c bioconda -f environment-r.yml
+    curl -fsSL --retry 3 https://codeload.github.com/biobakery/maaslin3/tar.gz/d5f36fbc0a6a77001f0736ae389618fba07b1e1f -o /tmp/m3.tar.gz
+    echo '9bc2a8fe4964ef4e5cf834045f1c1784c8f6c53e5db09a279b882b21632b2b0f  /tmp/m3.tar.gz' | sha256sum -c -
+    micromamba run -n unclassified_meta_r R CMD INSTALL /tmp/m3.tar.gz
+    curl -fsSL --retry 3 https://github.com/soedinglab/plass/releases/download/5-cf8933/plass-linux-sse2.tar.gz -o /tmp/plass.tar.gz
+    echo '51f48201e536d66e7622cfc719514c6f269547403ec7dacf68ac7034790c6fe2  /tmp/plass.tar.gz' | sha256sum -c -
+    tar -xzf /tmp/plass.tar.gz -C /opt plass/bin/penguin plass/LICENCE.md
+    rm -f /tmp/m3.tar.gz /tmp/plass.tar.gz
+    for env in unclassified_meta unclassified_meta_r; do
+        micromamba list -n "$env" --explicit > "$env.explicit.txt"
+    done
+    micromamba clean --all --yes
+    mkdir -p /work
+
+%environment
+    export MAMBA_ROOT_PREFIX=/opt/env
+    export UNCLASSIFIED_META_RSCRIPT=/opt/env/envs/unclassified_meta_r/bin/Rscript
+    export UNCLASSIFIED_META_NATIVE_DIR=/opt/um-native
+    export PATH=/opt/plass/bin:/opt/um-native:/opt/env/envs/unclassified_meta/bin:/opt/env/envs/unclassified_meta_r/bin:/usr/local/bin:/usr/bin:/bin
+    export PYTHONNOUSERSITE=1
+    export PYTHONDONTWRITEBYTECODE=1
+    export LC_ALL=C.UTF-8
+    export MPLBACKEND=Agg
+
+%runscript
+    exec unclassified-meta "$@"
+
+%test
+    set -eu
+    unclassified-meta --version
+    unclassified-meta full-pipeline --help >/dev/null
+    for tool in fastp bbduk.sh sortmerna STAR centrifuger kraken2 spades.py megahit diamond minimap2 blastn bowtie2 samtools seqkit seqtk; do
+        command -v "$tool"
+    done
+    penguin version
+    for tool in um-em um-fragments um-paf; do "$tool" --version; done
+    "$UNCLASSIFIED_META_RSCRIPT" --vanilla -e 'p <- c("ANCOMBC","ALDEx2","MicrobiomeStat","maaslin3"); v <- vapply(p, function(x) as.character(packageVersion(x)), ""); print(v); stopifnot(all(v == c("2.14.0","1.42.0","1.4","1.5.8")))'

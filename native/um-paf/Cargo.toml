@@ -1,0 +1,10 @@
+[package]
+name = "um-paf"
+description = "minimap2 PAF tables for unclassified_meta (classify host layer, strain-evidence segments)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Standard library only.
+[dependencies]

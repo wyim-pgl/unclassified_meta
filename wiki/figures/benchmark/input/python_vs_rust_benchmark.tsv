@@ -1,0 +1,6 @@
+component	operation	python_median_sec	rust_median_sec	speedup_x
+um-em	em_expected_counts	0.118215	0.05532	2.14
+um-em	em_imputations_m20	40.19463	20.492265	1.96
+um-fragments	control_summarise_50k	1.531738	1.481308	1.03
+um-fragments	parse_centrifuge_50k	0.672887	0.031846	21.13
+um-paf	parse_paf_cover_200k	0.992416	0.292293	3.4

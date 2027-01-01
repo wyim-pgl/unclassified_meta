@@ -1,0 +1,11 @@
+bar	key	label	read_pairs	color	side
+raw	fastp	fastp	800	unknown	removed
+raw	rrna	rRNA	2200	host	removed
+raw	host	host	3000	host	removed
+raw	clean	clean	4000	white	clean
+clean	kept	kept at rank S	1700	classifier	classified
+clean	dropped	dropped lineage	500	host	classified
+clean	unresolved	unresolved	400	unknown	classified
+clean	features	panel features	560	panel	unclassified
+clean	decoys	decoys	440	host	unclassified
+clean	unmapped	unmapped	400	unknown	unclassified

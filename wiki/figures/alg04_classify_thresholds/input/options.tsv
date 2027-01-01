@@ -1,0 +1,12 @@
+option	value
+min_score	0
+min_hitlen	25
+target_pct	1.0
+min_score_grid	0
+min_hitlen_grid	0,18,20,22,24,25,26,27,28,29,30,32,35,40
+max_assignments	5
+hitk_factor	40
+threads	8
+n_control_reads_default	100000
+auto_target_pct	1.0
+auto_target_fdr_pct	1.0

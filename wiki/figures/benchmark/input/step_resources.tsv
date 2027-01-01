@@ -1,0 +1,18 @@
+method	step	wall_s	cpu_s	peak_rss_mb
+kraken2_baseline	kraken2_A1	1.1948	0.17	13.539
+kraken2_baseline	kraken2_A2	0.7709	0.16	13.34
+kraken2_baseline	kraken2_B1	1.7277	0.22	16.672
+kraken2_baseline	kraken2_B2	2.5299	0.2	16.324
+unclassified_meta_kraken2	run	49.0003	56.28	161.527
+unclassified_meta_kraken2	panel-build	3.5409	2.21	96.523
+unclassified_meta_kraken2	panel-quant	10.8362	6.44	78.18
+unclassified_meta_kraken2	taxa-table	1.247	0.99	77.297
+cfr_kmer_pass	classify	4.8561	4.8561	
+mock_kmer_lca	taxa-table-lca	1.4253	1.3	139.238
+mock_kmer_em_only	taxa-table-em	1.5215	1.42	139.781
+unclassified_meta_mock_kmer_em	run	32.7722	47.26	161.738
+unclassified_meta_mock_kmer_em	panel-build	6.474	2.65	96.461
+unclassified_meta_mock_kmer_em	panel-quant	14.5221	6.66	78.141
+unclassified_meta_mock_kmer_em	panel-taxonomy-write	1.1934	0.94	77.551
+unclassified_meta_mock_kmer_em	panel-taxonomy-build	1.2019	1.02	138.074
+unclassified_meta_mock_kmer_em	taxa-table-merge	2.1526	1.8	139.602

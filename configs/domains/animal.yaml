@@ -1,0 +1,144 @@
+# unclassified-meta full-pipeline template: ANIMAL domain
+# -----------------------------------------------------------------------------
+# Target use:
+#   Non-human vertebrate/invertebrate host-associated microbiomes & viromes
+#   (e.g., mouse gut PRJNA730805, pig gut PRJEB11755, cattle rumen, poultry, wildlife).
+#
+# Domain-specific defaults & design notes:
+#   - domain: animal
+#   - panel.drop_lineage: "Metazoa"
+#     Excludes animal host and metazoan background taxIDs from core taxa tables
+#     while keeping bacteria, archaea, fungi, protozoa, and viruses.
+#   - Host removal is REQUIRED for Stage 1 (preprocess.host_index) and Stage 3/4
+#     (assemble.references.host decoy). Supply the target animal reference
+#     genome (e.g., GRCm39 mouse, Sscrofa11.1 pig, ARS-UCD2.0 cattle); you may
+#     list an additional human T2T-CHM13 decoy in assemble.references.host to
+#     trap operator/handling contamination.
+#   - Default mode: "dna" (shotgun metagenomics):
+#       * Stage 1 runs fastp -> Bowtie2 --local against host_index.
+#       * Stage 3 defaults to PenguiN, subsample "all", min_contig_len 300.
+#     For animal host metatranscriptomics / RNA viromics, override `--mode rna`:
+#       * Stage 1 runs fastp -> BBDuk + SortMeRNA -> splice-aware STAR.
+#       * Stage 3 defaults to rnaSPAdes, subsample 1,000,000, min_contig_len 200.
+#   - Stage 5 statistics defaults:
+#       * p_adjust: "BH" (Benjamini-Hochberg FDR across da, da-robustness, R)
+#       * struc_zero: true (ANCOM-BC2 count != 0 structural-zero rule; neg_lb: false)
+#       * Specify stats.unit (e.g. animal_id or cage) and stats.formula /
+#         stats.rand_formula to account for repeated sampling or cage/pen blocks.
+#
+# Example invocation:
+#   unclassified-meta full-pipeline -c configs/domains/animal.yaml \
+#     --samples raw_samples.tsv --host-index /path/to/GRCm39_bt2 \
+#     --core-centrifuger-db /path/to/cfr_core_nt \
+#     --nodes /path/to/tax/nodes.dmp --names /path/to/tax/names.dmp \
+#     --metadata metadata.tsv --group diet --reference-level control \
+#     --unit mouse_id -o results_animal
+
+mode: dna                       # dna (Bowtie2 --local; PenguiN) | rna (BBDuk+SortMeRNA+STAR; rnaSPAdes)
+domain: animal
+outdir: full_results_animal
+threads: 8
+memory_gb: 32
+from_stage: preprocess
+to_stage: stats
+seed: 11
+
+preprocess:
+  host_index: null              # REQUIRED for Stage 1: target animal Bowtie2 prefix/FASTA (dna) or STAR dir (rna)
+  organelle_index: null         # Optional target animal species mitochondrial Bowtie2 prefix/FASTA
+  organelle_species: []         # Optional model-species organelle presets (e.g. [mouse, rat, zebrafish, drosophila])
+  rrna: null                    # Used when mode == rna (auto-uses refs_dir/rrna/metazoa_rrna.fasta)
+  skip_fastp: false
+  skip_bbduk: false
+  skip_sortmerna: false
+  low_complexity_filter: true
+  complexity_threshold: 30
+  trim_poly_g: true
+  bowtie2_mode: "--local"
+  fastp_args: ""
+  bbduk_args: ""
+  star_args: ""
+  keep_work: false
+
+classify:
+  centrifuger_db: null          # REQUIRED for Stage 2: core Centrifuger index prefix (e.g., cfr_core_nt)
+  nodes: null                   # NCBI taxonomy nodes.dmp
+  names: null                   # NCBI taxonomy names.dmp
+  taxonomy_name: "ncbi_core_nt"
+  max_assignments: 5
+  hitk_factor: 40
+  min_score: 0
+  min_hitlen: 25
+
+assemble:
+  subsample: null               # null -> auto ("all" for dna, "1000000" for rna)
+  min_contig_len: null          # null -> auto (300 for dna, 200 for rna)
+  assembler: "auto"             # auto (penguin or megahit >large_pool_reads for dna, rnaspades for rna)
+  large_pool_reads: 50000000
+  blast_task: "auto"
+  megahit_preset: null          # optional MEGAHIT --presets: meta-large | meta-sensitive
+  megahit_k_list: null          # optional MEGAHIT --k-list (odd integers in 15..255, increment <= 28)
+  megahit_min_count: null       # optional MEGAHIT --min-count (>= 1)
+  keep_work: false
+  protein_ox_taxonomy: false
+  protein_min_cover: 0.0
+  tblastx: false
+  centrifuger_min_hitlen: 60
+  centrifuger_min_score: 0
+  centrifuger_hitk_factor: 40
+  references:
+    refs_dir: null              # Folder from `unclassified-meta download-refs --outdir refs`
+    host: []                    # REQUIRED for Stage 3/4: [{name: host_animal, fasta: /path/to/animal_host.fa}]
+    rrna: null
+    virus: null
+    viroid: null
+    extra_virus_fasta: null
+    virus_protein: null
+    protein: null
+    extra_protein: []
+    protein_taxonomy: null
+    organelle: null             # Auto-uses refs_dir/organelle/host_dietary_organelle.fna (Metazoa + feed Viridiplantae)
+    organelle_species: []       # Optional model-species organelle presets (e.g. [mouse])
+    microbial_organelle: null   # Auto-uses refs_dir/organelle/microbial_organelle_ox.fna (Fungi/Protists OX=)
+    its_fasta: null
+    euk_markers: null
+    host_proteome: null
+    kraken2_db: null
+    centrifuger_db: null         # inherit classify.centrifuger_db; [] disables this contig layer
+    centrifuger_taxonomy: null
+
+panel:
+  categories: "virus,bacteria,archaea,fungi,protozoa"
+  ranks:
+    - G
+    - S
+  drop_lineage: "Metazoa"
+  imputations: 10
+  max_alignments: 10
+  preset: "--sensitive"
+  same_identity: 95.0
+  merge_mode: "posthoc"
+  run_contig_bin: false
+  run_panel_taxonomy: true
+  panel_taxonomy_min_support: 0.8
+  panel_taxonomy_min_classified: 0.5
+  panel_taxonomy_min_cover: 0.0
+  taxonomy_window_bp: 0
+  taxonomy_window_step: 0
+
+stats:
+  metadata: null                # REQUIRED for Stage 5: TSV with 'sample' and experimental factor columns
+  group: null                   # REQUIRED for Stage 5: contrast column (e.g. diet or treatment)
+  formula: null                 # e.g. "treatment + cage"
+  reference_level: null         # Pin baseline control level across all fits
+  unit: null                    # Biological unit column (e.g. animal_id, pen, cage)
+  lane: null                    # Sequencing lane column for bleed-floor estimation
+  rand_formula: null            # Optional random effect (e.g. "(1|cage)")
+  p_adjust: "BH"
+  struc_zero: true
+  neg_lb: false
+  bootstraps: 100
+  bootstrap_fits: 20
+  da_threads: null
+  rscript: null
+  skip_robustness: false

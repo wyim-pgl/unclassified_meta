@@ -1,0 +1,19 @@
+pipeline	threads	replicate	wall_s	cpu_s	peak_rss_mb	cpu_model	mem_gb
+unclassified_meta	4	1	1323.241	4042.2	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	4	1	9.6761	14.18	7795.371	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	4	2	1288.104	4072.21	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	4	2	9.2897	14.71	7794.121	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	4	3	1278.95	4087.67	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	4	3	9.2272	14.46	7801.336	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	8	1	856.481	4163.1	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	8	1	9.4995	14.62	7913.004	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	8	2	855.284	4161.89	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	8	2	9.3851	14.99	7917.602	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	8	3	856.366	4166.11	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	8	3	9.3483	14.83	7915.062	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	16	1	750.496	5906.53	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	16	1	9.5322	15.56	8173.086	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	16	2	752.633	5904.88	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	16	2	9.1297	15.15	8169.027	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+unclassified_meta	16	3	749.208	5917.14	202699.94	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251
+kraken2_baseline	16	3	9.1862	15.27	8171.035	Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz	251

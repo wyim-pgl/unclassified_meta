@@ -1,0 +1,31 @@
+profile	analysis	abundance_q_available	prevalence_q_available	joint_q_available	abundance_q_lt_0.05	prevalence_q_lt_0.05	joint_q_lt_0.05
+Core EM	primary	17498	16993	17652	0	0	0
+Core EM	prv_0.25	14953	14295	14954	0	0	0
+Core EM	prv_0.5	10575	9916	10575	0	0	0
+Core EM	real_001	17357	16948	17606	0	0	0
+Core EM	real_002	17364	16969	17623	0	0	0
+Core EM	real_003	17354	16953	17614	0	0	0
+Core EM	real_004	17361	16958	17609	0	0	0
+Core EM	real_005	17348	16948	17607	0	0	0
+Core EM	real_006	17357	16948	17607	0	0	0
+Core EM	real_007	17363	16961	17616	0	0	0
+Core EM	real_008	17355	16942	17609	0	0	0
+Core EM	real_009	17363	16947	17604	0	0	0
+Core EM	real_010	17356	16968	17616	0	0	0
+Core EM	real_011	17369	16959	17611	0	0	0
+Core EM	real_012	17357	16960	17612	0	0	0
+Core EM	real_013	17353	16963	17616	0	0	0
+Core EM	real_014	17358	16941	17609	0	0	0
+Core EM	real_015	17368	16956	17611	0	0	0
+Core EM	real_016	17354	16950	17602	0	0	0
+Core EM	real_017	17362	16955	17610	0	0	0
+Core EM	real_018	17344	16962	17615	0	0	0
+Core EM	real_019	17365	16961	17609	0	0	0
+Core EM	real_020	17363	16956	17607	0	0	0
+Core EM	unique	16423	16297	16890	0	0	0
+Bracken	primary	8168	8285	8449	0	0	0
+Joint EM	primary	20395	19580	20594	0	0	0
+Kraken2	primary	8168	8285	8449	0	0	0
+MetaPhlAn 4	primary	238	247	247	0	0	0
+mOTUs 3	primary	220	224	225	0	0	0
+Sylph	primary	1242	1287	1287	0	0	0

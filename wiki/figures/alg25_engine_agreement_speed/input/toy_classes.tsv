@@ -1,0 +1,7 @@
+candidates	reads
+A	30
+B	12
+C	6
+A,B	24
+B,C	18
+A,C	10

@@ -1,0 +1,11 @@
+contig	layer	method	identity	evalue	cover	aln_len	bitscore	plant_bitscore	hitlen	score	lineage_category
+contig_000001	host	minimap2			0.12						
+contig_000001	virus	blastn	98.6	0		1450	2610				
+contig_000002	rrna	blastn	88.0	1e-30	0.21	504	410				
+contig_000002	host	minimap2			0.88						
+contig_000003	rrna	blastn	96.2	1e-150	0.93	1674	2890				
+contig_000004	centrifuger	centrifuger							310	87025	bacteria
+contig_000005	virus	diamond_blastx	41.0	1e-18		160	88	240			
+contig_000005	centrifuger	centrifuger							41	676	bacteria
+contig_000005	protein	diamond_blastx	72.0	1e-60		310	240				
+contig_000006	virus	diamond_blastx	55.0	1e-52		290	212	96			

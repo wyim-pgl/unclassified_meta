@@ -1,0 +1,3 @@
+sample	mode	paired	raw_reads	low_complexity_reads	after_fastp	after_rrna	after_host	clean_reads
+leaf_1	rna	True	10000	300	9200	7000	4000	4000
+stool_1	dna	True	10000	240	9200	9200	4400	4100

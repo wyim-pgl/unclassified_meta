@@ -1,0 +1,9 @@
+order	layer	title	configured	line1	line2	line3	line4
+1	rrna	rRNA	yes	BLASTN	identity ≥ {rrna_min_identity} %	E ≤ {rrna_evalue}	cover ≥ {rrna_min_cover}
+2	organelle	organelle	no	optional	as rRNA, but	E ≤ {organelle_evalue}	
+3	host	host	yes	minimap2	{host_preset}, each	host in turn	cover ≥ {host_min_cover}
+4	virus	virus	yes	BLASTN, ≥ {virus_blastn_min_len} bp; the rest	DIAMOND blastx, if bit score	> plant-protein bit score	both: E ≤ {virus_evalue}
+5	centrifuger	Centrifuger	yes	optional, -k {centrifuger_k}	hitLength ≥ {centrifuger_min_hitlen}	score ≥ {centrifuger_min_score}	lineage → category
+6	kraken2	Kraken2	no	optional	masked contigs	≥ {kraken2_min_hit_groups} hit groups	
+7–9	markers	fungi, protists	no	optional; BLASTN to	organelles, then ITS,	then marker genes;	LCA of the top hits
+10	protein	protein	yes	DIAMOND	blastx	E ≤ {protein_evalue}	

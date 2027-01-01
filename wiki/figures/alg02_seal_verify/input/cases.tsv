@@ -1,0 +1,5 @@
+case	action	file	new_content
+counts.tsv edited	edit	counts.tsv	feature_id\tS1\tS2\nt562\t13\t3\nt1280\t7\t0\n
+ledger.tsv deleted	delete	ledger.tsv	
+step stopped before seal()	unseal		
+notes.tsv added and read	add	notes.tsv	checked by hand\n

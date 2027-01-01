@@ -1,0 +1,10 @@
+label	helper	python_s	native_s	source
+em-uncertainty, 6 samples, 1 thread	um-em	92.1	10.2	native/um-em/README.md (Timings)
+em-uncertainty, 6 samples, 6 threads	um-em	21.8	5.2	native/um-em/README.md (Timings)
+expected_counts, one large sample	um-em	11.1	0.66	native/um-em/README.md (Timings)
+count_primary, 4.8 M SAM lines	um-fragments	18.0	7.2	native/um-fragments/README.md (Timing)
+count_classes, 4.8 M SAM lines	um-fragments	37.5	12.4	native/um-fragments/README.md (Timing)
+parse_kraken2, 2.0 M reads	um-fragments	3.2	2.7	native/um-fragments/README.md (Timing)
+parse_centrifuge, 2.5 M reads	um-fragments	5.6	3.5	native/um-fragments/README.md (Timing)
+parse_paf_cover, 1 M PAF lines	um-paf	4.68	1.51	native/um-paf/README.md (Timing)
+strains.read_paf, 1 M PAF lines	um-paf	28.02	26.10	native/um-paf/README.md (Timing)

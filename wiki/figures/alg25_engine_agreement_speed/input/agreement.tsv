@@ -1,0 +1,7 @@
+key	value	unit	source
+gap_tol	0.5	nats	src/unclassified_meta/em.py GAP_TOL
+dual_tol	1e-4	nats	src/unclassified_meta/em.py DUAL_TOL
+max_diff_default	0.028	reads	native/um-em/README.md (Measured, 12 crossing groups)
+max_diff_tight	1.4e-8	reads	native/um-em/README.md (Measured, both engines at 1e-10)
+test_limit_default	0.25	reads	tests/test_native_em.py COUNT_TOL
+test_limit_tight	1e-5	reads	tests/test_native_em.py TIGHT_TOL

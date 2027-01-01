@@ -1,0 +1,11 @@
+[package]
+name = "um-fragments"
+description = "Per-read parsers of unclassified_meta: Bowtie 2 SAM fragment counts and Kraken2 / Centrifuge read lists"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# gzip input of the classifier parsers; everything else is the standard library.
+[dependencies]
+flate2 = "=1.1.11"

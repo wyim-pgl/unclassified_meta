@@ -1,0 +1,145 @@
+# unclassified-meta full-pipeline template: PLANT domain
+# -----------------------------------------------------------------------------
+# Target use:
+#   Plant holobiont / virome / microbiome studies (e.g., cactus DNA+RNA,
+#   tomato/citrus/grapevine virus RNA-seq, rhizosphere or phyllosphere).
+#
+# Domain-specific defaults & design notes:
+#   - domain: plant
+#   - panel.drop_lineage: "Viridiplantae,Metazoa"
+#     Excludes host plant and metazoan background taxIDs from core taxa tables.
+#   - Host removal is REQUIRED for Stage 1 (preprocess.host_index) and Stage 3/4
+#     (assemble.references.host decoy).
+#   - Default mode: "rna" (metatranscriptome / viral RNA-seq):
+#       * Stage 1 runs fastp -> BBDuk + SortMeRNA (plant/organelle rRNA) ->
+#         splice-aware STAR against host_index.
+#       * Stage 3 defaults to rnaSPAdes, subsample 1,000,000 read pairs,
+#         min_contig_len 200 (retains viroids/short viral contigs).
+#       * Set assemble.references.viroid and assemble.references.organelle for
+#         plant virome studies (e.g., viroids + plastid/mitochondrial decoys).
+#     For plant DNA shotgun metagenomics, override `--mode dna` (or set mode: dna):
+#       * Stage 1 runs fastp -> Bowtie2 --local against host_index.
+#       * Stage 3 defaults to PenguiN, subsample "all", min_contig_len 300.
+#   - Stage 5 statistics defaults:
+#       * p_adjust: "BH" (Benjamini-Hochberg FDR across da, da-robustness, R)
+#       * struc_zero: true (ANCOM-BC2 count != 0 structural-zero rule; neg_lb: false)
+#       * For repeated-measures plant designs (e.g. 3 plants x condition x reps),
+#         set stats.unit (e.g. "plant"), stats.formula (e.g. "condition + plant"),
+#         and stats.rand_formula (e.g. "(1|plant)").
+#
+# Example invocation:
+#   unclassified-meta full-pipeline -c configs/domains/plant.yaml \
+#     --samples raw_samples.tsv --host-index /path/to/plant_star_dir \
+#     --core-centrifuger-db /path/to/cfr_core_nt \
+#     --nodes /path/to/tax/nodes.dmp --names /path/to/tax/names.dmp \
+#     --metadata metadata.tsv --group condition --unit plant \
+#     --formula "condition + plant" -o results_plant
+
+mode: rna                       # rna (BBDuk+SortMeRNA+STAR; rnaSPAdes) | dna (Bowtie2 --local; PenguiN)
+domain: plant
+outdir: full_results_plant
+threads: 8
+memory_gb: 32
+from_stage: preprocess
+to_stage: stats
+seed: 11
+
+preprocess:
+  host_index: null              # REQUIRED for Stage 1: STAR genomeDir/FASTA (rna) or Bowtie2 prefix/FASTA (dna)
+  organelle_index: null         # Optional host species plastid/mitochondrial Bowtie2 prefix/FASTA
+  organelle_species: []         # Optional model-species organelle presets (e.g. [arabidopsis, rice, tomato, tobacco])
+  rrna: null                    # Plant/plastid/mitochondrial rRNA FASTA (SILVA Chloroplastida + Rfam 5.8S)
+  skip_fastp: false
+  skip_bbduk: false
+  skip_sortmerna: false
+  low_complexity_filter: true   # fastp -y low-complexity filter (default on)
+  complexity_threshold: 30      # fastp -Y minimum complexity %
+  trim_poly_g: true             # fastp -g 3' poly-G dark-cycle tail trimming
+  bowtie2_mode: "--local"       # Used when mode == dna
+  fastp_args: ""
+  bbduk_args: ""
+  star_args: ""
+  keep_work: false
+
+classify:
+  centrifuger_db: null          # REQUIRED for Stage 2: core Centrifuger index prefix (e.g., cfr_core_nt or cfr_nr)
+  nodes: null                   # NCBI/custom taxonomy nodes.dmp (or via assemble.references.centrifuger_taxonomy)
+  names: null                   # NCBI/custom taxonomy names.dmp
+  taxonomy_name: "ncbi_core_nt" # Namespace label recorded in features.tsv and MANIFEST.json
+  max_assignments: 5            # Centrifuger -k
+  hitk_factor: 40
+  min_score: 0
+  min_hitlen: 25
+
+assemble:
+  subsample: null               # null -> auto ("1000000" for rna, "all" for dna)
+  min_contig_len: null          # null -> auto (200 for rna, 300 for dna)
+  assembler: "auto"             # auto (rnaspades for rna, penguin or megahit >large_pool_reads for dna)
+  large_pool_reads: 50000000    # DNA auto-assembler threshold: >50M pooled pairs/reads switches auto to megahit
+  blast_task: "auto"            # auto (megablast on >=2 GB DB / >=150 MB query, else dc-megablast) | megablast | dc-megablast
+  megahit_preset: null          # optional MEGAHIT --presets: meta-large | meta-sensitive
+  megahit_k_list: null          # optional MEGAHIT --k-list (odd integers in 15..255, increment <= 28)
+  megahit_min_count: null       # optional MEGAHIT --min-count (>= 1)
+  keep_work: false
+  protein_ox_taxonomy: false
+  protein_min_cover: 0.0
+  tblastx: false
+  centrifuger_min_hitlen: 60
+  centrifuger_min_score: 0
+  centrifuger_hitk_factor: 40
+  references:
+    refs_dir: null              # Folder from `unclassified-meta download-refs --outdir refs`
+    host: []                    # REQUIRED for Stage 3/4: list of {name: plant_host, fasta: /path/to/host.fa}
+    rrna: null                  # Optional override if not using refs_dir/rrna/plant_rrna.fasta
+    virus: null
+    viroid: null                # Recommended for plant RNA-seq (circular viroid BLASTN reference)
+    extra_virus_fasta: null
+    virus_protein: null
+    protein: null
+    extra_protein: []
+    protein_taxonomy: null
+    organelle: null             # Auto-uses refs_dir/organelle/viridiplantae_organelle.fna when present
+    organelle_species: []       # Optional model-species organelle presets (e.g. [arabidopsis])
+    microbial_organelle: null   # Auto-uses refs_dir/organelle/microbial_organelle_ox.fna (Fungi/Protists OX=)
+    its_fasta: null             # Optional UNITE all-eukaryote ITS FASTA with OX=<taxid>
+    euk_markers: null           # Optional EukDetect2 single-copy eukaryotic marker FASTA with OX=<taxid>
+    host_proteome: null
+    kraken2_db: null
+    centrifuger_db: null         # inherit classify.centrifuger_db; [] disables this contig layer
+    centrifuger_taxonomy: null
+
+panel:
+  categories: "virus,bacteria,archaea,fungi,protozoa"
+  ranks:
+    - G
+    - S
+  drop_lineage: "Viridiplantae,Metazoa"
+  imputations: 10
+  max_alignments: 10
+  preset: "--sensitive"
+  same_identity: 95.0
+  merge_mode: "posthoc"
+  run_contig_bin: false
+  run_panel_taxonomy: true
+  panel_taxonomy_min_support: 0.8
+  panel_taxonomy_min_classified: 0.5
+  panel_taxonomy_min_cover: 0.0
+  taxonomy_window_bp: 0
+  taxonomy_window_step: 0
+
+stats:
+  metadata: null                # REQUIRED for Stage 5: TSV with 'sample' and group/covariate columns
+  group: null                   # REQUIRED for Stage 5: contrast column (e.g. condition)
+  formula: null                 # e.g. "condition + plant"
+  reference_level: null         # Pin baseline group (e.g. healthy) across all fits and unit checks
+  unit: null                    # Biological unit column (e.g. plant) for exact unit-level test & LOO
+  lane: null                    # Optional sequencing lane column for bleed-floor estimation
+  rand_formula: null            # Optional mixed-effects term (e.g. "(1|plant)") for ANCOM-BC2 & LinDA
+  p_adjust: "BH"                # Consistent BH FDR across da, da-robustness, and R scripts
+  struc_zero: true              # ANCOM-BC2 count != 0 structural-zero rule (never threshold EM values)
+  neg_lb: false                 # Conservative primary structural-zero setting
+  bootstraps: 100
+  bootstrap_fits: 20
+  da_threads: null
+  rscript: null
+  skip_robustness: false

@@ -1,0 +1,7 @@
+sample	condition	lca_count	unique_count	em_expected	bleed_floor
+H1	healthy	0	0	0.31	3
+H2	healthy	0	0	0	3
+H3	healthy	0	0	0.08	4
+D1	diseased	41	41	44.6	2
+D2	diseased	18	18	19.2	2
+D3	diseased	63	63	66.9	2

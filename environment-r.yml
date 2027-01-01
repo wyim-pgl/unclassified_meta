@@ -1,0 +1,20 @@
+# R environment for `unclassified-meta da` (ANCOM-BC2) and `da-robustness` (ANCOM-BC2, ALDEx2, LinDA; plus optional
+# MaAsLin 3). Kept apart from environment.yml because R and Bioconductor pull a large, separate dependency tree.
+#   micromamba create -y -f environment-r.yml
+#   # MaAsLin 3 1.5.8 (fourth method) goes into this same environment: see "MaAsLin 3 (fourth method)" in README.md.
+#   unclassified-meta da ... --rscript "$(micromamba run -n unclassified_meta_r which Rscript)"
+name: unclassified_meta_r
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.5
+  - bioconductor-ancombc=2.14.0
+  - bioconductor-aldex2=1.42.0
+  - r-microbiomestat=1.4
+  - r-ggplot2=4.0
+  # MaAsLin 3 1.5.8 dependencies (the package itself: README "MaAsLin 3 (fourth method)")
+  - r-collapse>=2.1.0
+  - r-ggnewscale
+  - r-optparse
+  - r-patchwork

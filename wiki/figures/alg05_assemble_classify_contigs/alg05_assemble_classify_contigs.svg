@@ -1,0 +1,634 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="405pt" viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 405
+L 720 405
+L 720 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 22.677165 105.944882
+L 119.055118 105.944882
+L 119.055118 77.598425
+L 22.677165 77.598425
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 131.527559 105.944882
+L 239.244094 105.944882
+L 239.244094 77.598425
+L 131.527559 77.598425
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 119.055118 91.771654
+Q 125.291339 91.771654 130.719784 91.771654
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 124.719784 89.371654
+L 130.719784 91.771654
+L 124.719784 94.171654
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 251.716535 105.944882
+L 339.590551 105.944882
+L 339.590551 77.598425
+L 251.716535 77.598425
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 239.244094 91.771654
+Q 245.480315 91.771654 250.908761 91.771654
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 244.908761 89.371654
+L 250.908761 91.771654
+L 244.908761 94.171654
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 352.062992 105.944882
+L 493.795276 105.944882
+L 493.795276 77.598425
+L 352.062992 77.598425
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 339.590551 91.771654
+Q 345.826772 91.771654 351.255217 91.771654
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 345.255217 89.371654
+L 351.255217 91.771654
+L 345.255217 94.171654
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 506.267717 105.944882
+L 605.480315 105.944882
+L 605.480315 77.598425
+L 506.267717 77.598425
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 493.795276 91.771654
+Q 500.031496 91.771654 505.459942 91.771654
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 499.459942 89.371654
+L 505.459942 91.771654
+L 499.459942 94.171654
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 617.952756 104.527559
+L 697.322835 104.527559
+L 697.322835 87.519685
+L 688.818898 79.015748
+L 617.952756 79.015748
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #ffffff; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 605.480315 91.771654
+Q 611.716535 91.771654 617.144981 91.771654
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+    <path d="M 611.144981 89.371654
+L 617.144981 91.771654
+L 611.144981 94.171654
+z
+" clip-path="url(#p2febcd37fc)" style="stroke: #000000; stroke-width: 0.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 287.716535 245.125984
+L 356.745827 245.125984
+L 356.745827 234.354331
+L 287.716535 234.354331
+L 287.716535 245.125984
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 642.047244 243.425197
+L 649.417323 243.425197
+L 649.417323 236.055118
+L 642.047244 236.055118
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #e64b35; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 233.858268 260.433071
+L 274.807559 260.433071
+L 274.807559 249.661417
+L 233.858268 249.661417
+L 233.858268 260.433071
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 642.047244 258.732283
+L 649.417323 258.732283
+L 649.417323 251.362205
+L 642.047244 251.362205
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 106.299213 275.740157
+L 168.848504 275.740157
+L 168.848504 264.968504
+L 106.299213 264.968504
+L 106.299213 275.740157
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 642.047244 274.03937
+L 649.417323 274.03937
+L 649.417323 266.669291
+L 642.047244 266.669291
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #4d4d4d; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 389.76378 291.047244
+L 442.233071 291.047244
+L 442.233071 280.275591
+L 389.76378 280.275591
+L 389.76378 291.047244
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 642.047244 289.346457
+L 649.417323 289.346457
+L 649.417323 281.976378
+L 642.047244 281.976378
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #00a087; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 591.023622 306.354331
+L 631.972913 306.354331
+L 631.972913 295.582677
+L 591.023622 295.582677
+L 591.023622 306.354331
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 642.047244 304.653543
+L 649.417323 304.653543
+L 649.417323 297.283465
+L 642.047244 297.283465
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #91d1c2; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 287.716535 321.661417
+L 380.505827 321.661417
+L 380.505827 310.889764
+L 287.716535 310.889764
+L 287.716535 321.661417
+z
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 642.047244 319.96063
+L 649.417323 319.96063
+L 649.417323 312.590551
+L 642.047244 312.590551
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #e64b35; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 642.047244 335.267717
+L 649.417323 335.267717
+L 649.417323 327.897638
+L 642.047244 327.897638
+z
+" clip-path="url(#p2febcd37fc)" style="fill: #cfcfcf; stroke: #000000; stroke-width: 0.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 688.818898 79.015748
+L 688.818898 87.519685
+L 697.322835 87.519685
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 22.677165 173.976378
+L 697.322835 173.976378
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 22.677165 232.086614
+L 697.322835 232.086614
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.6"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 22.677165 339.23622
+L 697.322835 339.23622
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 22.677165 55.275591
+L 697.322835 55.275591
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #cfcfcf; stroke-width: 0.6"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="28.617163" transform="rotate(-0 22.677165 28.617163)">Assemble the unclassified reads, then give each contig one category</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="47.424565" transform="rotate(-0 22.677165 47.424565)">Stage 3 (run): the contigs go through the evidence layers in a fixed order, and the first layer a contig passes decides its category.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="68.588944" transform="rotate(-0 22.677165 68.588944)">a</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="36.850394" y="68.330077" transform="rotate(-0 36.850394 68.330077)">From unclassified reads to contigs</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="70.866142" y="87.605746" transform="rotate(-0 70.866142 87.605746)">Extract</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="70.866142" y="100.386327" transform="rotate(-0 70.866142 100.386327)">low score + unclassified</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="70.866142" y="117.961061" transform="rotate(-0 70.866142 117.961061)">every sample, all reads</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="70.866142" y="127.88239" transform="rotate(-0 70.866142 127.88239)">→ unclassified_reads/</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="185.385827" y="87.605746" transform="rotate(-0 185.385827 87.605746)">Subsample</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="185.385827" y="100.386327" transform="rotate(-0 185.385827 100.386327)">seqtk sample, --seed 11</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="185.385827" y="117.96113" transform="rotate(-0 185.385827 117.96113)">1,000,000 pairs per sample</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="185.385827" y="127.882321" transform="rotate(-0 185.385827 127.882321)">--subsample all: every read</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="295.653543" y="87.605746" transform="rotate(-0 295.653543 87.605746)">Pool</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="295.653543" y="100.386258" transform="rotate(-0 295.653543 100.386258)">all samples together</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="295.653543" y="117.961061" transform="rotate(-0 295.653543 117.961061)">one assembly</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="295.653543" y="127.88239" transform="rotate(-0 295.653543 127.88239)">for the whole run</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="422.929134" y="87.605746" transform="rotate(-0 422.929134 87.605746)">Assemble</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="422.929134" y="100.386327" transform="rotate(-0 422.929134 100.386327)">--assembler auto</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="422.929134" y="117.961061" transform="rotate(-0 422.929134 117.961061)">RNA: rnaSPAdes   DNA: PenguiN</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="422.929134" y="127.88239" transform="rotate(-0 422.929134 127.88239)">DNA pool above 50 M pairs: MEGAHIT</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="422.929134" y="137.803581" transform="rotate(-0 422.929134 137.803581)">or name one, e.g. metaspades</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="555.874016" y="87.605746" transform="rotate(-0 555.874016 87.605746)">Filter, rename</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="555.874016" y="100.386258" transform="rotate(-0 555.874016 100.386258)">contigs ≥ 300 bp</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="555.874016" y="117.961061" transform="rotate(-0 555.874016 117.961061)">longest first:</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="555.874016" y="127.882321" transform="rotate(-0 555.874016 127.882321)">contig_000001, ...</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans Mono'; text-anchor: middle" x="657.637795" y="93.590286" transform="rotate(-0 657.637795 93.590286)">contigs/contigs.fa</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="160.714928" transform="rotate(-0 22.677165 160.714928)">b</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="36.850394" y="160.456061" transform="rotate(-0 36.850394 160.456061)">Seven example contigs: each layer only sees the contigs that no earlier layer has taken</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="226.527991" transform="rotate(-0 25.511811 226.527991)">contig</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="226.528059" transform="rotate(-0 99.212598 226.528059)">bp</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.299213" y="185.684486" transform="rotate(-0 106.299213 185.684486)">1  rRNA</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.299213" y="197.614673" transform="rotate(-0 106.299213 197.614673)">BLASTN</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.299213" y="207.535865" transform="rotate(-0 106.299213 207.535865)">identity ≥ 85 %</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.299213" y="217.457193" transform="rotate(-0 106.299213 217.457193)">E ≤ 1e-20</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="106.299213" y="227.378453" transform="rotate(-0 106.299213 227.378453)">cover ≥ 0.5</text>
+   </g>
+   <g id="text_36">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="177.165354" y="185.684408" transform="rotate(-0 177.165354 185.684408)">2  organelle</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="177.165354" y="197.614673" transform="rotate(-0 177.165354 197.614673)">optional</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="177.165354" y="207.535933" transform="rotate(-0 177.165354 207.535933)">as rRNA, but</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="177.165354" y="217.457193" transform="rotate(-0 177.165354 217.457193)">E ≤ 1e-10</text>
+   </g>
+   <g id="text_40">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="233.858268" y="185.684486" transform="rotate(-0 233.858268 185.684486)">3  host</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="233.858268" y="197.614673" transform="rotate(-0 233.858268 197.614673)">minimap2</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="233.858268" y="207.535933" transform="rotate(-0 233.858268 207.535933)">asm20, each</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="233.858268" y="217.457193" transform="rotate(-0 233.858268 217.457193)">host in turn</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="233.858268" y="227.378453" transform="rotate(-0 233.858268 227.378453)">cover ≥ 0.5</text>
+   </g>
+   <g id="text_45">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="287.716535" y="185.684486" transform="rotate(-0 287.716535 185.684486)">4  virus</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="287.716535" y="197.614673" transform="rotate(-0 287.716535 197.614673)">BLASTN, ≥ 100 bp; the rest</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="287.716535" y="207.537915" transform="rotate(-0 287.716535 207.537915)">DIAMOND blastx, if bit score</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="287.716535" y="217.457193" transform="rotate(-0 287.716535 217.457193)">&gt; plant-protein bit score</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="287.716535" y="227.378453" transform="rotate(-0 287.716535 227.378453)">both: E ≤ 1e-10</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.76378" y="185.684408" transform="rotate(-0 389.76378 185.684408)">5  Centrifuger</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.76378" y="197.614673" transform="rotate(-0 389.76378 197.614673)">optional, -k 5</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.76378" y="207.535865" transform="rotate(-0 389.76378 207.535865)">hitLength ≥ 60</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.76378" y="217.457193" transform="rotate(-0 389.76378 217.457193)">score ≥ 0</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="389.76378" y="227.378384" transform="rotate(-0 389.76378 227.378384)">lineage → category</text>
+   </g>
+   <g id="text_55">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="457.795276" y="185.684486" transform="rotate(-0 457.795276 185.684486)">6  Kraken2</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="457.795276" y="197.614673" transform="rotate(-0 457.795276 197.614673)">optional</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="457.795276" y="207.535865" transform="rotate(-0 457.795276 207.535865)">masked contigs</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="457.795276" y="217.457124" transform="rotate(-0 457.795276 217.457124)">≥ 3 hit groups</text>
+   </g>
+   <g id="text_59">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="514.488189" y="185.684408" transform="rotate(-0 514.488189 185.684408)">7–9  fungi, protists</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="514.488189" y="197.614673" transform="rotate(-0 514.488189 197.614673)">optional; BLASTN to</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="514.488189" y="207.535865" transform="rotate(-0 514.488189 207.535865)">organelles, then ITS,</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="514.488189" y="217.457124" transform="rotate(-0 514.488189 217.457124)">then marker genes;</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="514.488189" y="227.378453" transform="rotate(-0 514.488189 227.378453)">LCA of the top hits</text>
+   </g>
+   <g id="text_64">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="591.023622" y="185.684486" transform="rotate(-0 591.023622 185.684486)">10  protein</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="591.023622" y="197.616655" transform="rotate(-0 591.023622 197.616655)">DIAMOND</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="591.023622" y="207.535933" transform="rotate(-0 591.023622 207.535933)">blastx</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="591.023622" y="217.457193" transform="rotate(-0 591.023622 217.457193)">E ≤ 1e-10</text>
+   </g>
+   <g id="text_68">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="642.047244" y="185.684408" transform="rotate(-0 642.047244 185.684408)">category</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="642.047244" y="197.614605" transform="rotate(-0 642.047244 197.614605)">no layer passed:</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="642.047244" y="207.535933" transform="rotate(-0 642.047244 207.535933)">unclassified</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="241.551613" transform="rotate(-0 25.511811 241.551613)">contig_000001</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="241.551681" transform="rotate(-0 99.212598 241.551681)">5,200</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="241.551681" transform="rotate(-0 109.133858 241.551681)">no hit</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="241.551681" transform="rotate(-0 236.692913 241.551681)">cover 0.12</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="290.551181" y="241.551681" transform="rotate(-0 290.551181 241.551681)">BLASTN, 1,450 bp</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="241.551681" transform="rotate(-0 653.669291 241.551681)">virus</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="256.858699" transform="rotate(-0 25.511811 256.858699)">contig_000002</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="256.858768" transform="rotate(-0 99.212598 256.858768)">2,400</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="256.858768" transform="rotate(-0 109.133858 256.858768)">88 %, cover 0.21</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="256.858768" transform="rotate(-0 236.692913 256.858768)">cover 0.88</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="256.858768" transform="rotate(-0 653.669291 256.858768)">host:cactus</text>
+   </g>
+   <g id="text_82">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="272.165786" transform="rotate(-0 25.511811 272.165786)">contig_000003</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="272.165854" transform="rotate(-0 99.212598 272.165854)">1,800</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="272.165854" transform="rotate(-0 109.133858 272.165854)">96 %, cover 0.93</text>
+   </g>
+   <g id="text_85">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="272.165854" transform="rotate(-0 653.669291 272.165854)">rRNA</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="287.472872" transform="rotate(-0 25.511811 287.472872)">contig_000004</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="287.472941" transform="rotate(-0 99.212598 287.472941)">1,650</text>
+   </g>
+   <g id="text_88">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="287.472941" transform="rotate(-0 109.133858 287.472941)">no hit</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="287.472941" transform="rotate(-0 236.692913 287.472941)">no hit</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="290.551181" y="287.472941" transform="rotate(-0 290.551181 287.472941)">no hit</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="392.598425" y="287.472872" transform="rotate(-0 392.598425 287.472872)">hitLength 310</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="287.472941" transform="rotate(-0 653.669291 287.472941)">bacteria</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="302.779959" transform="rotate(-0 25.511811 302.779959)">contig_000005</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="302.780027" transform="rotate(-0 99.212598 302.780027)">1,300</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="302.780027" transform="rotate(-0 109.133858 302.780027)">no hit</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="302.780027" transform="rotate(-0 236.692913 302.780027)">no hit</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="290.551181" y="302.780027" transform="rotate(-0 290.551181 302.780027)">blastx, bit score 88 vs 240</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="392.598425" y="302.779959" transform="rotate(-0 392.598425 302.779959)">hitLength 41</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="593.858268" y="302.780027" transform="rotate(-0 593.858268 302.780027)">E = 1e−60</text>
+   </g>
+   <g id="text_100">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="302.780027" transform="rotate(-0 653.669291 302.780027)">protein</text>
+   </g>
+   <g id="text_101">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="318.087046" transform="rotate(-0 25.511811 318.087046)">contig_000006</text>
+   </g>
+   <g id="text_102">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="318.087114" transform="rotate(-0 99.212598 318.087114)">950</text>
+   </g>
+   <g id="text_103">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="318.087114" transform="rotate(-0 109.133858 318.087114)">no hit</text>
+   </g>
+   <g id="text_104">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="318.087114" transform="rotate(-0 236.692913 318.087114)">no hit</text>
+   </g>
+   <g id="text_105">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="290.551181" y="318.087114" transform="rotate(-0 290.551181 318.087114)">blastx, bit score 212 vs 96</text>
+   </g>
+   <g id="text_106">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="318.087114" transform="rotate(-0 653.669291 318.087114)">virus</text>
+   </g>
+   <g id="text_107">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="333.394132" transform="rotate(-0 25.511811 333.394132)">contig_000007</text>
+   </g>
+   <g id="text_108">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="99.212598" y="333.394201" transform="rotate(-0 99.212598 333.394201)">420</text>
+   </g>
+   <g id="text_109">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="109.133858" y="333.394201" transform="rotate(-0 109.133858 333.394201)">no hit</text>
+   </g>
+   <g id="text_110">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="236.692913" y="333.394201" transform="rotate(-0 236.692913 333.394201)">no hit</text>
+   </g>
+   <g id="text_111">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="290.551181" y="333.394201" transform="rotate(-0 290.551181 333.394201)">no hit</text>
+   </g>
+   <g id="text_112">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="392.598425" y="333.394201" transform="rotate(-0 392.598425 333.394201)">no hit</text>
+   </g>
+   <g id="text_113">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="593.858268" y="333.394201" transform="rotate(-0 593.858268 333.394201)">no hit</text>
+   </g>
+   <g id="text_114">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="653.669291" y="333.394201" transform="rotate(-0 653.669291 333.394201)">unclassified</text>
+   </g>
+   <g id="text_115">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(203.071298 328.657824) rotate(-90)">no reference given: skipped</text>
+   </g>
+   <g id="text_116">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(483.701219 328.657824) rotate(-90)">no reference given: skipped</text>
+   </g>
+   <g id="text_117">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(550.315392 328.657824) rotate(-90)">no reference given: skipped</text>
+   </g>
+   <g id="text_118">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="353.520116" transform="rotate(-0 22.677165 353.520116)">Boxed: the hit that passes its layer.   Value without a box: a hit that fails the rule.   Empty: not tested, the contig already has a category.</text>
+   </g>
+   <g id="text_119">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="363.724841" transform="rotate(-0 22.677165 363.724841)">BLASTN task (--blast-task auto): dc-megablast; megablast when the reference is ≥ 2 GB, the contigs are ≥ 150 MB, or the product of the two sizes is large.</text>
+   </g>
+   <g id="text_120">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="373.931548" transform="rotate(-0 22.677165 373.931548)">Output: tables/contig_category.tsv (category, layer, method, best_hit, identity, cover; reliability_note marks short&lt;1kb and protein_only contigs).</text>
+   </g>
+   <g id="text_121">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="384.13429" transform="rotate(-0 22.677165 384.13429)">With ITS or marker genes: marker_cross_check.tsv compares the category of each contig with its marker hits.</text>
+   </g>
+   <g id="text_122">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="697.322835" y="27.840913" transform="rotate(-0 697.322835 27.840913)">05</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2febcd37fc">
+   <rect x="0" y="0" width="720" height="405"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,27 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment.yml
+          cache-environment: true
+      - name: Install base R for R factor and batch protocol checks
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends r-base-core
+      - run: pip install -e .
+      - name: Test with the upstream PenguiN x86-64 build
+        run: |
+          set -eo pipefail
+          penguin_dir=$(mktemp -d)
+          curl -fsSL --retry 3 https://github.com/soedinglab/plass/releases/download/5-cf8933/plass-linux-sse2.tar.gz -o "$penguin_dir/plass.tar.gz"
+          echo "51f48201e536d66e7622cfc719514c6f269547403ec7dacf68ac7034790c6fe2  $penguin_dir/plass.tar.gz" | sha256sum -c -
+          tar -xzf "$penguin_dir/plass.tar.gz" -C "$penguin_dir" plass/bin/penguin
+          export PATH="$penguin_dir/plass/bin:$PATH"
+          penguin version
+          pytest -q

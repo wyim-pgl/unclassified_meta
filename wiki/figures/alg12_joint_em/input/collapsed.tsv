@@ -1,0 +1,4 @@
+feature_id	taxid	rank_taxid	status
+P1	A	A	collapsed
+P2	B	B	collapsed
+P3			no_taxid

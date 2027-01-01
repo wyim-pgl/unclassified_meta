@@ -1,0 +1,5 @@
+key	value
+total_pool_reads_used	4000
+min_unhit_read_pct	2.0
+min_unhit_contigs	25
+min_orf_aa	60

@@ -1,0 +1,7 @@
+step	label	sub	width	kind	note1	note2	note3
+1	Extract	low score + unclassified	34	box	every sample, all reads	→ unclassified_reads/	
+2	Subsample	seqtk sample, --seed {seed}	38	box	{subsample} pairs per sample	--subsample all: every read	
+3	Pool	all samples together	31	box	one assembly	for the whole run	
+4	Assemble	--assembler auto	50	box	RNA: rnaSPAdes   DNA: PenguiN	DNA pool above 50 M pairs: MEGAHIT	or name one, e.g. metaspades
+5	Filter, rename	contigs ≥ {min_contig_len} bp	35	box	longest first:	contig_000001, ...	
+6	contigs/contigs.fa		28	data			

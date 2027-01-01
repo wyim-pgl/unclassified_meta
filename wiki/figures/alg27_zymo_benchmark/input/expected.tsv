@@ -1,0 +1,9 @@
+sample	mixture	species	expected_read_prop
+	even	Escherichia coli	0.25
+	even	Listeria monocytogenes	0.25
+	even	Limosilactobacillus fermentum	0.25
+	even	Bacillus subtilis	0.25
+	log	Escherichia coli	0.90
+	log	Listeria monocytogenes	0.09
+	log	Limosilactobacillus fermentum	0.009
+	log	Bacillus subtilis	0.001

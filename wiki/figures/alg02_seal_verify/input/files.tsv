@@ -1,0 +1,5 @@
+file	generation1	generation2
+counts.tsv	feature_id\tS1\tS2\nt562\t12.5\t3.5\nt1280\t7.5\t0.5\n	feature_id\tS1\tS2\nt562\t12\t3\nt1280\t7\t0\n
+features.tsv	feature_id\tlabel\trank\nt562\tEscherichia coli\tS\nt1280\tStaphylococcus aureus\tS\n	feature_id\tlabel\trank\nt562\tEscherichia coli\tS\nt1280\tStaphylococcus aureus\tS\n
+ledger.tsv	sample\tinput_fragments\tkept_at_rank\nS1\t24\t20\nS2\t6\t4\n	sample\tinput_fragments\tkept_at_rank\nS1\t24\t19\nS2\t6\t3\n
+unique_counts.tsv	feature_id\tS1\tS2\nt562\t11\t3\nt1280\t6\t0\n	

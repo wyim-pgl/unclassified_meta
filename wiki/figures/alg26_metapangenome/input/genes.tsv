@@ -1,0 +1,7 @@
+gene	role	source_type	length_bp	reads_control	reads_treated
+c1	core	reference_core	1000	200	200
+c2	core	reference_core	1500	300	300
+c3	core	reference_core	1500	300	300
+a1	accessory	reference_accessory	1000	180	30
+a2	accessory	reference_accessory	500	90	15
+n1	accessory	unclassified_contig_augmented	1000	20	170

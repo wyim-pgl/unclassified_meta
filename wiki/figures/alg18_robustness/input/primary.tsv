@@ -1,0 +1,16 @@
+feature_id	label	method	effect	q
+A	Virus A	ancombc2	2.10	0.004
+A	Virus A	aldex2	2.60	0.012
+A	Virus A	linda	2.90	0.008
+B	Bacterium B	ancombc2	-1.40	0.021
+B	Bacterium B	aldex2	-1.10	0.120
+B	Bacterium B	linda	-1.70	0.034
+C	Fungus C	ancombc2	0.90	0.041
+C	Fungus C	aldex2	0.40	0.380
+C	Fungus C	linda	0.70	0.150
+D	Bacterium D	ancombc2	0.80	0.030
+D	Bacterium D	aldex2	-0.90	0.044
+D	Bacterium D	linda	-0.30	0.520
+E	Fungus E	ancombc2	0.20	0.710
+E	Fungus E	aldex2	-0.10	0.880
+E	Fungus E	linda	0.30	0.640

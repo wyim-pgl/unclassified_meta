@@ -1,0 +1,15 @@
+name	value	where
+bootstraps	100	em-uncertainty --bootstraps (default)
+realizations	20	em-uncertainty --realizations (default)
+seed	1	--seed (default)
+sample_index	0	column position of the sample in unique_counts.tsv
+prior	0.5	em.PRIOR
+sweeps	500	em.SWEEPS
+sir_candidates	256	em.SIR_CANDIDATES
+min_mean_for_cv	1.0	--min-mean-for-cv (default)
+unique_fraction_cut	0.5	--unique-fraction-cut (default)
+high_unique_fraction	0.8	uncertainty.HIGH_UNIQUE_FRACTION
+high_cv	0.2	uncertainty.HIGH_CV
+low_cv	0.5	uncertainty.LOW_CV
+min_unique	10	uncertainty.MIN_UNIQUE
+max_fold	2.0	uncertainty.MAX_FOLD

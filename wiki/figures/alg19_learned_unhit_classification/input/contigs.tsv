@@ -1,0 +1,9 @@
+contig	length	category	best_hit	readback_fragments	learned_label_illustrative
+c1	5200	bacteria	ref_B1	1400	
+c2	3100	virus	ref_V1	620	
+c3	2400	fungi	ref_F1	510	
+c4	1800	plant	ref_P1	300	
+c5	2600	unclassified		95	virus-like
+c6	1500	unclassified		60	eukaryote
+c7	900	bacteria	ref_B2	220	
+c8	700	unclassified		25	no call

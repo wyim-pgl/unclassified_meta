@@ -1,0 +1,15 @@
+# Optional native helpers for unclassified_meta. Each member is a standalone CLI that the Python
+# code calls through subprocess when it is built; without it the Python implementation runs.
+[workspace]
+resolver = "2"
+members = ["um-em", "um-fragments", "um-paf"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.86"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"

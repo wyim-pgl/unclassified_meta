@@ -1,0 +1,6 @@
+option	value
+min_support	0.8
+min_classified	0.5
+min_cover	0
+min_cover_alt	0.25
+rank	species

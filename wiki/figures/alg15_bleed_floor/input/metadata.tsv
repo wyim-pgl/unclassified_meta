@@ -1,0 +1,5 @@
+sample	condition	lane
+H1	healthy	L1
+H2	healthy	L1
+D1	diseased	L1
+D2	diseased	L1

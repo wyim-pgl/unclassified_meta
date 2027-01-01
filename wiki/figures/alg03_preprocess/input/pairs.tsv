@@ -1,0 +1,7 @@
+pair	mate1	mate2
+p1	maps to host	maps to host
+p2	unmapped	unmapped
+p3	maps to host	unmapped
+p4	unmapped	unmapped
+p5	unmapped	maps to host
+p6	unmapped	unmapped

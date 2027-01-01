@@ -1,0 +1,98 @@
+{% set name = "unclassified-meta" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/wyim-pgl/unclassified_meta/archive/refs/tags/v{{ version }}.tar.gz
+  # Populate with the release tarball SHA-256 once the v{{ version }} tag is cut.
+  sha256: 0000000000000000000000000000000000000000000000000000000000000000
+
+build:
+  number: 0
+  skip: true  # [py < 310 or win]
+  script: bash "${RECIPE_DIR}/build.sh"
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - rust >=1.86
+    - cargo-bundle-licenses
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=64
+    - wheel
+  run:
+    - python >=3.10
+    - numpy >=1.23
+    - pandas >=1.5
+    - matplotlib-base >=3.6
+    - plotly >=5
+    - pyyaml >=6
+    # Core Stage 3-4 assembly, classification, and read-back tools (pinned to environment.yml)
+    - spades >=4.0.0
+    - plass >=5.cf8933
+    - megahit >=1.2.9
+    - minimap2 >=2.28
+    - blast >=2.16.0
+    - diamond >=2.1.10
+    - kraken2 >=2.1.3
+    - bowtie2 >=2.5.4
+    - samtools >=1.21
+    - seqkit >=2.9.0
+    - seqtk >=1.4
+  run_constrained:
+    # Optional Stage 1-2 preprocessing & per-read classification tools (checked lazily at runtime)
+    - fastp
+    - bbmap
+    - sortmerna >=4.3.6
+    - star >=2.7.11b
+    - centrifuger >=1.2.0
+    # Optional R differential-abundance stack (environment-r.yml)
+    - r-base >=4.5
+    - bioconductor-ancombc >=2.14.0
+    - bioconductor-aldex2 >=1.42.0
+    - r-microbiomestat >=1.4
+    - r-ggplot2 >=4.0
+
+test:
+  imports:
+    - unclassified_meta
+  commands:
+    - unclassified-meta --version
+    - unclassified-meta --help
+    - unclassified-meta full-pipeline --help
+    - um-em --version
+    - um-fragments --version
+    - um-paf --version
+    - python -c "import pathlib, unclassified_meta; r_dir = pathlib.Path(unclassified_meta.__file__).parent / 'r'; scripts = sorted(p.name for p in r_dir.glob('*.R')); assert scripts == ['aldex2.R', 'ancombc2.R', 'batch.R', 'linda.R', 'maaslin3.R'], scripts"
+
+about:
+  home: https://github.com/wyim-pgl/unclassified_meta
+  dev_url: https://github.com/wyim-pgl/unclassified_meta
+  doc_url: https://github.com/wyim-pgl/unclassified_meta/wiki
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Explain reads left unclassified by Kraken2 or Centrifuge(r): pool, assemble, classify contigs by priority, and count reads back per sample."
+  description: |
+    unclassified-meta pools reads left unclassified (or below empirical-FDR thresholds) by Kraken2,
+    Centrifuge, or Centrifuger, assembles contigs (PenguiN, MEGAHIT, rnaSPAdes, metaSPAdes),
+    classifies contigs across competitive host/rRNA/organelle/viral/protein layers, builds a
+    disjoint quantification panel, integrates background and panel reads via SQUAREM EM (Python
+    or optional native Rust um-em), and propagates read-assignment uncertainty into ANCOM-BC2
+    and multi-framework differential abundance testing.
+
+extra:
+  recipe-maintainers:
+    - wyim-pgl
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64

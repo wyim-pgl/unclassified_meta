@@ -1,0 +1,5 @@
+target	question	candidate
+no-hit contig	virus or plasmid?	geNomad type
+no-hit contig	eukaryote or organelle?	Tiara type
+no-hit contig	which high-rank taxon?	composition classifier
+no-hit ORF	remote homolog?	protein language model

@@ -1,0 +1,20 @@
+{
+  "source_sha256": {
+    "balance": "5bbca0b749b8e2fac8547f21910550761ef5725caf77c24e488c67cdf26d4014",
+    "truth": "9fc861c80818ca68a95ed47c25abf2351b89e0f53ecdb3d024ea2db57d635df1",
+    "aliases": "77d7d11a5a6c754415a4a5ed98f817d0feeeeeb0398529e48561294d2c1e7326",
+    "profiles": "c57e6d3512f0f0e04edb2227fabc3e3de7235694c9f7537c9718df698f60cd88",
+    "identity": "b09c4a18fc96ce9d1aa277668ade2f30f575aef57b59e9ede7184d7d8271f9dd",
+    "means": "68b8fc8c467dbd3ee56050aa4b9c34b5074672a562ce730ec71c3797005fd255"
+  },
+  "producer": "cami2-frozen-numerical-inputs",
+  "sealed": "2026-12-31 18:03:59",
+  "artifacts": {
+    "balance.tsv": "579b8d91adf1f6745376ab5ba56c84cec7a2243586586f7ef9dbd4c434ed00a3",
+    "truth.tsv": "9fc861c80818ca68a95ed47c25abf2351b89e0f53ecdb3d024ea2db57d635df1",
+    "aliases.tsv": "bee7507eb2760a4c0783cb2cdafcbe8e59d2fcc4b8b2b57a558e94c4dbcf5aa8",
+    "profiles.tsv": "42051740461f70c767dc3df8adace4306c4930304d1f3aec88d2bf627a83a491",
+    "identity.tsv": "b09c4a18fc96ce9d1aa277668ade2f30f575aef57b59e9ede7184d7d8271f9dd",
+    "means.tsv": "be780e54df5cf4dc5048ec580931c2597e03866b40e20915abe4e6d5170779e6"
+  }
+}

@@ -1,0 +1,9 @@
+helper	signal	python
+um-fragments	exit 0	uses the table
+um-fragments	exit 3, stderr ends "UMERR kind hex"	raises what its own parser raises
+um-fragments	any other exit	StepError with stderr; no fallback
+um-paf	exit 0, "#um-paf ok rows"	uses the table
+um-paf	exit 0, "#um-paf defer reason"	reads the file with the Python parser
+um-paf	exit 65	ValueError with the helper's message
+um-paf	other exit, or no closing line	StepError; no fallback
+um-em	non-zero exit, or no "end" line	RuntimeError; no fallback

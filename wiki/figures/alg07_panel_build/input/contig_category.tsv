@@ -1,0 +1,8 @@
+contig	length	category	layer	method	best_hit	best_hit_title	identity
+k1	6200	virus	virus	blastn	NC_900001.1	NC_900001.1 Virus A, complete genome	99.1
+k2	1500	virus	virus	blastn	NC_900001.1	NC_900001.1 Virus A, complete genome	93.0
+k3	2100	virus	virus	blastn	NC_900002.1	NC_900002.1 Virus B, complete genome	88.4
+k4	900	virus	virus	diamond_blastx	YP_900003.1	YP_900003.1 coat protein [Virus C]	54.0
+k5	1300	unclassified	-	-			
+k6	800	unclassified	-	-			
+k7	3000	bacteria	centrifuger	centrifuger	900004	Bacterium D	

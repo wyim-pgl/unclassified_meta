@@ -1,0 +1,11 @@
+kit_species_label_normalized	kraken2_standard8_20261022_species	bracken_same_kraken2_db_species	centrifuger_core_nt_20251008_species	exact_kit_genome_identity
+Bacillus subtilis	present	present	present	not_tested
+Limosilactobacillus fermentum	present	present	present	not_tested
+Listeria monocytogenes	present	present	present	not_tested
+Staphylococcus aureus	present	present	present	not_tested
+Enterococcus faecalis	present	present	present	not_tested
+Escherichia coli	present	present	present	not_tested
+Salmonella enterica	present	present	present	not_tested
+Pseudomonas aeruginosa	present	present	present	not_tested
+Saccharomyces cerevisiae	not_found	not_found	present	not_tested
+Cryptococcus neoformans	not_found	not_found	present	not_tested

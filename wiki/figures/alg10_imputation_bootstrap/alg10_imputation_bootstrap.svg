@@ -1,0 +1,1086 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="405pt" viewBox="0 0 720 405" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 405
+L 720 405
+L 720 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 22.677165 79.015748
+L 243.779528 79.015748
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 22.677165 92.055118
+L 243.779528 92.055118
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.4"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 22.677165 153.850394
+L 243.779528 153.850394
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke-dasharray: 0.9,0.6; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.3"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 22.677165 166.606299
+L 243.779528 166.606299
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 22.677165 214.228346
+L 243.779528 214.228346
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 22.677165 227.267717
+L 243.779528 227.267717
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.4"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 22.677165 240.307087
+L 243.779528 240.307087
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke-dasharray: 0.9,0.6; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.3"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 22.677165 289.062992
+L 243.779528 289.062992
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke-dasharray: 0.9,0.6; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.3"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 22.677165 314.007874
+L 243.779528 314.007874
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 260.787402 118.133858
+L 493.228346 118.133858
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 260.787402 131.173228
+L 493.228346 131.173228
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.4"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 260.787402 181.346457
+L 493.228346 181.346457
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 260.787402 206.858268
+L 498.897638 206.858268
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 260.787402 219.897638
+L 498.897638 219.897638
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.4"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 260.787402 257.88189
+L 498.897638 257.88189
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 510.23622 213.661417
+L 700.15748 213.661417
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 510.23622 226.700787
+L 700.15748 226.700787
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.4"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 510.23622 264.685039
+L 700.15748 264.685039
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #000000; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 22.677165 55.275591
+L 697.322835 55.275591
+" clip-path="url(#p2febcd37fc)" style="fill: none; stroke: #cfcfcf; stroke-width: 0.6"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="28.617163" transform="rotate(-0 22.677165 28.617163)">How sure is the assignment: realizations, read bootstrap and a confidence class</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="47.426831" transform="rotate(-0 22.677165 47.426831)">One sample, three targets. The EM count is one estimate; these steps show how far it could move.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="70.006267" transform="rotate(-0 22.677165 70.006267)">a</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="36.850394" y="69.7474" transform="rotate(-0 36.850394 69.7474)">Realizations: every shared read goes to one target</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="87.205224" transform="rotate(-0 25.511811 87.205224)">candidates</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="87.205156" transform="rotate(-0 240.944882 87.205156)">fragments</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="100.811455" transform="rotate(-0 25.511811 100.811455)">(none)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="100.811523" transform="rotate(-0 240.944882 100.811523)">142</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="113.0005" transform="rotate(-0 25.511811 113.0005)">A</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="113.0005" transform="rotate(-0 240.944882 113.0005)">300</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="125.189476" transform="rotate(-0 25.511811 125.189476)">A; B</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="125.189476" transform="rotate(-0 240.944882 125.189476)">100</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="137.378453" transform="rotate(-0 25.511811 137.378453)">B</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="137.378453" transform="rotate(-0 240.944882 137.378453)">8</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="149.567429" transform="rotate(-0 25.511811 149.567429)">C</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="149.567429" transform="rotate(-0 240.944882 149.567429)">150</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="161.756337" transform="rotate(-0 25.511811 161.756337)">input fragments</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="161.756405" transform="rotate(-0 240.944882 161.756405)">700</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="181.173728" transform="rotate(-0 22.677165 181.173728)">1  Shares of A and B from their own reads and the prior 0.5:</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="191.378384" transform="rotate(-0 22.677165 191.378384)">    Dirichlet(300 + 0.5, 8 + 0.5)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="201.583109" transform="rotate(-0 22.677165 201.583109)">2  The 100 shared reads as whole reads: multinomial(100, shares)</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="222.417823" transform="rotate(-0 155.905512 222.417823)">A</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="222.417823" transform="rotate(-0 198.425197 222.417823)">B</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="222.417823" transform="rotate(-0 240.944882 222.417823)">C</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="236.024122" transform="rotate(-0 25.511811 236.024122)">EM count</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="236.024122" transform="rotate(-0 155.905512 236.024122)">397.40</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="236.024122" transform="rotate(-0 198.425197 236.024122)">10.60</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="236.024122" transform="rotate(-0 240.944882 236.024122)">150.00</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="248.213098" transform="rotate(-0 25.511811 248.213098)">realization 1</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="248.213098" transform="rotate(-0 155.905512 248.213098)">398</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="248.213098" transform="rotate(-0 198.425197 248.213098)">10</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="248.213098" transform="rotate(-0 240.944882 248.213098)">150</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="260.402075" transform="rotate(-0 25.511811 260.402075)">realization 2</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="260.402075" transform="rotate(-0 155.905512 260.402075)">400</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="260.402075" transform="rotate(-0 198.425197 260.402075)">8</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="260.402075" transform="rotate(-0 240.944882 260.402075)">150</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="272.591051" transform="rotate(-0 25.511811 272.591051)">realization 3</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="272.591051" transform="rotate(-0 155.905512 272.591051)">395</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="272.591051" transform="rotate(-0 198.425197 272.591051)">13</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="272.591051" transform="rotate(-0 240.944882 272.591051)">150</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="284.780027" transform="rotate(-0 25.511811 284.780027)">realization 4</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="284.780027" transform="rotate(-0 155.905512 284.780027)">398</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="284.780027" transform="rotate(-0 198.425197 284.780027)">10</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="284.780027" transform="rotate(-0 240.944882 284.780027)">150</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="296.969004" transform="rotate(-0 25.511811 296.969004)">mean of 20</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="296.969004" transform="rotate(-0 155.905512 296.969004)">397.35</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="296.969004" transform="rotate(-0 198.425197 296.969004)">10.65</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="296.969004" transform="rotate(-0 240.944882 296.969004)">150.00</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="25.511811" y="309.15798" transform="rotate(-0 25.511811 309.15798)">SD of 20</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="155.905512" y="309.15798" transform="rotate(-0 155.905512 309.15798)">2.35</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="198.425197" y="309.15798" transform="rotate(-0 198.425197 309.15798)">2.35</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="240.944882" y="309.15798" transform="rotate(-0 240.944882 309.15798)">0.00</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="328.575303" transform="rotate(-0 22.677165 328.575303)">Classes that cross: a Gibbs chain of the same two draws, 500 sweeps.</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="338.779959" transform="rotate(-0 22.677165 338.779959)">em-uncertainty --realizations 20; panel-quant --imputations M writes</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="22.677165" y="348.984683" transform="rotate(-0 22.677165 348.984683)">such tables for da --imputations (pooled with Rubin's rules).</text>
+   </g>
+   <g id="text_56">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="70.006267" transform="rotate(-0 260.787402 70.006267)">b</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="274.96063" y="69.7474" transform="rotate(-0 274.96063 69.7474)">Read bootstrap: draw the sample again, fit again</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="85.079172" transform="rotate(-0 260.787402 85.079172)">Each replicate draws all 700 input fragments with replacement: one</text>
+   </g>
+   <g id="text_59">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="95.283896" transform="rotate(-0 260.787402 95.283896)">multinomial(700, class fragments / 700), unmapped reads included.</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="105.48862" transform="rotate(-0 260.787402 105.48862)">The EM is then fitted again on the drawn classes.</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="291.968504" y="126.323334" transform="rotate(-0 291.968504 126.323334)">replicate</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="320.314961" y="126.323266" transform="rotate(-0 320.314961 126.323266)">(none)</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="342.992126" y="126.323334" transform="rotate(-0 342.992126 126.323334)">A</text>
+   </g>
+   <g id="text_64">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="368.503937" y="126.323334" transform="rotate(-0 368.503937 126.323334)">A; B</text>
+   </g>
+   <g id="text_65">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="126.323334" transform="rotate(-0 388.346457 126.323334)">B</text>
+   </g>
+   <g id="text_66">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="411.023622" y="126.323334" transform="rotate(-0 411.023622 126.323334)">C</text>
+   </g>
+   <g id="text_67">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="439.370079" y="126.323334" transform="rotate(-0 439.370079 126.323334)">EM A</text>
+   </g>
+   <g id="text_68">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="464.88189" y="126.323334" transform="rotate(-0 464.88189 126.323334)">EM B</text>
+   </g>
+   <g id="text_69">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="490.393701" y="126.323334" transform="rotate(-0 490.393701 126.323334)">EM C</text>
+   </g>
+   <g id="text_70">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="291.968504" y="139.929634" transform="rotate(-0 291.968504 139.929634)">1</text>
+   </g>
+   <g id="text_71">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="320.314961" y="139.929634" transform="rotate(-0 320.314961 139.929634)">140</text>
+   </g>
+   <g id="text_72">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="342.992126" y="139.929634" transform="rotate(-0 342.992126 139.929634)">306</text>
+   </g>
+   <g id="text_73">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="368.503937" y="139.929634" transform="rotate(-0 368.503937 139.929634)">107</text>
+   </g>
+   <g id="text_74">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="139.929634" transform="rotate(-0 388.346457 139.929634)">7</text>
+   </g>
+   <g id="text_75">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="411.023622" y="139.929634" transform="rotate(-0 411.023622 139.929634)">140</text>
+   </g>
+   <g id="text_76">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="439.370079" y="139.929634" transform="rotate(-0 439.370079 139.929634)">410.6</text>
+   </g>
+   <g id="text_77">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="464.88189" y="139.929634" transform="rotate(-0 464.88189 139.929634)">9.4</text>
+   </g>
+   <g id="text_78">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="490.393701" y="139.929634" transform="rotate(-0 490.393701 139.929634)">140.0</text>
+   </g>
+   <g id="text_79">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="291.968504" y="152.11861" transform="rotate(-0 291.968504 152.11861)">2</text>
+   </g>
+   <g id="text_80">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="320.314961" y="152.11861" transform="rotate(-0 320.314961 152.11861)">123</text>
+   </g>
+   <g id="text_81">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="342.992126" y="152.11861" transform="rotate(-0 342.992126 152.11861)">321</text>
+   </g>
+   <g id="text_82">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="368.503937" y="152.11861" transform="rotate(-0 368.503937 152.11861)">103</text>
+   </g>
+   <g id="text_83">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="152.11861" transform="rotate(-0 388.346457 152.11861)">10</text>
+   </g>
+   <g id="text_84">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="411.023622" y="152.11861" transform="rotate(-0 411.023622 152.11861)">143</text>
+   </g>
+   <g id="text_85">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="439.370079" y="152.11861" transform="rotate(-0 439.370079 152.11861)">420.9</text>
+   </g>
+   <g id="text_86">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="464.88189" y="152.11861" transform="rotate(-0 464.88189 152.11861)">13.1</text>
+   </g>
+   <g id="text_87">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="490.393701" y="152.11861" transform="rotate(-0 490.393701 152.11861)">143.0</text>
+   </g>
+   <g id="text_88">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="291.968504" y="164.307586" transform="rotate(-0 291.968504 164.307586)">3</text>
+   </g>
+   <g id="text_89">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="320.314961" y="164.307586" transform="rotate(-0 320.314961 164.307586)">146</text>
+   </g>
+   <g id="text_90">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="342.992126" y="164.307586" transform="rotate(-0 342.992126 164.307586)">304</text>
+   </g>
+   <g id="text_91">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="368.503937" y="164.307586" transform="rotate(-0 368.503937 164.307586)">86</text>
+   </g>
+   <g id="text_92">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="164.307586" transform="rotate(-0 388.346457 164.307586)">8</text>
+   </g>
+   <g id="text_93">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="411.023622" y="164.307586" transform="rotate(-0 411.023622 164.307586)">156</text>
+   </g>
+   <g id="text_94">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="439.370079" y="164.307586" transform="rotate(-0 439.370079 164.307586)">387.8</text>
+   </g>
+   <g id="text_95">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="464.88189" y="164.307586" transform="rotate(-0 464.88189 164.307586)">10.2</text>
+   </g>
+   <g id="text_96">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="490.393701" y="164.307586" transform="rotate(-0 490.393701 164.307586)">156.0</text>
+   </g>
+   <g id="text_97">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="291.968504" y="176.496563" transform="rotate(-0 291.968504 176.496563)">4</text>
+   </g>
+   <g id="text_98">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="320.314961" y="176.496563" transform="rotate(-0 320.314961 176.496563)">149</text>
+   </g>
+   <g id="text_99">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="342.992126" y="176.496563" transform="rotate(-0 342.992126 176.496563)">311</text>
+   </g>
+   <g id="text_100">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="368.503937" y="176.496563" transform="rotate(-0 368.503937 176.496563)">91</text>
+   </g>
+   <g id="text_101">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="176.496563" transform="rotate(-0 388.346457 176.496563)">13</text>
+   </g>
+   <g id="text_102">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="411.023622" y="176.496563" transform="rotate(-0 411.023622 176.496563)">136</text>
+   </g>
+   <g id="text_103">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="439.370079" y="176.496563" transform="rotate(-0 439.370079 176.496563)">398.3</text>
+   </g>
+   <g id="text_104">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="464.88189" y="176.496563" transform="rotate(-0 464.88189 176.496563)">16.7</text>
+   </g>
+   <g id="text_105">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="490.393701" y="176.496563" transform="rotate(-0 490.393701 176.496563)">136.0</text>
+   </g>
+   <g id="text_106">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="199.007242" transform="rotate(-0 260.787402 199.007242)">Summary of 100 replicates (em_bootstrap_abundance.tsv)</text>
+   </g>
+   <g id="text_107">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="263.622047" y="215.047744" transform="rotate(-0 263.622047 215.047744)">feature</text>
+   </g>
+   <g id="text_108">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="314.645669" y="215.047744" transform="rotate(-0 314.645669 215.047744)">em</text>
+   </g>
+   <g id="text_109">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="354.330709" y="215.047744" transform="rotate(-0 354.330709 215.047744)">boot_mean</text>
+   </g>
+   <g id="text_110">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="215.047744" transform="rotate(-0 388.346457 215.047744)">boot_sd</text>
+   </g>
+   <g id="text_111">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="426.614173" y="215.047744" transform="rotate(-0 426.614173 215.047744)">boot_p2_5</text>
+   </g>
+   <g id="text_112">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="467.716535" y="215.047744" transform="rotate(-0 467.716535 215.047744)">boot_p97_5</text>
+   </g>
+   <g id="text_113">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="496.062992" y="215.047744" transform="rotate(-0 496.062992 215.047744)">boot_cv</text>
+   </g>
+   <g id="text_114">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="263.622047" y="228.654043" transform="rotate(-0 263.622047 228.654043)">A</text>
+   </g>
+   <g id="text_115">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="314.645669" y="228.654043" transform="rotate(-0 314.645669 228.654043)">397.40</text>
+   </g>
+   <g id="text_116">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="354.330709" y="228.654043" transform="rotate(-0 354.330709 228.654043)">397.89</text>
+   </g>
+   <g id="text_117">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="228.654043" transform="rotate(-0 388.346457 228.654043)">12.30</text>
+   </g>
+   <g id="text_118">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="426.614173" y="228.654043" transform="rotate(-0 426.614173 228.654043)">374.74</text>
+   </g>
+   <g id="text_119">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="467.716535" y="228.654043" transform="rotate(-0 467.716535 228.654043)">421.42</text>
+   </g>
+   <g id="text_120">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="496.062992" y="228.654043" transform="rotate(-0 496.062992 228.654043)">0.031</text>
+   </g>
+   <g id="text_121">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="263.622047" y="240.84302" transform="rotate(-0 263.622047 240.84302)">B</text>
+   </g>
+   <g id="text_122">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="314.645669" y="240.84302" transform="rotate(-0 314.645669 240.84302)">10.60</text>
+   </g>
+   <g id="text_123">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="354.330709" y="240.84302" transform="rotate(-0 354.330709 240.84302)">10.21</text>
+   </g>
+   <g id="text_124">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="240.84302" transform="rotate(-0 388.346457 240.84302)">3.68</text>
+   </g>
+   <g id="text_125">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="426.614173" y="240.84302" transform="rotate(-0 426.614173 240.84302)">4.06</text>
+   </g>
+   <g id="text_126">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="467.716535" y="240.84302" transform="rotate(-0 467.716535 240.84302)">17.39</text>
+   </g>
+   <g id="text_127">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="496.062992" y="240.84302" transform="rotate(-0 496.062992 240.84302)">0.361</text>
+   </g>
+   <g id="text_128">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="263.622047" y="253.031996" transform="rotate(-0 263.622047 253.031996)">C</text>
+   </g>
+   <g id="text_129">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="314.645669" y="253.031996" transform="rotate(-0 314.645669 253.031996)">150.00</text>
+   </g>
+   <g id="text_130">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="354.330709" y="253.031996" transform="rotate(-0 354.330709 253.031996)">150.83</text>
+   </g>
+   <g id="text_131">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="388.346457" y="253.031996" transform="rotate(-0 388.346457 253.031996)">11.82</text>
+   </g>
+   <g id="text_132">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="426.614173" y="253.031996" transform="rotate(-0 426.614173 253.031996)">126.90</text>
+   </g>
+   <g id="text_133">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="467.716535" y="253.031996" transform="rotate(-0 467.716535 253.031996)">171.52</text>
+   </g>
+   <g id="text_134">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="496.062992" y="253.031996" transform="rotate(-0 496.062992 253.031996)">0.078</text>
+   </g>
+   <g id="text_135">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="272.44925" transform="rotate(-0 260.787402 272.44925)">em-uncertainty --bootstraps 100 --seed 1 (defaults).</text>
+   </g>
+   <g id="text_136">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="282.653975" transform="rotate(-0 260.787402 282.653975)">boot_cv = boot_sd / boot_mean, given when boot_mean is at least 1.</text>
+   </g>
+   <g id="text_137">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="292.858699" transform="rotate(-0 260.787402 292.858699)">taxa-uncertainty draws the classifier's classes and its other reads</text>
+   </g>
+   <g id="text_138">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="303.063424" transform="rotate(-0 260.787402 303.063424)">in the same way; for a merged table of the unclassified reads one</text>
+   </g>
+   <g id="text_139">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="313.268148" transform="rotate(-0 260.787402 313.268148)">multinomial covers the classifier side and the panel side together.</text>
+   </g>
+   <g id="text_140">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="323.472872" transform="rotate(-0 260.787402 323.472872)">The replicates describe one library: they are not biological</text>
+   </g>
+   <g id="text_141">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="260.787402" y="333.677665" transform="rotate(-0 260.787402 333.677665)">replicates and add no samples to a test.</text>
+   </g>
+   <g id="text_142">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="70.006267" transform="rotate(-0 510.23622 70.006267)">c</text>
+   </g>
+   <g id="text_143">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="524.409449" y="69.747478" transform="rotate(-0 524.409449 69.747478)">Spread and confidence class</text>
+   </g>
+   <g id="text_144">
+    <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="205.810392" transform="rotate(-0 510.23622 205.810392)">Confidence of each feature (totals over samples)</text>
+   </g>
+   <g id="text_145">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="513.070866" y="221.850894" transform="rotate(-0 513.070866 221.850894)">feature</text>
+   </g>
+   <g id="text_146">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="564.094488" y="221.850894" transform="rotate(-0 564.094488 221.850894)">unique</text>
+   </g>
+   <g id="text_147">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="598.110236" y="221.850894" transform="rotate(-0 598.110236 221.850894)">fraction</text>
+   </g>
+   <g id="text_148">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="629.291339" y="221.850894" transform="rotate(-0 629.291339 221.850894)">boot_cv</text>
+   </g>
+   <g id="text_149">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="634.96063" y="221.850894" transform="rotate(-0 634.96063 221.850894)">class</text>
+   </g>
+   <g id="text_150">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="660.472441" y="221.850894" transform="rotate(-0 660.472441 221.850894)">confidence</text>
+   </g>
+   <g id="text_151">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="513.070866" y="235.457193" transform="rotate(-0 513.070866 235.457193)">A</text>
+   </g>
+   <g id="text_152">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="564.094488" y="235.457193" transform="rotate(-0 564.094488 235.457193)">300</text>
+   </g>
+   <g id="text_153">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="598.110236" y="235.457193" transform="rotate(-0 598.110236 235.457193)">0.755</text>
+   </g>
+   <g id="text_154">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="629.291339" y="235.457193" transform="rotate(-0 629.291339 235.457193)">0.031</text>
+   </g>
+   <g id="text_155">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="634.96063" y="235.457193" transform="rotate(-0 634.96063 235.457193)">same</text>
+   </g>
+   <g id="text_156">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="660.472441" y="235.457193" transform="rotate(-0 660.472441 235.457193)">moderate</text>
+   </g>
+   <g id="text_157">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="513.070866" y="247.646169" transform="rotate(-0 513.070866 247.646169)">B</text>
+   </g>
+   <g id="text_158">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="564.094488" y="247.646169" transform="rotate(-0 564.094488 247.646169)">8</text>
+   </g>
+   <g id="text_159">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="598.110236" y="247.646169" transform="rotate(-0 598.110236 247.646169)">0.755</text>
+   </g>
+   <g id="text_160">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="629.291339" y="247.646169" transform="rotate(-0 629.291339 247.646169)">0.361</text>
+   </g>
+   <g id="text_161">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="634.96063" y="247.646169" transform="rotate(-0 634.96063 247.646169)">like</text>
+   </g>
+   <g id="text_162">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="660.472441" y="247.646169" transform="rotate(-0 660.472441 247.646169)">low</text>
+   </g>
+   <g id="text_163">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="513.070866" y="259.835145" transform="rotate(-0 513.070866 259.835145)">C</text>
+   </g>
+   <g id="text_164">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="564.094488" y="259.835145" transform="rotate(-0 564.094488 259.835145)">150</text>
+   </g>
+   <g id="text_165">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="598.110236" y="259.835145" transform="rotate(-0 598.110236 259.835145)">1.000</text>
+   </g>
+   <g id="text_166">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="629.291339" y="259.835145" transform="rotate(-0 629.291339 259.835145)">0.078</text>
+   </g>
+   <g id="text_167">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="634.96063" y="259.835145" transform="rotate(-0 634.96063 259.835145)">same</text>
+   </g>
+   <g id="text_168">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="660.472441" y="259.835077" transform="rotate(-0 660.472441 259.835077)">high</text>
+   </g>
+   <g id="text_169">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="279.2524" transform="rotate(-0 510.23622 279.2524)">fraction = unique / EM fragments (unique_fraction).</text>
+   </g>
+   <g id="text_170">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="289.457124" transform="rotate(-0 510.23622 289.457124)">low: fraction &lt; 0.5 (--unique-fraction-cut; em_driven), or</text>
+   </g>
+   <g id="text_171">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="299.661917" transform="rotate(-0 510.23622 299.661917)">  unique &lt; 10, or boot_cv &gt; 0.5, or EM &gt; 2 × unique.</text>
+   </g>
+   <g id="text_172">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="309.866573" transform="rotate(-0 510.23622 309.866573)">high: not low, fraction at least 0.8, boot_cv at most 0.2,</text>
+   </g>
+   <g id="text_173">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="320.071298" transform="rotate(-0 510.23622 320.071298)">  identity class same or reference, not mixed_identity.</text>
+   </g>
+   <g id="text_174">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="330.276022" transform="rotate(-0 510.23622 330.276022)">moderate: everything else.</text>
+   </g>
+   <g id="text_175">
+    <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="510.23622" y="340.480815" transform="rotate(-0 510.23622 340.480815)">The classes are descriptive labels, not probabilities.</text>
+   </g>
+   <g id="text_176">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #4d4d4d" x="697.322835" y="27.840913" transform="rotate(-0 697.322835 27.840913)">10</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_2">
+    <path d="M 552.755906 178.228346
+L 688.818898 178.228346
+L 688.818898 87.519685
+L 552.755906 87.519685
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_20">
+      <defs>
+       <path id="m2304109928" d="M 0 0
+L 0 2.5
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2304109928" x="575.433071" y="178.228346" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_177">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="575.433071" y="189.324538" transform="rotate(-0 575.433071 189.324538)">A</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_21">
+      <g>
+       <use xlink:href="#m2304109928" x="620.787402" y="178.228346" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_178">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="620.787402" y="189.324538" transform="rotate(-0 620.787402 189.324538)">B</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_22">
+      <g>
+       <use xlink:href="#m2304109928" x="666.141732" y="178.228346" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_179">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="666.141732" y="189.324538" transform="rotate(-0 666.141732 189.324538)">C</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_23">
+      <defs>
+       <path id="m84208c242e" d="M 0 0
+L -2.5 0
+" style="stroke: #000000; stroke-width: 0.5"/>
+      </defs>
+      <g>
+       <use xlink:href="#m84208c242e" x="552.755906" y="156.194096" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_180">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="546.755906" y="158.742192" transform="rotate(-0 546.755906 158.742192)">0.5</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_24">
+      <g>
+       <use xlink:href="#m84208c242e" x="552.755906" y="132.458001" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_181">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="546.755906" y="135.006096" transform="rotate(-0 546.755906 135.006096)">1.0</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_25">
+      <g>
+       <use xlink:href="#m84208c242e" x="552.755906" y="108.721905" style="stroke: #000000; stroke-width: 0.5"/>
+      </g>
+     </g>
+     <g id="text_182">
+      <text style="font-size: 7px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="546.755906" y="111.270001" transform="rotate(-0 546.755906 111.270001)">1.5</text>
+     </g>
+    </g>
+    <g id="text_183">
+     <text style="font-size: 8px; font-family: 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle" x="531.342312" y="132.874016" transform="rotate(-90 531.342312 132.874016)">bootstrap count / EM count</text>
+    </g>
+   </g>
+   <g id="line2d_26">
+    <path d="M 552.755906 132.458001
+L 688.818898 132.458001
+" clip-path="url(#p43c3bedf9c)" style="fill: none; stroke-dasharray: 1.5,1; stroke-dashoffset: 0; stroke: #000000; stroke-width: 0.5"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 552.755906 178.228346
+L 552.755906 87.519685
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 552.755906 178.228346
+L 688.818898 178.228346
+" style="fill: none; stroke: #000000; stroke-width: 0.5; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mde5f64f586" d="M 0 0.8
+C 0.212162 0.8 0.415664 0.715707 0.565685 0.565685
+C 0.715707 0.415664 0.8 0.212162 0.8 0
+C 0.8 -0.212162 0.715707 -0.415664 0.565685 -0.565685
+C 0.415664 -0.715707 0.212162 -0.8 0 -0.8
+C -0.212162 -0.8 -0.415664 -0.715707 -0.565685 -0.565685
+C -0.715707 -0.415664 -0.8 -0.212162 -0.8 0
+C -0.8 0.212162 -0.715707 0.415664 -0.565685 0.565685
+C -0.415664 0.715707 -0.212162 0.8 0 0.8
+z
+"/>
+    </defs>
+    <g clip-path="url(#p43c3bedf9c)">
+     <use xlink:href="#mde5f64f586" x="573.551365" y="130.88065" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="580.429406" y="129.652499" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.097082" y="133.605703" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.950534" y="132.344975" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.422496" y="131.873563" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.188466" y="131.194963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="568.318342" y="131.608384" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="571.930826" y="130.759721" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.09205" y="132.534498" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="576.313324" y="130.330177" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.600632" y="131.644879" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.633324" y="131.971705" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="568.730886" y="129.956496" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.007702" y="134.744598" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.715561" y="129.844236" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.298791" y="128.684648" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.557778" y="134.104905" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="576.76399" y="132.558876" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.278066" y="132.490654" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="568.586868" y="134.352089" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="582.253105" y="131.050968" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="586.051916" y="133.6469" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="571.20206" y="135.415013" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.794403" y="129.405081" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="583.96851" y="131.749166" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.381631" y="134.003108" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.02305" y="132.694811" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.98014" y="133.047628" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.945761" y="134.432083" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.008271" y="132.012188" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.324716" y="132.096639" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.644015" y="132.377448" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="585.816707" y="131.610573" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="576.185166" y="134.238984" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.7843" y="134.038442" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="571.249488" y="134.328401" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.662383" y="135.10155" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="583.021433" y="131.599313" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.509214" y="133.646285" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="581.105635" y="133.092756" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="586.519055" y="130.024428" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="581.060764" y="132.348573" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.454163" y="133.080104" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="581.993106" y="132.731097" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.435361" y="130.14531" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="574.251444" y="134.970032" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.698859" y="130.637829" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.752825" y="133.120709" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.620417" y="131.615498" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.043168" y="133.211003" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.533676" y="133.1908" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.488554" y="133.785318" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="568.893614" y="132.821347" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.116334" y="133.019794" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="575.241974" y="132.327888" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="565.304599" y="130.841932" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="577.113848" y="132.065527" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.421876" y="133.062311" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="577.458267" y="132.255804" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.963024" y="131.71171" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.415143" y="133.424615" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.484104" y="133.643696" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.841515" y="132.060848" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.4869" y="132.425598" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="565.227291" y="133.460941" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="576.2471" y="133.015875" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.147469" y="130.822099" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="575.770714" y="132.420768" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="585.51522" y="129.531175" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="577.395894" y="132.989511" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.581083" y="131.419647" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.212025" y="133.751851" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.252881" y="135.775309" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="582.403834" y="131.086389" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.112672" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="567.844253" y="132.083466" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="585.127754" y="132.890617" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="571.980832" y="132.168716" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="581.120778" y="132.414562" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="580.558065" y="133.466251" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.125366" y="130.922193" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="578.237606" y="132.993166" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="581.123734" y="133.157497" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="572.006514" y="133.307995" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="570.215688" y="131.022665" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.410648" y="133.033887" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.802383" y="131.912768" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="585.974325" y="132.247458" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="579.139461" y="131.574335" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="578.192785" y="134.071245" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="566.696602" y="130.270081" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="585.626213" y="130.979907" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="574.29722" y="132.099783" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="577.210725" y="133.827894" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="573.349874" y="133.499697" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="569.469588" y="130.881202" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="584.580575" y="132.324421" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="577.103913" y="135.222914" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="564.159579" y="130.169232" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="578.089585" y="134.734851" style="fill: #3c5488"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <g clip-path="url(#p43c3bedf9c)">
+     <use xlink:href="#mde5f64f586" x="616.856199" y="137.853379" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="621.401003" y="121.194569" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="629.539474" y="134.215236" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="617.550684" y="105.339217" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.051821" y="149.894799" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.584859" y="117.107436" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.8076" y="124.002173" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.525821" y="155.82702" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="625.116403" y="156.466977" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="632.065274" y="131.618489" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="613.357013" y="136.072425" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="612.558669" y="137.255267" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.59744" y="127.713095" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="625.25068" y="127.34351" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.945516" y="145.361664" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.580579" y="148.529736" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.544594" y="155.81162" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.380399" y="137.634375" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="625.584184" y="149.151945" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="612.266932" y="133.103374" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.899644" y="144.90527" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.04321" y="101.313102" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.09073" y="133.560213" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.032188" y="134.952348" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="628.951815" y="109.763649" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="621.66798" y="155.149391" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="621.985254" y="132.536833" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="628.543693" y="119.306187" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="612.264718" y="134.583239" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.779913" y="144.696366" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.732179" y="132.570239" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="631.436502" y="108.601077" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.171394" y="155.277325" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.871687" y="110.467206" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="627.604898" y="113.507922" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.732015" y="120.55286" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="627.751677" y="127.396627" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="618.244399" y="137.781169" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="629.0315" y="150.611839" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.39142" y="140.011923" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.062771" y="138.604441" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="612.543237" y="136.561529" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.807582" y="127.047567" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="612.200545" y="149.094546" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.459129" y="116.152975" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="611.886481" y="150.246988" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.567267" y="102.163114" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="625.617388" y="134.484092" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.141613" y="150.613024" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.733553" y="144.536867" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="611.080992" y="104.978041" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="631.383904" y="91.642806" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.331727" y="150.18976" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.058933" y="174.105225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.170852" y="119.418789" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.316681" y="130.346091" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="613.880606" y="120.298134" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.632391" y="123.235175" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="631.446123" y="148.999577" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="628.652496" y="133.566267" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.887886" y="149.965258" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="620.646116" y="150.708919" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.507657" y="156.31045" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="628.247756" y="129.193482" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="613.004403" y="144.123406" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.870075" y="133.935763" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="611.036723" y="162.447089" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="620.477747" y="142.813454" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.198652" y="161.581036" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.348757" y="143.883594" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="616.645699" y="126.600196" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="631.867831" y="137.693904" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="622.595797" y="106.610276" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="618.069343" y="139.097395" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="621.942763" y="144.093342" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.350891" y="142.023455" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="624.625124" y="138.632907" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.456444" y="156.745009" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.953105" y="156.48498" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="617.841279" y="134.965087" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.729027" y="145.254721" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.21497" y="139.266927" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.519181" y="115.186109" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.957678" y="122.981254" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.352027" y="145.966632" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="627.698371" y="101.903063" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="613.83536" y="161.863436" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.949979" y="122.434934" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="621.346854" y="138.717814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.420842" y="121.237001" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="615.419643" y="120.433254" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="610.944629" y="111.733201" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.118031" y="136.931964" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="626.959628" y="103.485054" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.035509" y="138.190449" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.583304" y="110.955049" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="609.765201" y="141.946864" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="614.763487" y="145.243511" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="623.435604" y="119.735483" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="630.969819" y="132.188635" style="fill: #3c5488"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <g clip-path="url(#p43c3bedf9c)">
+     <use xlink:href="#mde5f64f586" x="676.350451" y="135.622814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.426466" y="134.67337" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.566506" y="130.559113" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="669.352053" y="136.888739" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.647419" y="133.090963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="665.82404" y="133.407445" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.507198" y="135.306332" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.265339" y="130.875594" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.806319" y="135.622814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.63742" y="133.090963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.757809" y="133.723926" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.647213" y="127.710782" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="658.747971" y="133.407445" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="657.667945" y="131.825038" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="657.866362" y="131.508557" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="666.270134" y="140.370033" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="655.291271" y="128.976707" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.300427" y="132.458001" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="673.559784" y="130.242632" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="655.143738" y="129.926151" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="658.798781" y="129.926151" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.33341" y="124.86245" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="657.773787" y="127.3943" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="673.160104" y="141.319476" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.6208" y="132.458001" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.122122" y="130.242632" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.001581" y="139.104108" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="674.732568" y="128.660225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="673.959332" y="128.343744" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.334881" y="133.090963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="665.23193" y="133.090963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.192747" y="133.407445" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="672.913215" y="128.660225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="661.282443" y="135.622814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="665.92071" y="129.926151" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.389273" y="127.3943" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="655.1554" y="126.444857" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.261626" y="128.976707" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="664.6377" y="125.495413" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="673.111798" y="128.660225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="661.952008" y="134.040407" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.051334" y="132.141519" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.907313" y="128.976707" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="658.975979" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="672.671151" y="146.699658" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.682282" y="126.444857" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="656.025659" y="135.622814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="664.331951" y="135.939295" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="670.202506" y="133.407445" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.634434" y="135.306332" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="654.812266" y="131.508557" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.953278" y="134.989851" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.342924" y="132.774482" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.8858" y="132.141519" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.516397" y="134.040407" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="673.599023" y="131.825038" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.835977" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="669.046137" y="128.343744" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="661.27921" y="137.20522" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.110866" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="671.811517" y="128.027263" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="674.267274" y="128.343744" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="671.926273" y="128.660225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="670.633109" y="134.989851" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="674.407093" y="133.723926" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.12064" y="128.343744" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="670.014738" y="131.508557" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="665.027692" y="129.293188" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.468157" y="134.040407" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="664.119187" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.907569" y="131.192076" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.000518" y="128.660225" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="668.906518" y="128.027263" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="664.559938" y="126.761338" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="676.88622" y="133.090963" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="670.173752" y="138.471145" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="659.306152" y="132.774482" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="664.479519" y="134.356888" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.589269" y="135.939295" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="672.891337" y="130.242632" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="674.759016" y="131.825038" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="675.299723" y="136.255776" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="669.831756" y="130.559113" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="660.930707" y="132.141519" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="660.526111" y="131.508557" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="674.189812" y="138.787626" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="666.770222" y="128.027263" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="672.993889" y="130.242632" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.785566" y="134.67337" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="671.428744" y="132.774482" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="666.572862" y="136.255776" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="672.284612" y="136.572257" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="667.703236" y="131.508557" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="665.36413" y="134.040407" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="662.574363" y="136.572257" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="656.349944" y="135.622814" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="663.373399" y="131.825038" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="656.608843" y="125.495413" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="677.090656" y="134.040407" style="fill: #3c5488"/>
+     <use xlink:href="#mde5f64f586" x="658.921614" y="125.811894" style="fill: #3c5488"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p2febcd37fc">
+   <rect x="0" y="0" width="720" height="405"/>
+  </clipPath>
+  <clipPath id="p43c3bedf9c">
+   <rect x="552.755906" y="87.519685" width="136.062992" height="90.708661"/>
+  </clipPath>
+ </defs>
+</svg>

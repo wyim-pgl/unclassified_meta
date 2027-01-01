@@ -1,0 +1,6 @@
+taxid	parent	rank
+F	F	family
+G	F	genus
+A	G	species
+B	G	species
+A1	A	strain

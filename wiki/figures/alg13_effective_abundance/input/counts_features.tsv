@@ -1,0 +1,5 @@
+feature_id	label	identity_class	accession	S1
+ref|101|S	Bacterium	taxon	101	4000
+ref|102|S	Fungus	taxon	102	6000
+ref|103|S	Virus	taxon	103	300
+P1	Panel feature P1	novel		100
